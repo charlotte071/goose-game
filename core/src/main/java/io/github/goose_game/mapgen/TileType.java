@@ -7,9 +7,9 @@ public enum TileType {
   SPAWN(true, true),
 
   /**
-   * The player's escape point.
+   * The player's escape point. The player must reach this bus stop tile to win the game.
    * 
-   * <p>The escape point is unused as an escape for the player, but remains as a POI to ensure that
+   * <p>The escape point was previously used as a POI to ensure that
    * the player-reachable area of the map is large enough.
    */
   ESCAPE(true, true),
