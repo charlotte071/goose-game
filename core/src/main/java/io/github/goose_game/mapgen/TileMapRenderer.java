@@ -46,6 +46,10 @@ public class TileMapRenderer implements Disposable {
   private final TextureAtlas atlas = new TextureAtlas("floorspritesheet/floorspritesheet.atlas");
   private final Sprite snackstand = new Sprite(new Texture(Gdx.files.internal("snackstand.png")));
 
+  //Draws the bus stop sprite for the escape tile
+  private final Texture busStopTexture = new Texture(Gdx.files.internal("Busstop.png"));
+  private final Sprite busStop = new Sprite(busStopTexture);
+
   /** A 1x1 white texture, which is tinted and stretched to draw each tile as a solid square. */
   private final Texture pixel;
 
@@ -123,8 +127,13 @@ public class TileMapRenderer implements Disposable {
             bush.draw(batch);
           } case WATER -> {
             drawWater(batch, x, y, mapSize);
-          } case GRASS, SPAWN, ESCAPE -> {
+          } case GRASS, SPAWN -> {
+            drawGrass(batch, x, y, mapSize); 
+          } case ESCAPE -> {
             drawGrass(batch, x, y, mapSize);
+            busStop.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
+            busStop.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);
+            busStop.draw(batch);
           } case DEFENCE_EVENT_TILE -> {
             drawGrass(batch, x, y, mapSize);
             snackstand.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
@@ -183,6 +192,7 @@ public class TileMapRenderer implements Disposable {
   @Override
   public void dispose() {
     pixel.dispose();
+    busStopTexture.dispose();
   }
 
 }

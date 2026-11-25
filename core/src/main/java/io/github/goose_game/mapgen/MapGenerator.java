@@ -77,17 +77,29 @@ public class MapGenerator {
       // Place POIs after the terrain so their grass patches are preserved. The +1 offset ensures
       // the 3x3 patch around each POI fits wholly within the map. Keep patches apart so placing one
       // POI cannot overwrite another.
+      // This is the player spawn point, snack stand and escape bus stop
+      // The escape bus stop is placed in any corner of the map
+      int escapeTile = (MAP_SIZE / TILE_SIZE) - 1; // calculates last coord
       for (TileType poi : TileDistribution.POINTS_OF_INTEREST) {
         int x;
         int y;
         do {
-          x = 1 + rng.nextInt((MAP_SIZE / TILE_SIZE) - 2);
-          y = 1 + rng.nextInt((MAP_SIZE / TILE_SIZE) - 2);
+          if (poi == TileType.ESCAPE) {
+            x = rng.nextBoolean() ? 0 : escapeTile;
+            y = rng.nextBoolean() ? 0 : escapeTile;
+          } else { //if not escape tile
+            x = 1 + rng.nextInt(escapeTile - 1);
+            y = 1 + rng.nextInt(escapeTile - 1);
+          }
         } while (!canPlacePoiAt(map, x, y));
 
         for (int dx = -1; dx < 2; dx++) {
           for (int dy = -1; dy < 2; dy++) {
-            map.setTileAtSquare(x + dx, y + dy, TileType.GRASS);
+            int tileX = x + dx;
+            int tileY = y + dy;
+            if (tileX >= 0 && tileX <= escapeTile && tileY >= 0 && tileY <= escapeTile) { //not beyond left,right,top or bottom edge of map
+              map.setTileAtSquare(tileX, tileY, TileType.GRASS);
+            }
           }
         }
         map.setTileAtSquare(x, y, poi);
