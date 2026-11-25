@@ -32,6 +32,7 @@ import io.github.goose_game.state.GameState;
 import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
 import io.github.goose_game.utils.Node;
+import io.github.goose_game.mapgen.TileType;
 
 /**
  * Main gameplay screen, which owns the scene graph (player, enemies, weapons), the world camera,
@@ -47,6 +48,7 @@ public class GameScreen extends ScreenAdapter {
   private static final float WORLD_WIDTH = 320f;
   private static final float WORLD_HEIGHT = 320f;
   private static final float GAME_DURATION_SECONDS = 5 * 60;
+  private static final float ESCAPE_SCORE = 500;                //PLACEHOLDER SCORE VALUE, CHANGE LATER!!
   private static final float ATTACK_MESSAGE_DURATION_SECONDS = 3f;
 
   // Framework
@@ -122,7 +124,7 @@ public class GameScreen extends ScreenAdapter {
 
     // Initialise HUD elements
     timerLabel = new Label("", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
-    scoreLabel = new Label("Score: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    scoreLabel = new Label("Score: 0/" + ESCAPE_SCORE, new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     seedsLabel =
         new Label(
             "Seeds: 0",
@@ -305,7 +307,7 @@ public class GameScreen extends ScreenAdapter {
 
   /** Refreshes the score label text. */
   private void updateScoreLabel() {
-    scoreLabel.setText("Score: " + score);
+    scoreLabel.setText("Score: " + score + " / " + ESCAPE_SCORE); //player knows how many points they need to escape
   }
 
   /**
@@ -392,8 +394,9 @@ public class GameScreen extends ScreenAdapter {
         towerDefenceXpAwarded = true;
       }
 
-      if (remainingTime == 0) { // Time has reached 0, you've escaped!
-        stateManager.victory(this);
+      //Win condition: If the player has reached the escape score, and are at the bus stop, they have escaped and won the game
+      if (remainingTime <= 0) { 
+        stateManager.lose(this);
       } else {
         /* Only update nodes while game is active */
         root.update(delta);
@@ -401,9 +404,13 @@ public class GameScreen extends ScreenAdapter {
         updateEventsLabel();
         Player player = (Player) root.get_child("player");
 
-        if (player.getHealth() <= 0) { // Player dead, lose condition
+        boolean atEscapeTile = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.ESCAPE;
+
+        if (player.getHealth() <= 0) { 
           stateManager.lose(this);
-        } else {
+        } else if (atEscapeTile && score >= ESCAPE_SCORE) { 
+          stateManager.victory(this);
+        } else { // Update camera to follow player
           camera.position.lerp(new Vector3(player.position.x, player.position.y, 0), 0.02f);
         }
       }
