@@ -50,6 +50,9 @@ public class TileMapRenderer implements Disposable {
   private final Texture busStopTexture = new Texture(Gdx.files.internal("Busstop.png"));
   private final Sprite busStop = new Sprite(busStopTexture);
 
+  private final Texture buildingTexture = new Texture(Gdx.files.internal("building.png"));
+  private final Sprite largeBuilding = new Sprite(buildingTexture);
+
   /** A 1x1 white texture, which is tinted and stretched to draw each tile as a solid square. */
   private final Texture pixel;
 
@@ -115,11 +118,18 @@ public class TileMapRenderer implements Disposable {
     for (int x = minTileX; x <= maxTileX; x++) {
       for (int y = minTileY; y <= maxTileY; y++) {
         switch (map.getTileAtSquare(x, y)) {
+          
           case BUILDING -> {
             drawGrass(batch, x, y, mapSize);
-            Sprite building = atlas.createSprite("floor", 21);
-            building.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
-            building.draw(batch);
+            int tilesPerBlock = MapGenerator.BLOCK_SIZE / MapGenerator.TILE_SIZE;
+            //start coords of the building block that this tile is in
+            int blockX = (x / tilesPerBlock) * tilesPerBlock;
+            int blockY = (y / tilesPerBlock) * tilesPerBlock;
+            if (isBuildingBlock(blockX, blockY)) {
+              Sprite building = atlas.createSprite("floor", 21);
+              building.setPosition( x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
+              building.draw(batch);
+            }
           } case BUSH -> {
             drawGrass(batch, x, y, mapSize);
             Sprite bush = atlas.createSprite("floor", 19);
@@ -140,6 +150,38 @@ public class TileMapRenderer implements Disposable {
             snackstand.draw(batch);
             stateManager.towerDefenceEvent();
           }
+        }
+      }
+    }
+    drawLargeBuildings(batch);
+  }
+
+  //Need to check if all tiles in a building block are of type BUILDING, if so then draw the building sprite on top of it.
+  //Needed as map generator sometimes replaces individual tiles with grass (spawn, snackstand)
+  private boolean isBuildingBlock(int startX, int startY) {
+    int tilesPerBlock = MapGenerator.BLOCK_SIZE / MapGenerator.TILE_SIZE;
+
+    for (int dx = 0; dx < tilesPerBlock; dx++) {
+      for (int dy = 0; dy < tilesPerBlock; dy++) {
+        if (map.getTileAtSquare(startX + dx, startY + dy) != TileType.BUILDING) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  // Draws the large building sprite on top
+  private void drawLargeBuildings(Batch batch) {
+    int tilesPerBlock = MapGenerator.BLOCK_SIZE / MapGenerator.TILE_SIZE;
+    int mapSize = map.getMapSizeInSquares();
+    //move a block at a time to check if all tiles are building
+    for (int x = 0; x < mapSize; x += tilesPerBlock) {
+      for (int y = 0; y < mapSize; y += tilesPerBlock) {
+        if (isBuildingBlock(x, y)) {
+          largeBuilding.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
+          largeBuilding.setSize(MapGenerator.BLOCK_SIZE, MapGenerator.BLOCK_SIZE);
+          largeBuilding.draw(batch);
         }
       }
     }
@@ -193,6 +235,7 @@ public class TileMapRenderer implements Disposable {
   public void dispose() {
     pixel.dispose();
     busStopTexture.dispose();
+    buildingTexture.dispose();
   }
 
 }
