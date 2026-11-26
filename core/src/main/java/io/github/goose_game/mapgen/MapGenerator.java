@@ -105,11 +105,47 @@ public class MapGenerator {
         map.setTileAtSquare(x, y, poi);
       }
 
+      //Remove incomplete building blocks
+      removeIncompleteBuildingBlocks(map);
+
       // Validate that a clear path exists between POIs
       if (isMapPassable(map)) {
         return map;
       } else {
         continue;
+      }
+    }
+  }
+
+  // Removes any building blocks that are incomplete ( where not all tiles in the block are building tiles)
+  //caused by poi placement overwriting some of the building tiles
+  private void removeIncompleteBuildingBlocks(TileMap map) {
+    int tilesPerBlock = BLOCK_SIZE / TILE_SIZE;
+    int mapSize = map.getMapSizeInSquares();
+
+    for (int x = 0; x < mapSize; x += tilesPerBlock) {
+      for (int y = 0; y < mapSize; y += tilesPerBlock) {
+        int buildingCount = 0;
+
+        //count building tiles in this block
+        for (int dx = 0; dx < tilesPerBlock; dx++) {
+          for (int dy = 0; dy < tilesPerBlock; dy++) {
+            if (map.getTileAtSquare(x + dx, y + dy) == TileType.BUILDING) {
+              buildingCount++;
+            }
+          }
+        }
+        //check if the block is incomplete 
+        if (buildingCount > 0 && buildingCount < tilesPerBlock * tilesPerBlock) {
+          //replace all building tiles in this block with grass
+          for (int dx = 0; dx < tilesPerBlock; dx++) {
+            for (int dy = 0; dy < tilesPerBlock; dy++) {
+              if (map.getTileAtSquare(x + dx, y + dy) == TileType.BUILDING) {
+                map.setTileAtSquare(x + dx, y + dy, TileType.GRASS);
+              }
+            }
+          }
+        }
       }
     }
   }
