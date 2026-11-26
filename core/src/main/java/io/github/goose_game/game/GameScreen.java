@@ -16,9 +16,11 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
@@ -28,11 +30,11 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import io.github.goose_game.Main;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileMapRenderer;
+import io.github.goose_game.mapgen.TileType;
 import io.github.goose_game.state.GameState;
 import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
 import io.github.goose_game.utils.Node;
-import io.github.goose_game.mapgen.TileType;
 
 /**
  * Main gameplay screen, which owns the scene graph (player, enemies, weapons), the world camera,
@@ -45,6 +47,7 @@ import io.github.goose_game.mapgen.TileType;
 public class GameScreen extends ScreenAdapter {
 
   // Gameplay values
+  private static final int INVENTORY_SLOT_COUNT = 10;
   private static final float WORLD_WIDTH = 320f;
   private static final float WORLD_HEIGHT = 320f;
   private static final float GAME_DURATION_SECONDS = 5 * 60;
@@ -70,6 +73,7 @@ public class GameScreen extends ScreenAdapter {
   private final Label eventsLabel;
   private final Label attackTitle;
   private final Label attackLabel;
+  private final Image[] inventorySlotImages = new Image[INVENTORY_SLOT_COUNT];
 
   private final ArrayList<ScorePopup> scorePopups = new ArrayList<>();
 
@@ -101,6 +105,7 @@ public class GameScreen extends ScreenAdapter {
   private int eventsEncountered;
   private int displayedEventsEncountered;
   private int displayedSeconds = -1;
+  private Inventory playerInventory = new Inventory();
 
   // Debug
   private boolean showEntityBounds;
@@ -156,7 +161,7 @@ public class GameScreen extends ScreenAdapter {
     Table seedsTable = new Table();
     seedsTable.setFillParent(true);
     seedsTable.bottom().left();
-    seedsTable.add(seedsLabel).padBottom(12).padLeft(12);
+    seedsTable.add(seedsLabel).padBottom(64).padLeft(12);
     hudStage.addActor(seedsTable);
 
     Table swingTable = new Table();
@@ -177,6 +182,34 @@ public class GameScreen extends ScreenAdapter {
     attackTable.add(attackTitle).width(500).padLeft(12).padRight(12).padBottom(16).row();
     attackTable.add(attackLabel).width(500).padLeft(12).padRight(12).row();
     hudStage.addActor(attackTable);
+
+    //Inventory Bar
+    Table inventoryLayout = new Table();
+    inventoryLayout.setFillParent(true);
+    inventoryLayout.bottom();
+
+    Table inventoryBar = new Table();
+    inventoryBar.setBackground(
+        skin.newDrawable("white", new Color(0f, 0f, 0f, 0.8f)));
+    inventoryBar.pad(6);
+
+    for (int i = 0; i < INVENTORY_SLOT_COUNT; i++) {
+      Table slot = new Table();
+      slot.setBackground(skin.newDrawable("white", Color.GRAY));
+
+      Table emptySlot = new Table();
+      emptySlot.setBackground(skin.newDrawable("white", Color.DARK_GRAY));
+      Image itemImage = new Image();
+      itemImage.setVisible(false);
+      inventorySlotImages[i] = itemImage;
+      emptySlot.add(itemImage).size(34, 34).pad(2);
+      slot.add(emptySlot).size(38, 38).pad(2);
+
+      inventoryBar.add(slot).size(42, 42).pad(2);
+    }
+
+    inventoryLayout.add(inventoryBar).padBottom(10);
+    hudStage.addActor(inventoryLayout);
 
     // Render map
     this.map = map;
@@ -246,11 +279,41 @@ public class GameScreen extends ScreenAdapter {
 
     drawPlayerHealthBar();
 
+    //Draw the items that can be picked up on the screen from playerInventory
+
     hudStage.act(delta);
     seedsLabel.setText("Seeds: " + seedWeapon.getAmmo());
     hudStage.draw();
   }
 
+  void updateInventoryBar() {
+    InventoryItem[] displayedInventoryItems = new InventoryItem[INVENTORY_SLOT_COUNT];
+    InventoryItem[] items = playerInventory.getPlayerInventory();
+    int nextSlot = 0;
+
+    for (InventoryItem item : items) {
+      if (item == null) {
+        continue;
+      }
+      if (nextSlot >= inventorySlotImages.length) {
+        break;
+      }
+
+      Image image = inventorySlotImages[nextSlot];
+      if (displayedInventoryItems[nextSlot] != item) {
+        image.setDrawable(new TextureRegionDrawable(item.getIcon()));
+        displayedInventoryItems[nextSlot] = item;
+      }
+      image.setVisible(true);
+      nextSlot++;
+    }
+
+    while (nextSlot < inventorySlotImages.length) {
+      inventorySlotImages[nextSlot].setVisible(false);
+      displayedInventoryItems[nextSlot] = null;
+      nextSlot++;
+    }
+  }
   /** Draws a health bar beneath the player in world space. */
   private void drawPlayerHealthBar() {
     Player player = (Player) root.get_child("player");
@@ -339,6 +402,8 @@ public class GameScreen extends ScreenAdapter {
       showEntityBounds = !showEntityBounds;
     }
 
+    //For each number key 1 - 0, when it's pressed activate the relevant item
+
     // Updates which should only take place while game is in action should be placed within this
     // if statement:
     if (stateManager.getGameState() == GameState.GAME
@@ -394,6 +459,13 @@ public class GameScreen extends ScreenAdapter {
         towerDefenceXpAwarded = true;
       }
 
+      Player player = (Player) root.get_child("player");
+
+      //Updates the inventory bar displayed with current items
+      updateInventoryBar();
+
+      // For each item in the player's inventory but in it's texture region
+
       //Win condition: If the player has reached the escape score, and are at the bus stop, they have escaped and won the game
       if (remainingTime <= 0) { 
         stateManager.lose(this);
@@ -402,7 +474,6 @@ public class GameScreen extends ScreenAdapter {
         root.update(delta);
         updateSwingLabel();
         updateEventsLabel();
-        Player player = (Player) root.get_child("player");
 
         boolean atEscapeTile = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.ESCAPE;
 
