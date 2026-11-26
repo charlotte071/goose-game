@@ -74,6 +74,7 @@ public class GameScreen extends ScreenAdapter {
   private final Label attackTitle;
   private final Label attackLabel;
   private final Image[] inventorySlotImages = new Image[INVENTORY_SLOT_COUNT];
+  private final Table[] inventorySlots = new Table[INVENTORY_SLOT_COUNT];
 
   private final ArrayList<ScorePopup> scorePopups = new ArrayList<>();
 
@@ -136,12 +137,13 @@ public class GameScreen extends ScreenAdapter {
             new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     swingLabel = new Label("Stick Swings: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     eventsLabel = new Label("Events Encountered: 0/2", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
-    attackTitle = new Label("Survive for 5 minutes!", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
+    attackTitle = new Label("Escape the university campus!", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
     attackTitle.setAlignment(Align.center);
     attackLabel =
         new Label(
-            "Press left-click to use your stick and disperse the geese, "
-                + "press right click to throw seeds to distract them!",
+            "Press 1 to equip your baguette or 2 to equip seeds. "
+                + "press left click to use your equipped item!"
+                + "Earn enough points and reach the bus stop to escape!",
             new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     attackLabel.setWrap(true);
     attackLabel.setAlignment(Align.center);
@@ -196,6 +198,7 @@ public class GameScreen extends ScreenAdapter {
     for (int i = 0; i < INVENTORY_SLOT_COUNT; i++) {
       Table slot = new Table();
       slot.setBackground(skin.newDrawable("white", Color.GRAY));
+      inventorySlots[i] = slot;
 
       Table emptySlot = new Table();
       emptySlot.setBackground(skin.newDrawable("white", Color.DARK_GRAY));
@@ -228,7 +231,7 @@ public class GameScreen extends ScreenAdapter {
     float spawnX = map.getSpawnPosition().x;
     float spawnY = map.getSpawnPosition().y;
 
-    this.root.add_child("player", new Player(spawnX, spawnY, 16, 20, atlas, map, 64, 200, camera));
+    this.root.add_child("player", new Player(spawnX, spawnY, 16, 20, atlas, map, 64, 200, camera, playerInventory));
     
     this.root
         .get_child("player")
@@ -286,34 +289,34 @@ public class GameScreen extends ScreenAdapter {
     hudStage.draw();
   }
 
+  //Updated so that number key allocation is used instead.
+  //displays correct image in each inventory slot
+  //selected items has a gold border
   void updateInventoryBar() {
-    InventoryItem[] displayedInventoryItems = new InventoryItem[INVENTORY_SLOT_COUNT];
     InventoryItem[] items = playerInventory.getPlayerInventory();
-    int nextSlot = 0;
 
-    for (InventoryItem item : items) {
-      if (item == null) {
-        continue;
-      }
-      if (nextSlot >= inventorySlotImages.length) {
-        break;
-      }
+    for (int i = 0; i < INVENTORY_SLOT_COUNT; i++) {
+      InventoryItem item = items[i];
+      Image image = inventorySlotImages[i];
 
-      Image image = inventorySlotImages[nextSlot];
-      if (displayedInventoryItems[nextSlot] != item) {
+      //display the item icon if there is an item in that slot, otherwise hide the image
+      if (item != null) {
         image.setDrawable(new TextureRegionDrawable(item.getIcon()));
-        displayedInventoryItems[nextSlot] = item;
+        image.setVisible(true);
+      } else {
+        image.setVisible(false);
       }
-      image.setVisible(true);
-      nextSlot++;
+
+      //highlight the selected slot
+      if (i == playerInventory.getSelectedSlot()) {
+        inventorySlots[i].setBackground(skin.newDrawable("white", Color.GOLD));
+      } else {
+        inventorySlots[i].setBackground(skin.newDrawable("white", Color.GRAY));
+      }
     }
 
-    while (nextSlot < inventorySlotImages.length) {
-      inventorySlotImages[nextSlot].setVisible(false);
-      displayedInventoryItems[nextSlot] = null;
-      nextSlot++;
     }
-  }
+
   /** Draws a health bar beneath the player in world space. */
   private void drawPlayerHealthBar() {
     Player player = (Player) root.get_child("player");
@@ -411,6 +414,7 @@ public class GameScreen extends ScreenAdapter {
       if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
         stateManager.pause(this);
       }
+      updateSelectedSlot();
       
       updateScore(Math.min(delta, remainingTime));
       updateScorePopups(delta);
@@ -488,6 +492,25 @@ public class GameScreen extends ScreenAdapter {
     }
   }
 
+  private void updateSelectedSlot() {
+    int[] numberKeys = {
+        Input.Keys.NUM_1,
+        Input.Keys.NUM_2,
+        Input.Keys.NUM_3,
+        Input.Keys.NUM_4,
+        Input.Keys.NUM_5,
+        Input.Keys.NUM_6,
+        Input.Keys.NUM_7,
+        Input.Keys.NUM_8,
+        Input.Keys.NUM_9,
+        Input.Keys.NUM_0
+    };
+    for (int i = 0; i < numberKeys.length; i++) {
+      if (Gdx.input.isKeyJustPressed(numberKeys[i])) {
+        playerInventory.selectSlot(i);
+      }
+    }
+  }
   /**
    * Counts down the attack warning and hides it when expired.
    *

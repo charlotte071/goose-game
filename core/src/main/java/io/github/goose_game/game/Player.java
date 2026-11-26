@@ -17,6 +17,7 @@ public class Player extends Node {
   private final TileMap map;
   private final float speed;
   private final float maxHealth;
+  private final Inventory inventory;
 
   private Vector2 velocity;
   private float health;
@@ -37,7 +38,8 @@ public class Player extends Node {
       TileMap map,
       float speed,
       float health,
-      Camera camera) {
+      Camera camera,
+      Inventory inventory) {
     super(x, y, width, height);
     this.speed = speed;
     this.maxHealth = health;
@@ -46,6 +48,7 @@ public class Player extends Node {
     this.velocity = new Vector2();
     this.camera = camera;
     this.map = map;
+    this.inventory = inventory;
 
     this.running = new Array<>();
     this.idle = new Array<>();
@@ -111,11 +114,12 @@ public class Player extends Node {
     if (Gdx.input.isKeyPressed(Input.Keys.W)) {
       dir.y += 1;
     }
+    //Changed so that all items are just used with left click (no more right click for seeds)
     if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-      ((Weapon) get_child("weapon_test")).attack();
-    }
-    if (Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT)) {
-      ((SeedWeapon) get_child("seed_weapon")).attack();
+      InventoryItem selectedItem = inventory.getSelectedItem();
+      if (selectedItem != null) {
+        selectedItem.use(this);
+      }
     }
     dir = dir.nor();
 
