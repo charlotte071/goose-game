@@ -14,6 +14,9 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.utils.Disposable;
 import io.github.goose_game.state.GameStateManager;
 
+import java.util.Random;
+import java.util.Arrays;
+
 /**
  * Draws a {@link TileMap} as flat coloured squares, one per tile, as a placeholder until real tile
  * artwork exists.
@@ -50,8 +53,11 @@ public class TileMapRenderer implements Disposable {
   private final Texture busStopTexture = new Texture(Gdx.files.internal("Busstop.png"));
   private final Sprite busStop = new Sprite(busStopTexture);
 
-  private final Texture buildingTexture = new Texture(Gdx.files.internal("building.png"));
-  private final Sprite largeBuilding = new Sprite(buildingTexture);
+  //buildingChoices is a 2D array that stores the index of the building texture to use for each building block
+  private static final int BUILDING_COUNT = 8;
+  private final Texture[] buildingTextures = new Texture[BUILDING_COUNT];
+  private final Sprite[] buildingSprites = new Sprite[BUILDING_COUNT];
+  private int[][] buildingChoices;
 
   /** A 1x1 white texture, which is tinted and stretched to draw each tile as a solid square. */
   private final Texture pixel;
@@ -67,6 +73,13 @@ public class TileMapRenderer implements Disposable {
   public TileMapRenderer(TileMap map, GameStateManager stateManager) {
     this.map = map;
     this.stateManager = stateManager;
+
+    //loops through the 8 building textures and creates a sprite for each one
+    for (int i = 0; i < BUILDING_COUNT; i++) {
+      buildingTextures[i] = new Texture(Gdx.files.internal("building" + (i + 1) + ".png"));
+      buildingSprites[i] = new Sprite(buildingTextures[i]);
+    }
+    assignBuildingChoices();
 
     atlas.getTextures().forEach(texture -> texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest));
 
@@ -121,15 +134,6 @@ public class TileMapRenderer implements Disposable {
           
           case BUILDING -> {
             drawGrass(batch, x, y, mapSize);
-            int tilesPerBlock = MapGenerator.BLOCK_SIZE / MapGenerator.TILE_SIZE;
-            //start coords of the building block that this tile is in
-            int blockX = (x / tilesPerBlock) * tilesPerBlock;
-            int blockY = (y / tilesPerBlock) * tilesPerBlock;
-            if (isBuildingBlock(blockX, blockY)) {
-              Sprite building = atlas.createSprite("floor", 21);
-              building.setPosition( x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
-              building.draw(batch);
-            }
           } case BUSH -> {
             drawGrass(batch, x, y, mapSize);
             Sprite bush = atlas.createSprite("floor", 19);
@@ -171,6 +175,31 @@ public class TileMapRenderer implements Disposable {
     return true;
   }
 
+  //Randomly assigns a building texture to each building block in the map, so that not all buildings look the same
+  //also ensures that no two adjacent building blocks have the same texture, to avoid repetition
+  private void assignBuildingChoices() {
+    Random random = new Random();
+    int tilesPerBlock = MapGenerator.BLOCK_SIZE / MapGenerator.TILE_SIZE;
+    int blocksPerSide = map.getMapSizeInSquares() / tilesPerBlock;
+    buildingChoices = new int[blocksPerSide][blocksPerSide]; //maps building block coords to index of building tetxure
+    
+    for (int[] row : buildingChoices) {
+      Arrays.fill(row, -1); // Every block initialized with -1 to indicate no large building assigned yet
+    }
+    for (int x = 0; x < blocksPerSide; x++) {
+      for (int y = 0; y < blocksPerSide; y++) {
+        if (isBuildingBlock(x * tilesPerBlock, y * tilesPerBlock)) {
+          int choice;
+          do {
+            choice = random.nextInt(BUILDING_COUNT);
+          } while ((x > 0 && buildingChoices[x - 1][y] == choice) || //checks left and below, as above and right havent been assigned yet
+                   (y > 0 && buildingChoices[x][y - 1] == choice));
+          buildingChoices[x][y] = choice;
+        }
+      }
+    }
+  }
+
   // Draws the large building sprite on top
   private void drawLargeBuildings(Batch batch) {
     int tilesPerBlock = MapGenerator.BLOCK_SIZE / MapGenerator.TILE_SIZE;
@@ -179,6 +208,9 @@ public class TileMapRenderer implements Disposable {
     for (int x = 0; x < mapSize; x += tilesPerBlock) {
       for (int y = 0; y < mapSize; y += tilesPerBlock) {
         if (isBuildingBlock(x, y)) {
+
+          int choice = buildingChoices[x / tilesPerBlock][y / tilesPerBlock];
+          Sprite largeBuilding = buildingSprites[choice];
           largeBuilding.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
           largeBuilding.setSize(MapGenerator.BLOCK_SIZE, MapGenerator.BLOCK_SIZE);
           largeBuilding.draw(batch);
@@ -235,7 +267,9 @@ public class TileMapRenderer implements Disposable {
   public void dispose() {
     pixel.dispose();
     busStopTexture.dispose();
-    buildingTexture.dispose();
+    for (Texture texture : buildingTextures) {
+      texture.dispose();
+    }
   }
 
 }
