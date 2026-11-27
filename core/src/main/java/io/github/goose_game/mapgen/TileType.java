@@ -26,6 +26,8 @@ public enum TileType {
   /** An impassible tile occupied by a university building. */
   BUILDING(false, false),
 
+  PICKUPITEM1(true, true),
+
   /** An impassible tile occupied by vegetation. */
   BUSH(false, false);
 

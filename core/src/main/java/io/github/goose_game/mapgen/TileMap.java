@@ -2,6 +2,7 @@ package io.github.goose_game.mapgen;
 
 import java.util.EnumMap;
 import java.util.Map;
+
 import com.badlogic.gdx.math.Vector2;
 
 /**
@@ -236,6 +237,9 @@ public class TileMap {
     }
   }
 
+  public void setTileAtPixel(int x, int y, TileType tile){
+    setTileAtSquare(mapPixelToSquare(x), mapPixelToSquare(y), tile);
+  }
   /**
    * Returns whether any of the four orthogonal neighbours of the given tile is of the given type.
    *

@@ -13,6 +13,7 @@ public class Inventory {
 
          //Initialise the 5 items that can be picked up throughout the game and add to itemsToPickup
         //For pick - up items create a specific tile that trigger the item to be added to inventory when touched
+        itemsToPickup[0] = new PickupItem1();
     }
 
     public void selectSlot(int slot){
@@ -40,6 +41,10 @@ public class Inventory {
                 return;
             }
         }
+    }
+
+    public InventoryItem[] getPickUpItems(){
+        return itemsToPickup;
     }
 
     public InventoryItem[] getPlayerInventory() {

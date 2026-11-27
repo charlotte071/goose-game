@@ -468,6 +468,22 @@ public class GameScreen extends ScreenAdapter {
       //Updates the inventory bar displayed with current items
       updateInventoryBar();
 
+      //Checks to see if the player is at the pickup for any items, and if so adds the item to the next available slot
+      //Copy for each pickup-item and change the POI Tile Type for each one
+      boolean atPickupItem1Tile = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM1;
+      if (atPickupItem1Tile && playerInventory.getPickUpItems()[0] != null) {
+        InventoryItem[] inventory = playerInventory.getPlayerInventory();
+
+        for (int i = 0; i < inventory.length; i++) {
+          if (inventory[i] == null) {
+            inventory[i] = playerInventory.getPickUpItems()[0];
+            playerInventory.getPickUpItems()[0] = null;
+            map.setTileAtPixel((int) player.position.x, (int) player.position.y, TileType.GRASS);
+            break;
+          }
+        }
+      }
+
       // For each item in the player's inventory but in it's texture region
 
       //Win condition: If the player has reached the escape score, and are at the bus stop, they have escaped and won the game

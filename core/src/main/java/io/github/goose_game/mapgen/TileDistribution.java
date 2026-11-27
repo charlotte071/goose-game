@@ -35,7 +35,8 @@ public final class TileDistribution {
   public static final EnumSet<TileType> POINTS_OF_INTEREST = EnumSet.of(
       TileType.SPAWN,
       TileType.ESCAPE,
-      TileType.DEFENCE_EVENT_TILE
+      TileType.DEFENCE_EVENT_TILE,
+      TileType.PICKUPITEM1
   );
 
   private static final TileType[] VALUES = TileType.values();
@@ -112,8 +113,7 @@ public final class TileDistribution {
     int sum = 0;
 
     for (int i = 0; i < VALUES.length; i++) {
-      // Retrieve the weight of the given TileType, or 0 if one has not been specified
-      int weight = cumulative[i];
+      int weight = cumulative[i] - (i == 0 ? 0 : cumulative[i - 1]);
       if (VALUES[i].equals(boosted)) {
         weight *= 1 + percentageBoost;
       }

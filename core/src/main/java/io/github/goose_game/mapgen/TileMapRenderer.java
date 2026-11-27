@@ -1,7 +1,9 @@
 package io.github.goose_game.mapgen;
 
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Random;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -12,10 +14,8 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.utils.Disposable;
-import io.github.goose_game.state.GameStateManager;
 
-import java.util.Random;
-import java.util.Arrays;
+import io.github.goose_game.state.GameStateManager;
 
 /**
  * Draws a {@link TileMap} as flat coloured squares, one per tile, as a placeholder until real tile
@@ -48,6 +48,7 @@ public class TileMapRenderer implements Disposable {
 
   private final TextureAtlas atlas = new TextureAtlas("floorspritesheet/floorspritesheet.atlas");
   private final Sprite snackstand = new Sprite(new Texture(Gdx.files.internal("snackstand.png")));
+  private final Sprite pickupItem1Icon = new Sprite(new Texture(Gdx.files.internal("Bread.png")));
 
   //Draws the bus stop sprite for the escape tile
   private final Texture busStopTexture = new Texture(Gdx.files.internal("Busstop.png"));
@@ -153,6 +154,14 @@ public class TileMapRenderer implements Disposable {
             snackstand.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
             snackstand.draw(batch);
             stateManager.towerDefenceEvent();
+          } 
+          //Copy this for each item available to pick up and add as tile type, create a sprite with relevant icon
+          case PICKUPITEM1 -> {
+            drawGrass(batch, x, y, mapSize);
+            pickupItem1Icon.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
+            pickupItem1Icon.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);
+            pickupItem1Icon.draw(batch);
+
           }
         }
       }
