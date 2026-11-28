@@ -136,7 +136,7 @@ public class GameScreen extends ScreenAdapter {
         new Label(
             "Seeds: 0",
             new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
-    swingLabel = new Label("Stick Swings: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    swingLabel = new Label("Baguette Swipes: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     eventsLabel = new Label("Events Encountered: 0/2", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     attackTitle = new Label("Escape the university campus!", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
     attackTitle.setAlignment(Align.center);
@@ -571,7 +571,7 @@ playerInventory.getPickUpItems()[0] = null;
     int swingCount = ((Weapon) root.get_child("player").get_child("weapon_test")).getSwingCount();
     if (swingCount != displayedSwingCount) {
       displayedSwingCount = swingCount;
-      swingLabel.setText("Stick Swings: " + swingCount);
+      swingLabel.setText("Baguette Swipes: " + swingCount);
     }
   }
 

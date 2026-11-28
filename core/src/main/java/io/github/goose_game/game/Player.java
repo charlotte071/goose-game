@@ -85,19 +85,39 @@ public class Player extends Node {
      * wall' effect, where the player cannot move as their velocity is still positive in the
      * direction of the wall.
      */
-    if (map.isTargetPosInBounds(targetX) && !map.isPixelSolidForPlayer((int) targetX, (int) position.y)) {
+    if (canMoveTo(targetX, position.y)) {
       position.x = targetX;
     } else {
       velocity.x = 0;
     }
-
-    if (map.isTargetPosInBounds(targetY) && !map.isPixelSolidForPlayer((int) position.x, (int) targetY)) {
+    if (canMoveTo(position.x, targetY)) {
       position.y = targetY;
     } else {
       velocity.y = 0;
     }
 
     super.update(delta);
+  }
+
+  //checks whether the player can move to the specified position without colliding with a solid obstacle or out of the map
+  private boolean canMoveTo(float x, float y) {
+    float halfWidth = 8f;
+    float halfHeight = 10f;
+    //boundaries of the player
+    float left = x - halfWidth;
+    float right = x + halfWidth;
+    float bottom = y - halfHeight;
+    float top = y + halfHeight;
+
+    //check players bounds are within the map bounds, preventing the player from moving out of the map
+    if (!map.isTargetPosInBounds(left) || !map.isTargetPosInBounds(right) || !map.isTargetPosInBounds(bottom) || !map.isTargetPosInBounds(top)) {
+      return false;
+    }
+    //then check all four corners of the player are not colliding with solid pixels
+    return !map.isPixelSolidForPlayer((int) left, (int) bottom) &&
+           !map.isPixelSolidForPlayer((int) right, (int) bottom) &&
+           !map.isPixelSolidForPlayer((int) left, (int) top) &&
+           !map.isPixelSolidForPlayer((int) right, (int) top);
   }
 
   private Vector2 get_input() {
