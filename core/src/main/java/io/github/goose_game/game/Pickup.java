@@ -1,5 +1,6 @@
 package io.github.goose_game.game;
 
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -25,6 +26,16 @@ public abstract class Pickup extends Node {
     this.player = player;
     this.texture = new Sprite(new Texture(Gdx.files.internal(texturePath)));
   }
+  //second way of pickup constructor, using a texture region instead of a texture path for new inventory pickup items
+  protected Pickup(
+    float x, float y, float width, float height,
+    Player player, TextureRegion icon
+) {
+    super(x, y, width, height);
+
+    this.player = player;
+    this.texture = new Sprite(icon);
+}
 
   @Override
   public void update(float deltaTime) {

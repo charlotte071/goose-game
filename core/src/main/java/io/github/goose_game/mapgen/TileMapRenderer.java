@@ -48,7 +48,7 @@ public class TileMapRenderer implements Disposable {
 
   private final TextureAtlas atlas = new TextureAtlas("floorspritesheet/floorspritesheet.atlas");
   private final Sprite snackstand = new Sprite(new Texture(Gdx.files.internal("snackstand.png")));
-  private final Sprite pickupItem1Icon = new Sprite(new Texture(Gdx.files.internal("Bread.png")));
+  
 
   //Draws the bus stop sprite for the escape tile
   private final Texture busStopTexture = new Texture(Gdx.files.internal("Busstop.png"));
@@ -142,7 +142,7 @@ public class TileMapRenderer implements Disposable {
             bush.draw(batch);
           } case WATER -> {
             drawWater(batch, x, y, mapSize);
-          } case GRASS, SPAWN -> {
+          } case GRASS, SPAWN, PICKUPITEM1 -> {
             drawGrass(batch, x, y, mapSize); 
           } case ESCAPE -> {
             drawGrass(batch, x, y, mapSize);
@@ -155,17 +155,12 @@ public class TileMapRenderer implements Disposable {
             snackstand.draw(batch);
             stateManager.towerDefenceEvent();
           } 
-          //Copy this for each item available to pick up and add as tile type, create a sprite with relevant icon
-          case PICKUPITEM1 -> {
-            drawGrass(batch, x, y, mapSize);
-            pickupItem1Icon.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
-            pickupItem1Icon.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);
-            pickupItem1Icon.draw(batch);
-
+        
+          
           }
         }
       }
-    }
+    
     drawLargeBuildings(batch);
   }
 

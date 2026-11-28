@@ -28,6 +28,22 @@ public class Inventory {
     public InventoryItem getSelectedItem() {
         return playerInventory[selectedSlot];
     }
+
+    // Method to add an item to the player's inventory in the first available slot
+    public boolean addInventoryItem(InventoryItem item) {
+    if (item == null) {
+        return false;
+    }
+    for (int i = 0; i < playerInventory.length; i++) {
+
+        if (playerInventory[i] == null) {
+            playerInventory[i] = item;
+            return true;
+        }
+    }
+
+    return false;
+}
        
 
     public void removeInventoryItem(InventoryItem itemToRemove){

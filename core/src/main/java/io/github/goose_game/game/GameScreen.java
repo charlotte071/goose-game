@@ -15,6 +15,7 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -240,6 +241,36 @@ public class GameScreen extends ScreenAdapter {
 
     this.seedWeapon = new SeedWeapon(new Sprite(seedTexture), map);
     this.root.get_child("player").add_child("seed_weapon", seedWeapon);
+
+    // Spawn collectible inventory item
+    Vector2 pickupPosition = map.getPositionOfPoi(TileType.PICKUPITEM1); //centre of pickup tile
+    InventoryItem pickupItem = playerInventory.getPickUpItems()[0];
+    Player currentPlayer = (Player) root.get_child("player");
+    root.add_child(
+      "inventory_pickup_1",
+      new InventoryPickup(
+        pickupPosition.x,
+        pickupPosition.y,
+        32,
+        32,
+        currentPlayer,
+        playerInventory,
+        pickupItem
+    )
+);
+
+// The pickup is now represented by a node,
+// so the underlying tile  becomes grass
+map.setTileAtPixel(
+    (int) pickupPosition.x,
+    (int) pickupPosition.y,
+    TileType.GRASS
+);
+
+// Remove the reference from the unspawned items array
+playerInventory.getPickUpItems()[0] = null;
+    
+    
     
     // Spawn enemies
     enemyManager =
@@ -465,25 +496,9 @@ public class GameScreen extends ScreenAdapter {
 
       Player player = (Player) root.get_child("player");
 
-      //Updates the inventory bar displayed with current items
-      updateInventoryBar();
+      
 
-      //Checks to see if the player is at the pickup for any items, and if so adds the item to the next available slot
-      //Copy for each pickup-item and change the POI Tile Type for each one
-      boolean atPickupItem1Tile = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM1;
-      if (atPickupItem1Tile && playerInventory.getPickUpItems()[0] != null) {
-        InventoryItem[] inventory = playerInventory.getPlayerInventory();
-
-        for (int i = 0; i < inventory.length; i++) {
-          if (inventory[i] == null) {
-            inventory[i] = playerInventory.getPickUpItems()[0];
-            playerInventory.getPickUpItems()[0] = null;
-            map.setTileAtPixel((int) player.position.x, (int) player.position.y, TileType.GRASS);
-            break;
-          }
-        }
-      }
-
+      
       // For each item in the player's inventory but in it's texture region
 
       //Win condition: If the player has reached the escape score, and are at the bus stop, they have escaped and won the game
@@ -492,6 +507,8 @@ public class GameScreen extends ScreenAdapter {
       } else {
         /* Only update nodes while game is active */
         root.update(delta);
+        //Updates the inventory bar displayed with current items
+        updateInventoryBar();
         updateSwingLabel();
         updateEventsLabel();
 
