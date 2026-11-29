@@ -455,7 +455,6 @@ playerInventory.getPickUpItems()[0] = null;
         stateManager.pause(this);
       }
       if (Gdx.input.isKeyJustPressed(Input.Keys.F) && enemyManager.getFreezeRayCounter() > 0) {
-         System.out.println(enemyManager.getFreezeRayCounter());
          enemyManager.freezeGeese(2f);
          enemyManager.setFreezeRayCounter(-1);
          freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter() + "   (F to activate)");

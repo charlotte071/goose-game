@@ -292,10 +292,15 @@ public class EnemyManager extends Node {
               String.valueOf(PickupCounter),
               new SeedPickup(position.x, position.y, 16, 16, player));
           
-        } else{
+        } else if(ItemPickup > 0 && ItemPickup < 0){
           add_child(
             String.valueOf(PickupCounter), 
             new FreezePickup(position.x, position.y, 16,16, player, () -> setFreezeRayCounter(1)));
+          }
+        else{
+          add_child(
+            String.valueOf(PickupCounter), 
+            new BoatItemPickup(position.x, position.y, 16,16, player));
           }
         }
         PickupCounter++;

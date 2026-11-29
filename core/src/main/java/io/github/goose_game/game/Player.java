@@ -63,7 +63,7 @@ public class Player extends Node {
               0.16f, atlas.createSprites(directions[i] + "Run"), Animation.PlayMode.LOOP));
     }
   }
-
+  
   @Override
   public void update(float delta) {
     Vector2 direction = get_input();
