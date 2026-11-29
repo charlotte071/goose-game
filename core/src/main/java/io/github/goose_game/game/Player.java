@@ -15,13 +15,15 @@ import io.github.goose_game.utils.Node;
 
 public class Player extends Node {
   private final TileMap map;
-  private final float speed;
+  private float speed;
   private final float maxHealth;
   private final Inventory inventory;
 
   private Vector2 velocity;
   private float health;
   private final float MAX_HEALTH;
+  private final float MIN_SPEED;
+  private int coffeeItemTimer;
 
   private Array<Animation<Sprite>> running;
   private Array<Animation<Sprite>> idle;
@@ -45,6 +47,8 @@ public class Player extends Node {
     this.maxHealth = health;
     this.health = health;
     this.MAX_HEALTH = health;
+    this.MIN_SPEED = speed;
+    this.coffeeItemTimer = 0;
     this.velocity = new Vector2();
     this.camera = camera;
     this.map = map;
@@ -96,6 +100,14 @@ public class Player extends Node {
       velocity.y = 0;
     }
 
+    // CoffeeItem countdown.
+    if (this.coffeeItemTimer > 0){
+      this.coffeeItemTimer -= 1;
+    // returns the speed to normal if the countdown reaches 0 and the speed is already increased.
+    } else if (this.speed > this.MIN_SPEED){
+      this.speed = this.speed / 2;
+    }
+
     super.update(delta);
   }
 
@@ -108,7 +120,6 @@ public class Player extends Node {
     float right = x + halfWidth;
     float bottom = y - halfHeight;
     float top = y + halfHeight;
-
     //check players bounds are within the map bounds, preventing the player from moving out of the map
     if (!map.isTargetPosInBounds(left) || !map.isTargetPosInBounds(right) || !map.isTargetPosInBounds(bottom) || !map.isTargetPosInBounds(top)) {
       return false;
@@ -133,6 +144,14 @@ public class Player extends Node {
     }
     if (Gdx.input.isKeyPressed(Input.Keys.W)) {
       dir.y += 1;
+    }
+    // boolean toggle for boat (press "B")
+    if (Gdx.input.isKeyJustPressed(Input.Keys.B)){
+      if (map.WATERPASSABLE == false){
+        map.WATERPASSABLE = true;
+      } else {
+        map.WATERPASSABLE = false;
+      } 
     }
     //Changed so that all items are just used with left click (no more right click for seeds)
     if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
@@ -198,6 +217,17 @@ public class Player extends Node {
       return true;
     }
     return false;
+  }
+
+  public boolean coffeeItem() {
+      if (coffeeItemTimer == 0) {
+      this.speed = this.speed*2;
+      this.coffeeItemTimer = 500;
+      System.out.println("SPEED ACTIVE");
+      return true;
+    } else {
+      return false;
+    }
   }
 
 }

@@ -281,27 +281,20 @@ public class EnemyManager extends Node {
        gooseFreezeTimer = Math.max(0, gooseFreezeTimer - delta);
       }
     for (Vector2 position : pendingPickups) {
-      if (Math.random() < 1) {
-        double ItemPickup = Math.random();
-        if (ItemPickup < 0) {
+      if (Math.random() < 0.5) {
+        double dropChance = Math.random();
+        if (dropChance < 0.33) {
           add_child(
               String.valueOf(PickupCounter),
               new HeartPickup(position.x, position.y, 16, 16, player));
-        } else if (ItemPickup > 0 && ItemPickup < 0){
+        } else if (dropChance < 0.66){
           add_child(
               String.valueOf(PickupCounter),
               new SeedPickup(position.x, position.y, 16, 16, player));
-          
-        } else if(ItemPickup > 0 && ItemPickup < 0){
+        } else {
           add_child(
-            String.valueOf(PickupCounter), 
-            new FreezePickup(position.x, position.y, 16,16, player, () -> setFreezeRayCounter(1)));
-          }
-        else{
-          add_child(
-            String.valueOf(PickupCounter), 
-            new BoatItemPickup(position.x, position.y, 16,16, player));
-          }
+              String.valueOf(PickupCounter),
+              new CoffeePickup(position.x, position.y, 16, 16, player));
         }
         PickupCounter++;
       }
