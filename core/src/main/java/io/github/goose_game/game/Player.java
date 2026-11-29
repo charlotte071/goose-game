@@ -15,13 +15,15 @@ import io.github.goose_game.utils.Node;
 
 public class Player extends Node {
   private final TileMap map;
-  private final float speed;
+  private float speed;
   private final float maxHealth;
   private final Inventory inventory;
 
   private Vector2 velocity;
   private float health;
   private final float MAX_HEALTH;
+  private final float MIN_SPEED;
+  private int coffeeItemTimer;
 
   private Array<Animation<Sprite>> running;
   private Array<Animation<Sprite>> idle;
@@ -45,6 +47,8 @@ public class Player extends Node {
     this.maxHealth = health;
     this.health = health;
     this.MAX_HEALTH = health;
+    this.MIN_SPEED = speed;
+    this.coffeeItemTimer = 0;
     this.velocity = new Vector2();
     this.camera = camera;
     this.map = map;
@@ -94,6 +98,14 @@ public class Player extends Node {
       position.y = targetY;
     } else {
       velocity.y = 0;
+    }
+
+    // CoffeeItem countdown.
+    if (this.coffeeItemTimer > 0){
+      this.coffeeItemTimer -= 1;
+    // returns the speed to normal if the countdown reaches 0 and the speed is already increased.
+    } else if (this.speed > this.MIN_SPEED){
+      this.speed = this.speed / 2;
     }
 
     super.update(delta);
@@ -198,6 +210,17 @@ public class Player extends Node {
       return true;
     }
     return false;
+  }
+
+  public boolean coffeeItem() {
+      if (coffeeItemTimer == 0) {
+      this.speed = this.speed*2;
+      this.coffeeItemTimer = 500;
+      System.out.println("SPEED ACTIVE");
+      return true;
+    } else {
+      return false;
+    }
   }
 
 }
