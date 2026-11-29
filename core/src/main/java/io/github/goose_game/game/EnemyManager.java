@@ -23,6 +23,8 @@ public class EnemyManager extends Node {
   private final TileMap map;
   private final Random rng;
   private final ArrayList<Vector2> pendingPickups = new ArrayList<>();
+  private float gooseFreezeTimer = 0f;
+  private int freezeRayCounter = 0;
 
   /** Timer used for wave scheduling. */
   int wave_timer;
@@ -254,22 +256,51 @@ public class EnemyManager extends Node {
     pendingPickups.add(position.cpy());
   }
 
+  public void freezeGeese(float duration) {
+
+    gooseFreezeTimer = duration;
+
+    for (Node child : getChildren().values()) {
+        if (child instanceof Enemy) {
+            ((Enemy) child).pauseMovement(gooseFreezeTimer);
+        }
+    }
+  }
+
+  public int getFreezeRayCounter(){
+    return freezeRayCounter;
+  }
+
+  public void setFreezeRayCounter(int value){
+    freezeRayCounter += value;
+  }
+
   @Override
   public void update(float delta) {
+    if (gooseFreezeTimer > 0) {
+       gooseFreezeTimer = Math.max(0, gooseFreezeTimer - delta);
+      }
     for (Vector2 position : pendingPickups) {
-      if (Math.random() < 0.5) {
-        if (Math.random() < 0.5) {
+      if (Math.random() < 1) {
+        double ItemPickup = Math.random();
+        if (ItemPickup < 0) {
           add_child(
               String.valueOf(PickupCounter),
               new HeartPickup(position.x, position.y, 16, 16, player));
-        } else {
+        } else if (ItemPickup > 0 && ItemPickup < 0){
           add_child(
               String.valueOf(PickupCounter),
               new SeedPickup(position.x, position.y, 16, 16, player));
+          
+        } else{
+          add_child(
+            String.valueOf(PickupCounter), 
+            new FreezePickup(position.x, position.y, 16,16, player, () -> setFreezeRayCounter(1)));
+          }
         }
         PickupCounter++;
       }
-      }
+      
     pendingPickups.clear();
     super.update(delta);
   }

@@ -72,6 +72,7 @@ public class GameScreen extends ScreenAdapter {
   private final Label seedsLabel;
   private final Label swingLabel;
   private final Label eventsLabel;
+  private final Label freezeLabel;
   private final Label attackTitle;
   private final Label attackLabel;
   private final Image[] inventorySlotImages = new Image[INVENTORY_SLOT_COUNT];
@@ -138,6 +139,7 @@ public class GameScreen extends ScreenAdapter {
             new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     swingLabel = new Label("Baguette Swipes: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     eventsLabel = new Label("Events Encountered: 0/2", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    freezeLabel = new Label("Freeze Rays: 0   (F to activate)", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));    
     attackTitle = new Label("Escape the university campus!", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
     attackTitle.setAlignment(Align.center);
     attackLabel =
@@ -178,6 +180,12 @@ public class GameScreen extends ScreenAdapter {
     eventsTable.top().left();
     eventsTable.add(eventsLabel).padTop(88).padLeft(12).row();
     hudStage.addActor(eventsTable);
+
+    Table freezeTable = new Table();
+    freezeTable.setFillParent(true);
+    freezeTable.top().left();
+    freezeTable.add(freezeLabel).padTop(126).padLeft(12).row();
+    hudStage.addActor(freezeTable);
 
     Table attackTable = new Table();
     attackTable.setFillParent(true);
@@ -442,8 +450,15 @@ playerInventory.getPickUpItems()[0] = null;
     // if statement:
     if (stateManager.getGameState() == GameState.GAME
         || stateManager.getGameState() == GameState.TOWER_DEFENCE) {
+      freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter() + "   (F to activate)");
       if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
         stateManager.pause(this);
+      }
+      if (Gdx.input.isKeyJustPressed(Input.Keys.F) && enemyManager.getFreezeRayCounter() > 0) {
+         System.out.println(enemyManager.getFreezeRayCounter());
+         enemyManager.freezeGeese(2f);
+         enemyManager.setFreezeRayCounter(-1);
+         freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter() + "   (F to activate)");
       }
       updateSelectedSlot();
       

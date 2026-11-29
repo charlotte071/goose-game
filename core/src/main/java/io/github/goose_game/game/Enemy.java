@@ -1,7 +1,5 @@
 package io.github.goose_game.game;
 
-import java.util.function.Consumer;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -10,10 +8,10 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
-
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.utils.Node;
+import java.util.function.Consumer;
 
 /**
  * A goose that chases the player and damages them on contact.
@@ -50,6 +48,7 @@ public class Enemy extends Node {
   private final float spriteScale;
   private final boolean despawnOnDefeat;
   private final Consumer<Enemy> onDispersed;
+  private float movementPauseTimer = 0f;
 
   /**
    * Creates an enemy.
@@ -124,6 +123,9 @@ public class Enemy extends Node {
   public void update(float delta) {
     EnemyManager enemyManager = (EnemyManager) getParent();
     // While eating, the enemy stands still and skips all other behaviour
+    if (movementPauseTimer > 0) {
+       movementPauseTimer = Math.max(0, movementPauseTimer - delta);
+    }
     if (eatingSeed != null) {
       // Another enemy finished the seed first
       if (eatingSeed.isConsumed()) {
@@ -194,6 +196,12 @@ public class Enemy extends Node {
     // Damp the previous velocity, then accelerate towards the movement target.
     velocity.x *= 0.65F;
     velocity.y *= 0.65F;
+
+    if (movementPauseTimer > 0) {
+      velocity.setZero();
+      //super.update(delta);
+      return;
+    }
 
     velocity.x += dir.x * speed;
     velocity.y += dir.y * speed;
@@ -348,6 +356,10 @@ public class Enemy extends Node {
     }
 
     return score;
+  }
+
+  public void pauseMovement(float duration) {
+    movementPauseTimer = duration;
   }
 
 }
