@@ -133,16 +133,16 @@ public class Player extends Node {
 
   private Vector2 get_input() {
     Vector2 dir = new Vector2();
-    if (Gdx.input.isKeyPressed(Input.Keys.A)) {
+    if (Gdx.input.isKeyPressed(Input.Keys.A) || (Gdx.input.isKeyPressed(Input.Keys.LEFT))) {
       dir.x -= 1;
     }
-    if (Gdx.input.isKeyPressed(Input.Keys.D)) {
+    if (Gdx.input.isKeyPressed(Input.Keys.D) || (Gdx.input.isKeyPressed(Input.Keys.RIGHT))) {
       dir.x += 1;
     }
-    if (Gdx.input.isKeyPressed(Input.Keys.S)) {
+    if (Gdx.input.isKeyPressed(Input.Keys.S) || (Gdx.input.isKeyPressed(Input.Keys.DOWN))) {
       dir.y -= 1;
     }
-    if (Gdx.input.isKeyPressed(Input.Keys.W)) {
+    if (Gdx.input.isKeyPressed(Input.Keys.W) || (Gdx.input.isKeyPressed(Input.Keys.UP))) {
       dir.y += 1;
     }
     // boolean toggle for boat (press "B")

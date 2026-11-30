@@ -142,7 +142,6 @@ public class TileMap {
     x = mapPixelToSquare(x);
     y = mapPixelToSquare(y);
     checkCoordinatesAreInBounds(x, y);
-    System.out.println("top"+map[x][y]);
     return !(map[x][y].playerPassable || (map[x][y] == TileType.WATER && WATERPASSABLE) || (map[x][y] == TileType.BUILDING && BUILDINGPASSABLE));
   }
 
@@ -156,7 +155,6 @@ public class TileMap {
    */
   boolean isSquareSolidForPlayer(int x, int y) {
     checkCoordinatesAreInBounds(x, y);
-    System.out.println("bottom"+map[x][y]);
     return !(map[x][y].playerPassable || (map[x][y] == TileType.WATER && WATERPASSABLE) || (map[x][y] == TileType.BUILDING && BUILDINGPASSABLE));
   }
 
