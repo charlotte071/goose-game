@@ -28,6 +28,14 @@ public enum TileType {
 
   PICKUPITEM1(true, true),
 
+  PICKUPITEM2(true, true),
+
+  PICKUPITEM3(true, true),
+
+  PICKUPITEM4(true, true),
+
+  PICKUPITEM5(true, true),
+
   /** An impassible tile occupied by vegetation. */
   BUSH(false, false);
 

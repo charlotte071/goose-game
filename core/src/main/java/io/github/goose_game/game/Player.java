@@ -32,6 +32,7 @@ public class Player extends Node {
   Camera camera;
   private boolean boatActive = false;
   private boolean enteringWater = false;
+  private boolean canFreeze = false;
 
   public Player(
       float x,
@@ -197,7 +198,7 @@ public class Player extends Node {
     
     //Changed so that all items are just used with left click (no more right click for seeds)
     if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-      InventoryItem selectedItem = inventory.getSelectedItem();
+      var selectedItem = inventory.getSelectedItem();
       if (selectedItem != null) {
         selectedItem.use(this);
       }
@@ -284,4 +285,15 @@ public class Player extends Node {
     }
   }
 
+  public Inventory getInventory(){
+    return inventory;
+  }
+
+  public boolean getFreeze(){
+    return canFreeze;
+  }
+
+  public void setFreeze(boolean newState){
+    canFreeze = newState;
+  }
 }

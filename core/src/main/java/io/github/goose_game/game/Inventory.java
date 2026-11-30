@@ -1,19 +1,34 @@
 package io.github.goose_game.game;
 
+import io.github.goose_game.game.items.BoatItem;
+import io.github.goose_game.game.items.BreadItem;
+import io.github.goose_game.game.items.CoffeeItem;
+import io.github.goose_game.game.items.FreezeItem;
+import io.github.goose_game.game.items.Item;
+import io.github.goose_game.game.items.KeycardItem;
+import io.github.goose_game.game.items.SeedsItem;
+
 public class Inventory {
     private static final int INVENTORY_SLOT_COUNT = 10;
-    private InventoryItem[] playerInventory = new InventoryItem[INVENTORY_SLOT_COUNT];
-    private InventoryItem[] itemsToPickup = new InventoryItem[5];
+    private Item[] playerInventory = new Item[INVENTORY_SLOT_COUNT];
     private int selectedSlot = 0;
 
     public Inventory(){
         //Initialise the 5 starting items, and add them to Player Inventory
-        playerInventory[0] = new BreadItem();
-        playerInventory[1] = new SeedsItem();
+        playerInventory[0] = new BreadItem("bread", "Bread.png", true, false);
+        playerInventory[1] = new SeedsItem("seeds", "seeds.png", true, false);
 
-         //Initialise the 5 items that can be picked up throughout the game and add to itemsToPickup
-        //For pick - up items create a specific tile that trigger the item to be added to inventory when touched
-        itemsToPickup[0] = new PickupItem1();
+        playerInventory[2] = new BreadItem("bread", "Bread.png", false, false);
+        playerInventory[3] = new BreadItem("bread", "Bread.png", false, false);
+        playerInventory[4] = new BreadItem("bread", "Bread.png", false, false);
+
+        playerInventory[5] = new FreezeItem("freeze", "FreezeRay.png", false, false);
+        playerInventory[6] = new BoatItem("boat", "Boat.png", false, false);
+        playerInventory[7] = new KeycardItem("keycard", "keycard.png", false, false);
+        playerInventory[8] = new CoffeeItem("coffee", "Coffee.png", false, false);
+
+        playerInventory[9] = new BreadItem("bread", "Bread.png", false, false);
+
     }
 
     public void selectSlot(int slot){
@@ -25,45 +40,11 @@ public class Inventory {
     public int getSelectedSlot() {
         return selectedSlot;
     }
-    public InventoryItem getSelectedItem() {
+    public Item getSelectedItem() {
         return playerInventory[selectedSlot];
     }
 
-    // Method to add an item to the player's inventory in the first available slot
-    public boolean addInventoryItem(InventoryItem item) {
-    if (item == null) {
-        return false;
-    }
-    for (int i = 0; i < playerInventory.length; i++) {
-
-        if (playerInventory[i] == null) {
-            playerInventory[i] = item;
-            return true;
-        }
-    }
-
-    return false;
-}
-       
-
-    public void removeInventoryItem(InventoryItem itemToRemove){
-        if (itemToRemove == null) {
-            return;
-        }
-
-        for (int i = 0; i < playerInventory.length; i++) {
-            if (playerInventory[i] == itemToRemove) {
-                playerInventory[i] = null;
-                return;
-            }
-        }
-    }
-
-    public InventoryItem[] getPickUpItems(){
-        return itemsToPickup;
-    }
-
-    public InventoryItem[] getPlayerInventory() {
+    public Item[] getPlayerInventory() {
         return playerInventory;
     }
 

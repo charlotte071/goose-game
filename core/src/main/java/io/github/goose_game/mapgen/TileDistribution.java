@@ -36,7 +36,11 @@ public final class TileDistribution {
       TileType.SPAWN,
       TileType.ESCAPE,
       TileType.DEFENCE_EVENT_TILE,
-      TileType.PICKUPITEM1
+      TileType.PICKUPITEM1,
+      TileType.PICKUPITEM2,
+      TileType.PICKUPITEM3,
+      TileType.PICKUPITEM4,
+      TileType.PICKUPITEM5
   );
 
   private static final TileType[] VALUES = TileType.values();

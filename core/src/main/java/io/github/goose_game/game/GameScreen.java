@@ -15,7 +15,6 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector3;
-import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -251,35 +250,6 @@ public class GameScreen extends ScreenAdapter {
     this.seedWeapon = new SeedWeapon(new Sprite(seedTexture), map);
     this.root.get_child("player").add_child("seed_weapon", seedWeapon);
 
-    // Spawn collectible inventory item
-    Vector2 pickupPosition = map.getPositionOfPoi(TileType.PICKUPITEM1); //centre of pickup tile
-    InventoryItem pickupItem = playerInventory.getPickUpItems()[0];
-    Player currentPlayer = (Player) root.get_child("player");
-    root.add_child(
-      "inventory_pickup_1",
-      new InventoryPickup(
-        pickupPosition.x,
-        pickupPosition.y,
-        32,
-        32,
-        currentPlayer,
-        playerInventory,
-        pickupItem
-    )
-);
-
-// The pickup is now represented by a node,
-// so the underlying tile  becomes grass
-map.setTileAtPixel(
-    (int) pickupPosition.x,
-    (int) pickupPosition.y,
-    TileType.GRASS
-);
-
-// Remove the reference from the unspawned items array
-playerInventory.getPickUpItems()[0] = null;
-    
-    
     
     // Spawn enemies
     enemyManager =
@@ -333,14 +303,14 @@ playerInventory.getPickUpItems()[0] = null;
   //displays correct image in each inventory slot
   //selected items has a gold border
   void updateInventoryBar() {
-    InventoryItem[] items = playerInventory.getPlayerInventory();
+    var items = playerInventory.getPlayerInventory();
 
     for (int i = 0; i < INVENTORY_SLOT_COUNT; i++) {
-      InventoryItem item = items[i];
+      var item = items[i];
       Image image = inventorySlotImages[i];
 
       //display the item icon if there is an item in that slot, otherwise hide the image
-      if (item != null) {
+      if (item.getInventoryState()) {
         image.setDrawable(new TextureRegionDrawable(item.getIcon()));
         image.setVisible(true);
       } else {
@@ -455,7 +425,7 @@ playerInventory.getPickUpItems()[0] = null;
       if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
         stateManager.pause(this);
       }
-      if (Gdx.input.isKeyJustPressed(Input.Keys.F) && enemyManager.getFreezeRayCounter() > 0) {
+      if (Gdx.input.isKeyJustPressed(Input.Keys.F) && enemyManager.getFreezeRayCounter() > 0 && player.getFreeze()) {
          enemyManager.freezeGeese(2f);
          enemyManager.setFreezeRayCounter(-1);
          freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter() + "   (F to activate)");
@@ -537,6 +507,54 @@ playerInventory.getPickUpItems()[0] = null;
       }
 
       Player player = (Player) root.get_child("player");
+
+      boolean atPickup1 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM1;
+      if (atPickup1){
+        player.getInventory().getPlayerInventory()[5].collect();
+        map.setTileAtPixel(
+        (int) player.position.x,
+        (int) player.position.y,
+        TileType.GRASS
+        );
+      }
+      boolean atPickup2 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM2;
+      if (atPickup2){
+        player.getInventory().getPlayerInventory()[6].collect();
+        map.setTileAtPixel(
+        (int) player.position.x,
+        (int) player.position.y,
+        TileType.GRASS
+        );
+      }
+      boolean atPickup3 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM3;
+      if (atPickup3){
+        player.getInventory().getPlayerInventory()[7].collect();
+        map.setTileAtPixel(
+        (int) player.position.x,
+        (int) player.position.y,
+        TileType.GRASS
+        );
+      }
+      boolean atPickup4 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM4;
+      if (atPickup4){
+        player.getInventory().getPlayerInventory()[8].collect();
+        map.setTileAtPixel(
+        (int) player.position.x,
+        (int) player.position.y,
+        TileType.GRASS
+        );
+      }
+      boolean atPickup5 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM5;
+      if (atPickup5){
+        player.getInventory().getPlayerInventory()[9].collect();
+        map.setTileAtPixel(
+        (int) player.position.x,
+        (int) player.position.y,
+        TileType.GRASS
+        );
+      }
+
+
 
       
 

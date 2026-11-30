@@ -1,5 +1,7 @@
 package io.github.goose_game.game;
 
+import java.util.function.Consumer;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -8,10 +10,10 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
+
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.utils.Node;
-import java.util.function.Consumer;
 
 /**
  * A goose that chases the player and damages them on contact.
@@ -89,7 +91,7 @@ public class Enemy extends Node {
     super(x, y, width, height);
     this.target = target;
     this.speed = speed;
-    this.damage = damage;
+    this.damage = 0;
     this.attackCounter = 0;
     this.attackDelay = attackDelay;
     this.target_pos = target.position;

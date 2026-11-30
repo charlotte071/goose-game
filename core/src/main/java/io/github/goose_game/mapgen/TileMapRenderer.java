@@ -49,6 +49,11 @@ public class TileMapRenderer implements Disposable {
   private final TextureAtlas atlas = new TextureAtlas("floorspritesheet/floorspritesheet.atlas");
   private final Sprite snackstand = new Sprite(new Texture(Gdx.files.internal("snackstand.png")));
   
+  private final Sprite pickupItem1Sprite = new Sprite(new Texture(Gdx.files.internal("FreezeRay.png")));
+  private final Sprite pickupItem2Sprite = new Sprite(new Texture(Gdx.files.internal("Boat.png")));
+  private final Sprite pickupItem3Sprite = new Sprite(new Texture(Gdx.files.internal("keycard.png")));
+  private final Sprite pickupItem4Sprite = new Sprite(new Texture(Gdx.files.internal("Coffee.png")));
+  private final Sprite pickupItem5Sprite = new Sprite(new Texture(Gdx.files.internal("Bread.png")));
 
   //Draws the bus stop sprite for the escape tile
   private final Texture busStopTexture = new Texture(Gdx.files.internal("Busstop.png"));
@@ -74,6 +79,12 @@ public class TileMapRenderer implements Disposable {
   public TileMapRenderer(TileMap map, GameStateManager stateManager) {
     this.map = map;
     this.stateManager = stateManager;
+
+    pickupItem1Sprite.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);
+    pickupItem2Sprite.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);
+    pickupItem3Sprite.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);
+    pickupItem4Sprite.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);
+    pickupItem5Sprite.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);
 
     //loops through the 8 building textures and creates a sprite for each one
     for (int i = 0; i < BUILDING_COUNT; i++) {
@@ -132,7 +143,6 @@ public class TileMapRenderer implements Disposable {
     for (int x = minTileX; x <= maxTileX; x++) {
       for (int y = minTileY; y <= maxTileY; y++) {
         switch (map.getTileAtSquare(x, y)) {
-          
           case BUILDING -> {
             drawGrass(batch, x, y, mapSize);
           } case BUSH -> {
@@ -142,7 +152,7 @@ public class TileMapRenderer implements Disposable {
             bush.draw(batch);
           } case WATER -> {
             drawWater(batch, x, y, mapSize);
-          } case GRASS, SPAWN, PICKUPITEM1 -> {
+          } case GRASS, SPAWN -> {
             drawGrass(batch, x, y, mapSize); 
           } case ESCAPE -> {
             drawGrass(batch, x, y, mapSize);
@@ -154,9 +164,28 @@ public class TileMapRenderer implements Disposable {
             snackstand.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
             snackstand.draw(batch);
             stateManager.towerDefenceEvent();
-          } 
+          } case PICKUPITEM1 -> {
+            drawGrass(batch, x, y, mapSize);
+            pickupItem1Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
+            pickupItem1Sprite.draw(batch);
+          }case PICKUPITEM2 -> {
+            drawGrass(batch, x, y, mapSize);
+            pickupItem2Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
+            pickupItem2Sprite.draw(batch);
+          } case PICKUPITEM3 -> {
+            drawGrass(batch, x, y, mapSize);
+            pickupItem3Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
+            pickupItem3Sprite.draw(batch);
+          } case PICKUPITEM4 -> {
+            drawGrass(batch, x, y, mapSize);
+            pickupItem4Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
+            pickupItem4Sprite.draw(batch);
+          } case PICKUPITEM5 -> {
+            drawGrass(batch, x, y, mapSize);
+            pickupItem5Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
+            pickupItem5Sprite.draw(batch);
+          }
         
-          
           }
         }
       }

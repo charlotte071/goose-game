@@ -24,6 +24,6 @@ public class InventoryPickup extends Pickup {
 
     @Override
     protected boolean collect() {
-        return inventory.addInventoryItem(item);
+        return false;
     }
 }
