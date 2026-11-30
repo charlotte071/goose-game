@@ -311,24 +311,24 @@ public class EnemyManager extends Node {
     for (Vector2 position : pendingPickups) {
       if (Math.random() < 1) {
         double dropChance = Math.random();
-        if (dropChance < 0) {
+        if (dropChance < 0.2) {
           add_child(
               String.valueOf(PickupCounter),
               new HeartPickup(position.x, position.y, 16, 16, player));
-        } else if (dropChance < 0){
+        } else if (dropChance < 0.4){
           add_child(
               String.valueOf(PickupCounter),
               new SeedPickup(position.x, position.y, 16, 16, player));
-        } else if (dropChance < 0){
+        } else if (dropChance < 0.6){
           add_child(
               String.valueOf(PickupCounter),
               new FreezePickup(position.x, position.y, 16, 16, player, () -> setFreezeRayCounter(1)));
-        } else if (dropChance < 0){
+        } else if (dropChance < 0.8){
           add_child(
               String.valueOf(PickupCounter),
               new BoatItemPickup(position.x, position.y, 16, 16, player, () -> setBoatCounter(1)));
         } 
-        else if(dropChance < 1){
+        else if(dropChance < 0.8){
             add_child(
               String.valueOf(PickupCounter),
               new KeyCardPickup(position.x, position.y, 16, 16, player, () -> setKeyCardCounter(1)));
