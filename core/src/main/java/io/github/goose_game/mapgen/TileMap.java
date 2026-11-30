@@ -18,6 +18,7 @@ public class TileMap {
   private final Map<TileType, TilePosition> pointsOfInterest;
   public final long seed;
   public boolean WATERPASSABLE;
+  public boolean BUILDINGPASSABLE;
 
   /**
    * Creates an empty map, where every tile is {@code null} until set.
@@ -142,7 +143,7 @@ public class TileMap {
     y = mapPixelToSquare(y);
     checkCoordinatesAreInBounds(x, y);
     System.out.println("top"+map[x][y]);
-    return !(map[x][y].playerPassable || (map[x][y] == TileType.WATER && WATERPASSABLE));
+    return !(map[x][y].playerPassable || (map[x][y] == TileType.WATER && WATERPASSABLE) || (map[x][y] == TileType.BUILDING && BUILDINGPASSABLE));
   }
 
   /**
@@ -156,7 +157,7 @@ public class TileMap {
   boolean isSquareSolidForPlayer(int x, int y) {
     checkCoordinatesAreInBounds(x, y);
     System.out.println("bottom"+map[x][y]);
-    return !(map[x][y].playerPassable || (map[x][y] == TileType.WATER && WATERPASSABLE));
+    return !(map[x][y].playerPassable || (map[x][y] == TileType.WATER && WATERPASSABLE) || (map[x][y] == TileType.BUILDING && BUILDINGPASSABLE));
   }
 
   /**

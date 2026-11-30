@@ -25,6 +25,8 @@ public class EnemyManager extends Node {
   private final ArrayList<Vector2> pendingPickups = new ArrayList<>();
   private float gooseFreezeTimer = 0f;
   private int freezeRayCounter = 0;
+  private int boatCounter = 0;
+  private int keyCardCounter = 0;
 
   /** Timer used for wave scheduling. */
   int wave_timer;
@@ -275,6 +277,32 @@ public class EnemyManager extends Node {
     freezeRayCounter += value;
   }
 
+  public int getBoatCounter(){
+    return boatCounter;
+  }
+
+  public void setBoatCounter(int value){
+    if (value < 0){
+      boatCounter += value;
+    }
+    else if (boatCounter < 1){
+    boatCounter ++;
+    }
+  }
+
+  public int getKeyCardCounter(){
+    return keyCardCounter;
+  }
+
+  public void setKeyCardCounter(int value){
+    if (value < 0){
+      keyCardCounter += value;
+    }
+    else if (keyCardCounter < 1){
+    keyCardCounter ++;
+    }
+  }
+
   @Override
   public void update(float delta) {
     if (gooseFreezeTimer > 0) {
@@ -283,23 +311,28 @@ public class EnemyManager extends Node {
     for (Vector2 position : pendingPickups) {
       if (Math.random() < 1) {
         double dropChance = Math.random();
-        if (dropChance < 0.2) {
+        if (dropChance < 0) {
           add_child(
               String.valueOf(PickupCounter),
               new HeartPickup(position.x, position.y, 16, 16, player));
-        } else if (dropChance < 0.4){
+        } else if (dropChance < 0){
           add_child(
               String.valueOf(PickupCounter),
               new SeedPickup(position.x, position.y, 16, 16, player));
-        } else if (dropChance < 0.6){
+        } else if (dropChance < 0){
           add_child(
               String.valueOf(PickupCounter),
               new FreezePickup(position.x, position.y, 16, 16, player, () -> setFreezeRayCounter(1)));
-        } else if (dropChance < 0.8){
+        } else if (dropChance < 0){
           add_child(
               String.valueOf(PickupCounter),
-              new BoatItemPickup(position.x, position.y, 16, 16, player));
+              new BoatItemPickup(position.x, position.y, 16, 16, player, () -> setBoatCounter(1)));
         } 
+        else if(dropChance < 1){
+            add_child(
+              String.valueOf(PickupCounter),
+              new KeyCardPickup(position.x, position.y, 16, 16, player, () -> setKeyCardCounter(1)));
+        }
         else {
           add_child(
               String.valueOf(PickupCounter),

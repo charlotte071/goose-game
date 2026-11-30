@@ -459,6 +459,26 @@ playerInventory.getPickUpItems()[0] = null;
          enemyManager.setFreezeRayCounter(-1);
          freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter() + "   (F to activate)");
       }
+      if (Gdx.input.isKeyJustPressed(Input.Keys.B)){
+        if (enemyManager.getBoatCounter() == 1){
+          if (map.WATERPASSABLE == false){
+            map.WATERPASSABLE = true;
+            enemyManager.setBoatCounter(-1);
+          }
+        } else {
+            map.WATERPASSABLE = false;
+        } 
+      }
+      if (Gdx.input.isKeyJustPressed(Input.Keys.K)){
+        if (enemyManager.getKeyCardCounter() == 1){
+          if (map.BUILDINGPASSABLE == false){
+            map.BUILDINGPASSABLE = true;
+            enemyManager.setKeyCardCounter(-1);
+          }
+        } else {
+            map.BUILDINGPASSABLE = false;
+        } 
+      }
       updateSelectedSlot();
       
       updateScore(Math.min(delta, remainingTime));

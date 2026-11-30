@@ -146,13 +146,7 @@ public class Player extends Node {
       dir.y += 1;
     }
     // boolean toggle for boat (press "B")
-    if (Gdx.input.isKeyJustPressed(Input.Keys.B)){
-      if (map.WATERPASSABLE == false){
-        map.WATERPASSABLE = true;
-      } else {
-        map.WATERPASSABLE = false;
-      } 
-    }
+    
     //Changed so that all items are just used with left click (no more right click for seeds)
     if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
       InventoryItem selectedItem = inventory.getSelectedItem();
