@@ -10,6 +10,7 @@ import io.github.goose_game.game.GameScreen;
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.menu.CreditsPage;
+import io.github.goose_game.menu.LeaderboardPage;
 import io.github.goose_game.menu.GameLostPage;
 import io.github.goose_game.menu.GameGenerationPage;
 import io.github.goose_game.menu.MainMenu;
@@ -207,6 +208,23 @@ public class GameStateManager {
     game.setScreen(new CreditsPage(game, this));
     currentScreen.dispose();
 
+    pausedGameGarbageCollector();
+  }
+
+  /**
+   * 
+   * 
+   * 
+   * @param gameScreen
+   */
+  public void Leaderboard(Disposable currentScreen) {
+    if (!GameStateGraph.canTransition(gameState, GameState.CREDITS)) {
+      throw new IllegalArgumentException(
+          "Illegal transition: GameState.LEADERBOARD is not currently" + " accessible");
+    }
+    gameState = GameState.LEADERBOARD;
+    game.setScreen(new LeaderboardPage(game, this));
+    currentScreen.dispose();
     pausedGameGarbageCollector();
   }
 
