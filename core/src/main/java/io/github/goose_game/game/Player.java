@@ -30,6 +30,7 @@ public class Player extends Node {
   private float frame;
   int i = 0;
   Camera camera;
+  private boolean boatActive = false;
 
   public Player(
       float x,
@@ -89,6 +90,14 @@ public class Player extends Node {
      * wall' effect, where the player cannot move as their velocity is still positive in the
      * direction of the wall.
      */
+
+    if (boatActive){
+      if (isPlayerOffWater(position.x, position.y)){
+        boatActive = false;
+        map.WATERPASSABLE = false;
+      }
+    }
+
     if (canMoveTo(targetX, position.y)) {
       position.x = targetX;
     } else {
@@ -129,6 +138,25 @@ public class Player extends Node {
            !map.isPixelSolidForPlayer((int) right, (int) bottom) &&
            !map.isPixelSolidForPlayer((int) left, (int) top) &&
            !map.isPixelSolidForPlayer((int) right, (int) top);
+  }
+
+  public boolean isPlayerOffWater(float x, float y){
+    float halfWidth = 8f;
+    float halfHeight = 10f;
+    //boundaries of the player
+    float left = x - halfWidth;
+    float right = x + halfWidth;
+    float bottom = y - halfHeight;
+    float top = y + halfHeight;
+
+    if (!map.isTargetPosInBounds(left) || !map.isTargetPosInBounds(right) || !map.isTargetPosInBounds(bottom) || !map.isTargetPosInBounds(top)) {
+      return false;
+    }
+
+    return map.isPlayerOnLand((int) left, (int) bottom) &&
+           map.isPlayerOnLand((int) right, (int) bottom) &&
+           map.isPlayerOnLand((int) left, (int) top) &&
+           map.isPlayerOnLand((int) right, (int) top);
   }
 
   private Vector2 get_input() {
@@ -191,6 +219,14 @@ public class Player extends Node {
 
   public void damage(float damage) {
     health = Math.max(0, health - damage);
+  }
+
+  public boolean getBoatActive(){
+    return boatActive;
+  }
+
+  public void setBoatActive(boolean value){
+    boatActive = value;
   }
 
   public float getHealth() {

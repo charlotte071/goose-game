@@ -86,6 +86,10 @@ public class Node {
     return children.get(id);
   }
 
+  public Vector2 getPosition(){
+     return position;
+  }
+
   public Map<String, Node> getChildren() {
     return children;
   }

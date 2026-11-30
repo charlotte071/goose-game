@@ -142,7 +142,7 @@ public class TileMap {
     x = mapPixelToSquare(x);
     y = mapPixelToSquare(y);
     checkCoordinatesAreInBounds(x, y);
-    System.out.println("top"+map[x][y]);
+    //System.out.println("top"+map[x][y]);
     return !(map[x][y].playerPassable || (map[x][y] == TileType.WATER && WATERPASSABLE) || (map[x][y] == TileType.BUILDING && BUILDINGPASSABLE));
   }
 
@@ -156,8 +156,17 @@ public class TileMap {
    */
   boolean isSquareSolidForPlayer(int x, int y) {
     checkCoordinatesAreInBounds(x, y);
-    System.out.println("bottom"+map[x][y]);
+    System.out.println("isSquareSolidForPlayer"+ x + " " + y);
     return !(map[x][y].playerPassable || (map[x][y] == TileType.WATER && WATERPASSABLE) || (map[x][y] == TileType.BUILDING && BUILDINGPASSABLE));
+  }
+
+  public boolean isPlayerOnLand(int x, int y){
+    checkCoordinatesAreInBounds(x, y);
+    System.out.println("isPlayerOnLand"+ x + " " + y);
+    if (map[x][y] == TileType.GRASS){
+      return true;
+    }
+    return false;
   }
 
   /**
@@ -288,7 +297,7 @@ public class TileMap {
    */
   private void checkCoordinatesAreInBounds(int x, int y) {
     if (x < 0 || y < 0 || x >= map.length || y >= map.length) {
-      throw new IllegalArgumentException("The given coordinates are out of bounds.");
+      throw new IllegalArgumentException("The given coordinates are out of bounds." + x + " " + y);
     }
   }
 
