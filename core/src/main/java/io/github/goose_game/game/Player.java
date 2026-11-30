@@ -31,6 +31,7 @@ public class Player extends Node {
   int i = 0;
   Camera camera;
   private boolean boatActive = false;
+  private boolean enteringWater = false;
 
   public Player(
       float x,
@@ -159,6 +160,25 @@ public class Player extends Node {
            map.isPlayerOnLand((int) right, (int) top);
   }
 
+  public boolean isWater(float x, float y){
+    float halfWidth = 8f;
+    float halfHeight = 10f;
+    //boundaries of the player
+    float left = x - halfWidth;
+    float right = x + halfWidth;
+    float bottom = y - halfHeight;
+    float top = y + halfHeight;
+
+    if (!map.isTargetPosInBounds(left) || !map.isTargetPosInBounds(right) || !map.isTargetPosInBounds(bottom) || !map.isTargetPosInBounds(top)) {
+      return false;
+    }
+
+    return map.isPlayerOnWater((int) left, (int) bottom) ||
+           map.isPlayerOnWater((int) right, (int) bottom) ||
+           map.isPlayerOnWater((int) left, (int) top) ||
+           map.isPlayerOnWater((int) right, (int) top);
+  }
+
   private Vector2 get_input() {
     Vector2 dir = new Vector2();
     if (Gdx.input.isKeyPressed(Input.Keys.A)) {
@@ -231,6 +251,10 @@ public class Player extends Node {
 
   public float getHealth() {
     return health;
+  }
+
+  public void setEnteringWater(boolean value){
+    enteringWater = value;
   }
 
   public float getMaxHealth() {

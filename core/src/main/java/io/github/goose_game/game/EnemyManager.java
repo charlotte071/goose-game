@@ -323,16 +323,12 @@ public class EnemyManager extends Node {
           add_child(
               String.valueOf(PickupCounter),
               new FreezePickup(position.x, position.y, 16, 16, player, () -> setFreezeRayCounter(1)));
-<<<<<<< Updated upstream
-        } else if (dropChance < 0){
-=======
         } else if (dropChance < 1){
->>>>>>> Stashed changes
           add_child(
               String.valueOf(PickupCounter),
               new BoatItemPickup(position.x, position.y, 16, 16, player, () -> setBoatCounter(1)));
         } 
-        else if(dropChance < 1){
+        else if(dropChance < 0){
             add_child(
               String.valueOf(PickupCounter),
               new KeyCardPickup(position.x, position.y, 16, 16, player, () -> setKeyCardCounter(1)));

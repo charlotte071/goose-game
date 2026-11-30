@@ -465,14 +465,18 @@ playerInventory.getPickUpItems()[0] = null;
         if (enemyManager.getBoatCounter() == 1){
           if (map.WATERPASSABLE == false){
             map.WATERPASSABLE = true;
-            Player currentPlayer = (Player) root.get_child("player");
-            currentPlayer.setBoatActive(true);
+            boatActive = true;
             enemyManager.setBoatCounter(-1);
           }
-        } else {
-            map.WATERPASSABLE = false;
         } 
       }
+      if (boatActive){
+          Player currentPlayer = (Player) root.get_child("player");
+          if (currentPlayer.isWater(currentPlayer.position.x, currentPlayer.position.y)){
+            currentPlayer.setBoatActive(true);
+          }
+        }
+
       if (Gdx.input.isKeyJustPressed(Input.Keys.K)){
         if (enemyManager.getKeyCardCounter() == 1){
           if (map.BUILDINGPASSABLE == false){

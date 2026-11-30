@@ -161,9 +161,21 @@ public class TileMap {
   }
 
   public boolean isPlayerOnLand(int x, int y){
+    x = mapPixelToSquare(x);
+    y = mapPixelToSquare(y);
     checkCoordinatesAreInBounds(x, y);
     System.out.println("isPlayerOnLand"+ x + " " + y);
     if (map[x][y] == TileType.GRASS){
+      return true;
+    }
+    return false;
+  }
+
+  public boolean isPlayerOnWater(int x, int y){
+    x = mapPixelToSquare(x);
+    y = mapPixelToSquare(y);
+    checkCoordinatesAreInBounds(x, y);
+    if (map[x][y] == TileType.WATER){
       return true;
     }
     return false;
