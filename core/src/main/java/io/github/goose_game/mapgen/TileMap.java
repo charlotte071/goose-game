@@ -158,6 +158,27 @@ public class TileMap {
     return !(map[x][y].playerPassable || (map[x][y] == TileType.WATER && WATERPASSABLE) || (map[x][y] == TileType.BUILDING && BUILDINGPASSABLE));
   }
 
+  public boolean isPlayerOnLand(int x, int y){
+    x = mapPixelToSquare(x);
+    y = mapPixelToSquare(y);
+    checkCoordinatesAreInBounds(x, y);
+    System.out.println("isPlayerOnLand"+ x + " " + y);
+    if (map[x][y] == TileType.GRASS){
+      return true;
+    }
+    return false;
+  }
+
+  public boolean isPlayerOnWater(int x, int y){
+    x = mapPixelToSquare(x);
+    y = mapPixelToSquare(y);
+    checkCoordinatesAreInBounds(x, y);
+    if (map[x][y] == TileType.WATER){
+      return true;
+    }
+    return false;
+  }
+
   /**
    * Returns whether geese are blocked by the tile at the given world position. Geese can swim, so
    * water is not solid for them.
@@ -286,7 +307,7 @@ public class TileMap {
    */
   private void checkCoordinatesAreInBounds(int x, int y) {
     if (x < 0 || y < 0 || x >= map.length || y >= map.length) {
-      throw new IllegalArgumentException("The given coordinates are out of bounds.");
+      throw new IllegalArgumentException("The given coordinates are out of bounds." + x + " " + y);
     }
   }
 

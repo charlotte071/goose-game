@@ -92,7 +92,7 @@ public class GameScreen extends ScreenAdapter {
   private final SeedWeapon seedWeapon;
   private Sprite playerTexture;
   private final Animation<Sprite> stickAttackTexture;
-  Node player;
+  Player player;
 
   // Game state
   private EnemyManager enemyManager;
@@ -108,6 +108,7 @@ public class GameScreen extends ScreenAdapter {
   private int eventsEncountered;
   private int displayedEventsEncountered;
   private int displayedSeconds = -1;
+  private boolean boatActive = false;
   private Inventory playerInventory = new Inventory();
 
   // Debug
@@ -459,16 +460,23 @@ playerInventory.getPickUpItems()[0] = null;
          enemyManager.setFreezeRayCounter(-1);
          freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter() + "   (F to activate)");
       }
+
       if (Gdx.input.isKeyJustPressed(Input.Keys.B)){
         if (enemyManager.getBoatCounter() == 1){
           if (map.WATERPASSABLE == false){
             map.WATERPASSABLE = true;
+            boatActive = true;
             enemyManager.setBoatCounter(-1);
           }
-        } else {
-            map.WATERPASSABLE = false;
         } 
       }
+      if (boatActive){
+          Player currentPlayer = (Player) root.get_child("player");
+          if (currentPlayer.isWater(currentPlayer.position.x, currentPlayer.position.y)){
+            currentPlayer.setBoatActive(true);
+          }
+        }
+
       if (Gdx.input.isKeyJustPressed(Input.Keys.K)){
         if (enemyManager.getKeyCardCounter() == 1){
           if (map.BUILDINGPASSABLE == false){
