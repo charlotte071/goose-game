@@ -102,7 +102,7 @@ public class Player extends Node {
 
     // CoffeeItem countdown.
     if (this.coffeeItemTimer > 0){
-      this.coffeeItemTimer -= 1;
+      this.coffeeItemTimer -= delta;
     // returns the speed to normal if the countdown reaches 0 and the speed is already increased.
     } else if (this.speed > this.MIN_SPEED){
       this.speed = this.speed / 2;
@@ -216,7 +216,7 @@ public class Player extends Node {
   public boolean coffeeItem() {
       if (coffeeItemTimer == 0) {
       this.speed = this.speed*2;
-      this.coffeeItemTimer = 500;
+      this.coffeeItemTimer = 600;
       System.out.println("SPEED ACTIVE");
       return true;
     } else {
