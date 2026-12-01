@@ -363,4 +363,11 @@ public class Enemy extends Node {
     movementPauseTimer = duration;
   }
 
+  public boolean isFleeing(){
+    return fleeing;
+  }
+
+  public void startFleeing(){
+    fleeing = true;
+  }
 }

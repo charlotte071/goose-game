@@ -1,13 +1,15 @@
 package io.github.goose_game.game;
 
+import java.util.ArrayList;
+import java.util.Random;
+import java.util.function.Consumer;
+
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Vector2;
+
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.utils.Node;
-import java.util.ArrayList;
-import java.util.function.Consumer;
-import java.util.Random;
 
 /**
  * Node responsible for spawning and tracking {@link Enemy} instances.
@@ -255,6 +257,16 @@ public class EnemyManager extends Node {
    */
   void queuePickup(Vector2 position) {
     pendingPickups.add(position.cpy());
+  }
+
+  public void foghornFlee(){
+    for (int i = 0; i < 6; i++) {
+        for (Node child : getChildren().values()) {
+          if (child instanceof Enemy) {
+              ((Enemy) child).startFleeing();
+          }
+    }
+    }
   }
 
   public void freezeGeese(float duration) {
