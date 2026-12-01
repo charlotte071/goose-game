@@ -152,7 +152,7 @@ public class TileMapRenderer implements Disposable {
             bush.draw(batch);
           } case WATER -> {
             drawWater(batch, x, y, mapSize);
-          } case GRASS, SPAWN -> {
+          } case GRASS, SPAWN , EVENT3-> {
             drawGrass(batch, x, y, mapSize); 
           } case ESCAPE -> {
             drawGrass(batch, x, y, mapSize);
