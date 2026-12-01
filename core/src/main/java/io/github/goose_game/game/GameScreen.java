@@ -107,7 +107,6 @@ public class GameScreen extends ScreenAdapter {
   private int eventsEncountered;
   private int displayedEventsEncountered;
   private int displayedSeconds = -1;
-  private boolean boatActivate = false;
   private Inventory playerInventory = new Inventory();
 
   // Debug
@@ -139,7 +138,7 @@ public class GameScreen extends ScreenAdapter {
             new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     swingLabel = new Label("Baguette Swipes: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     eventsLabel = new Label("Events Encountered: 0/2", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
-    freezeLabel = new Label("Freeze Rays: 0   (F to activate)", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));    
+    freezeLabel = new Label("Freeze Rays: 0   (Left to activate, F to use)", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));    
     attackTitle = new Label("Escape the university campus!", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
     attackTitle.setAlignment(Align.center);
     attackLabel =
@@ -424,26 +423,16 @@ public class GameScreen extends ScreenAdapter {
     // if statement:
     if (stateManager.getGameState() == GameState.GAME
         || stateManager.getGameState() == GameState.TOWER_DEFENCE) {
-      freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter() + "   (F to activate)");
+      freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter() + "   (Left Click to activate, F to use)");
       if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
         stateManager.pause(this);
       }
       if (Gdx.input.isKeyJustPressed(Input.Keys.F) && enemyManager.getFreezeRayCounter() > 0 && player.getFreeze()) {
          enemyManager.freezeGeese(2f);
          enemyManager.setFreezeRayCounter(-1);
-         freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter() + "   (F to activate)");
       }
 
-      if (Gdx.input.isKeyJustPressed(Input.Keys.K)){
-        if (enemyManager.getKeyCardCounter() == 1){
-          if (map.BUILDINGPASSABLE == false){
-            map.BUILDINGPASSABLE = true;
-            enemyManager.setKeyCardCounter(-1);
-          }
-        } else {
-            map.BUILDINGPASSABLE = false;
-        } 
-      }
+
       updateSelectedSlot();
       
       updateScore(Math.min(delta, remainingTime));
@@ -497,6 +486,7 @@ public class GameScreen extends ScreenAdapter {
 
       boolean atPickup1 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM1;
       if (atPickup1){
+        enemyManager.setFreezeRayCounter(1);
         player.getInventory().getPlayerInventory()[5].collect();
         map.setTileAtPixel(
         (int) player.position.x,
@@ -506,6 +496,7 @@ public class GameScreen extends ScreenAdapter {
       }
       boolean atPickup2 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM2;
       if (atPickup2){
+        player.setBoatCounter(1);
         player.getInventory().getPlayerInventory()[6].collect();
         map.setTileAtPixel(
         (int) player.position.x,
@@ -515,7 +506,7 @@ public class GameScreen extends ScreenAdapter {
       }
       boolean atPickup3 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM3;
       if (atPickup3){
-        player.setBoatCounter(1);
+        player.setKeyCardCounter(1);
         player.getInventory().getPlayerInventory()[7].collect();
         map.setTileAtPixel(
         (int) player.position.x,

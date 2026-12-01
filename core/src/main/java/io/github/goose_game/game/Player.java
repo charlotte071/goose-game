@@ -10,6 +10,7 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
+import io.github.goose_game.mapgen.TileType;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.utils.Node;
 
@@ -31,10 +32,12 @@ public class Player extends Node {
   int i = 0;
   Camera camera;
   private boolean boatActive = false;
-  private boolean enteringWater = false;
   private boolean canFreeze = false;
   private int boatCounter = 0;
   private boolean boatActivate = false;
+  private int keyCardCounter = 0;
+  private boolean keyCardActive = false;
+  private boolean keyCardActivate = false;
 
 
   public Player(
@@ -97,16 +100,30 @@ public class Player extends Node {
      */
 
     if (boatActive){
-      if (isPlayerOffWater(position.x, position.y)){
+      if (hasLeftTile(TileType.GRASS, position.x, position.y)){
         boatActive = false;
         map.WATERPASSABLE = false;
       }
     }
 
     if (boatActivate){
-          if (isWater(position.x, position.y)){
+          if (hasEnteredTile(TileType.WATER, position.x, position.y)){
             boatActive = true;
             boatActivate = false;
+          }
+        }
+
+    if (keyCardActive){
+      if (hasLeftTile(TileType.GRASS, position.x, position.y)){
+        keyCardActive = false;
+        map.BUILDINGPASSABLE = false;
+      }
+    }
+
+    if (keyCardActivate){
+          if (hasEnteredTile(TileType.BUILDING, position.x, position.y)){
+            keyCardActive = true;
+            keyCardActivate = false;
           }
         }
 
@@ -155,7 +172,7 @@ public class Player extends Node {
            !map.isPixelSolidForPlayer((int) right, (int) top);
   }
 
-  public boolean isPlayerOffWater(float x, float y){
+  public boolean hasLeftTile(TileType tile, float x, float y){
     float halfWidth = 8f;
     float halfHeight = 10f;
     //boundaries of the player
@@ -168,13 +185,14 @@ public class Player extends Node {
       return false;
     }
 
-    return map.isPlayerOnLand((int) left, (int) bottom) &&
-           map.isPlayerOnLand((int) right, (int) bottom) &&
-           map.isPlayerOnLand((int) left, (int) top) &&
-           map.isPlayerOnLand((int) right, (int) top);
+    return map.isPlayerOnTile(tile, (int) left, (int) bottom) &&
+           map.isPlayerOnTile(tile, (int) right, (int) bottom) &&
+           map.isPlayerOnTile(tile, (int) left, (int) top) &&
+           map.isPlayerOnTile(tile, (int) right, (int) top);
   }
 
-  public boolean isWater(float x, float y){
+
+  public boolean hasEnteredTile(TileType tile, float x, float y){
     float halfWidth = 8f;
     float halfHeight = 10f;
     //boundaries of the player
@@ -187,10 +205,10 @@ public class Player extends Node {
       return false;
     }
 
-    return map.isPlayerOnWater((int) left, (int) bottom) ||
-           map.isPlayerOnWater((int) right, (int) bottom) ||
-           map.isPlayerOnWater((int) left, (int) top) ||
-           map.isPlayerOnWater((int) right, (int) top);
+    return map.isPlayerOnTile(tile, (int) left, (int) bottom) ||
+           map.isPlayerOnTile(tile, (int) right, (int) bottom) ||
+           map.isPlayerOnTile(tile, (int) left, (int) top) ||
+           map.isPlayerOnTile(tile, (int) right, (int) top);
   }
 
   private Vector2 get_input() {
@@ -267,9 +285,6 @@ public class Player extends Node {
     return health;
   }
 
-  public void setEnteringWater(boolean value){
-    enteringWater = value;
-  }
 
   public float getMaxHealth() {
     return maxHealth;
@@ -319,17 +334,29 @@ public class Player extends Node {
       boatCounter += value;
     }
     else if (boatCounter < 1){
-    boatCounter ++;
+      boatCounter ++;
     }
   }
 
   public void activateBoat(){
-    if (boatCounter == 1){
-          if (map.WATERPASSABLE == false){
+    if (boatCounter >= 1){
             map.WATERPASSABLE = true;
             boatActivate = true;
             boatCounter -= 1;
           }
-        } 
+        
+  }
+
+  public void setKeyCardCounter(int value){
+    keyCardCounter += value;
+  }
+
+  public void activateKeyCard(){
+    if (keyCardCounter >= 1){
+            map.BUILDINGPASSABLE = true;
+            keyCardActivate = true;
+            keyCardCounter -= 1;
+          
+        }
   }
 }

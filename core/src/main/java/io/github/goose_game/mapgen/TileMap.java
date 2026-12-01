@@ -17,8 +17,8 @@ public class TileMap {
   private final TileType[][] map;
   private final Map<TileType, TilePosition> pointsOfInterest;
   public final long seed;
-  public boolean WATERPASSABLE;
-  public boolean BUILDINGPASSABLE;
+  public boolean WATERPASSABLE = false;
+  public boolean BUILDINGPASSABLE = false;
 
   /**
    * Creates an empty map, where every tile is {@code null} until set.
@@ -29,7 +29,6 @@ public class TileMap {
    *     {@link MapGenerator#TILE_SIZE}
    */
   public TileMap(int mapSize, long seed) {
-    WATERPASSABLE = false;
     if (mapSize <= 0) {
       throw new IllegalArgumentException("mapSize must be greater than 0");
     } else if (mapSize % MapGenerator.TILE_SIZE != 0) {
@@ -158,25 +157,14 @@ public class TileMap {
     return !(map[x][y].playerPassable || (map[x][y] == TileType.WATER && WATERPASSABLE) || (map[x][y] == TileType.BUILDING && BUILDINGPASSABLE));
   }
 
-  public boolean isPlayerOnLand(int x, int y){
-    x = mapPixelToSquare(x);
-    y = mapPixelToSquare(y);
-    checkCoordinatesAreInBounds(x, y);
-    System.out.println("isPlayerOnLand"+ x + " " + y);
-    if (map[x][y] == TileType.GRASS){
-      return true;
-    }
-    return false;
-  }
 
-  public boolean isPlayerOnWater(int x, int y){
+
+  public boolean isPlayerOnTile(TileType tile, int x, int y) {
     x = mapPixelToSquare(x);
     y = mapPixelToSquare(y);
     checkCoordinatesAreInBounds(x, y);
-    if (map[x][y] == TileType.WATER){
-      return true;
-    }
-    return false;
+
+    return map[x][y] == tile;
   }
 
   /**

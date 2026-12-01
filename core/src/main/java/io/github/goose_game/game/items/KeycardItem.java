@@ -9,6 +9,6 @@ public class KeycardItem extends Item{
 
     @Override 
     public void use(Player player){
-    
+        player.activateKeyCard();
     }
 }

@@ -201,7 +201,6 @@ public class Enemy extends Node {
 
     if (movementPauseTimer > 0) {
       velocity.setZero();
-      //super.update(delta);
       return;
     }
 
