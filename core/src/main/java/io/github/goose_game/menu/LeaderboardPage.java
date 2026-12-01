@@ -21,6 +21,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
+
 import io.github.goose_game.Main;
 import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
@@ -46,7 +47,7 @@ public class LeaderboardPage extends ScreenAdapter {
     this.stateManager = stateManager;
     this.skin = DefaultSkin.getSkin();
 
-    readFile("core\\src\\main\\java\\io\\github\\goose_game\\menu\\leaderboard.txt");
+    readFile("core/src/main/java/io/github/goose_game/menu/leaderboard.txt");
 
     // Page title
     Label title =

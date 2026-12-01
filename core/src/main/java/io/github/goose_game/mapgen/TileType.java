@@ -36,6 +36,12 @@ public enum TileType {
 
   PICKUPITEM5(true, true),
 
+  EVENT3(true, true),
+
+  EVENT4(true, true),
+
+  EVENT5(true, true),
+
   /** An impassible tile occupied by vegetation. */
   BUSH(false, false);
 

@@ -5,14 +5,15 @@ import java.util.Random;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.utils.Disposable;
+
 import io.github.goose_game.Main;
 import io.github.goose_game.game.GameScreen;
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.menu.CreditsPage;
-import io.github.goose_game.menu.LeaderboardPage;
-import io.github.goose_game.menu.GameLostPage;
 import io.github.goose_game.menu.GameGenerationPage;
+import io.github.goose_game.menu.GameLostPage;
+import io.github.goose_game.menu.LeaderboardPage;
 import io.github.goose_game.menu.MainMenu;
 import io.github.goose_game.menu.PauseMenu;
 import io.github.goose_game.menu.VictoryPage;

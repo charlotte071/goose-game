@@ -20,7 +20,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
@@ -533,7 +532,39 @@ public class GameScreen extends ScreenAdapter {
         );
       }
 
+      //Check if a hidden event should be activated
+      boolean atEvent3 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT3;
+      if (atEvent3){
+        eventsEncountered++;
+        map.setTileAtPixel(
+        (int) player.position.x,
+        (int) player.position.y,
+        TileType.GRASS
+        );
+        //Code for event 3 action
+      }
 
+      boolean atEvent4 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT4;
+      if (atEvent4){
+        eventsEncountered++;
+        map.setTileAtPixel(
+        (int) player.position.x,
+        (int) player.position.y,
+        TileType.GRASS
+        );
+        //Code for event 4 action
+      }
+
+      boolean atEvent5 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM5;
+      if (atEvent5){
+        eventsEncountered++;
+        map.setTileAtPixel(
+        (int) player.position.x,
+        (int) player.position.y,
+        TileType.GRASS
+        );
+        //Code for event 5 action
+      }
 
       
 
