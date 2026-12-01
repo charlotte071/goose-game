@@ -33,6 +33,9 @@ public class Player extends Node {
   private boolean boatActive = false;
   private boolean enteringWater = false;
   private boolean canFreeze = false;
+  private int boatCounter = 0;
+  private boolean boatActivate = false;
+
 
   public Player(
       float x,
@@ -99,6 +102,13 @@ public class Player extends Node {
         map.WATERPASSABLE = false;
       }
     }
+
+    if (boatActivate){
+          if (isWater(position.x, position.y)){
+            boatActive = true;
+            boatActivate = false;
+          }
+        }
 
     if (canMoveTo(targetX, position.y)) {
       position.x = targetX;
@@ -298,5 +308,28 @@ public class Player extends Node {
 
   public void setFreeze(boolean newState){
     canFreeze = newState;
+  }
+
+  public int getBoatCounter(){
+    return boatCounter;
+  }
+
+  public void setBoatCounter(int value){
+    if (value < 0){
+      boatCounter += value;
+    }
+    else if (boatCounter < 1){
+    boatCounter ++;
+    }
+  }
+
+  public void activateBoat(){
+    if (boatCounter == 1){
+          if (map.WATERPASSABLE == false){
+            map.WATERPASSABLE = true;
+            boatActivate = true;
+            boatCounter -= 1;
+          }
+        } 
   }
 }

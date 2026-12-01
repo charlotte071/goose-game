@@ -107,7 +107,7 @@ public class GameScreen extends ScreenAdapter {
   private int eventsEncountered;
   private int displayedEventsEncountered;
   private int displayedSeconds = -1;
-  private boolean boatActive = false;
+  private boolean boatActivate = false;
   private Inventory playerInventory = new Inventory();
 
   // Debug
@@ -434,22 +434,6 @@ public class GameScreen extends ScreenAdapter {
          freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter() + "   (F to activate)");
       }
 
-      if (Gdx.input.isKeyJustPressed(Input.Keys.B)){
-        if (enemyManager.getBoatCounter() == 1){
-          if (map.WATERPASSABLE == false){
-            map.WATERPASSABLE = true;
-            boatActive = true;
-            enemyManager.setBoatCounter(-1);
-          }
-        } 
-      }
-      if (boatActive){
-          Player currentPlayer = (Player) root.get_child("player");
-          if (currentPlayer.isWater(currentPlayer.position.x, currentPlayer.position.y)){
-            currentPlayer.setBoatActive(true);
-          }
-        }
-
       if (Gdx.input.isKeyJustPressed(Input.Keys.K)){
         if (enemyManager.getKeyCardCounter() == 1){
           if (map.BUILDINGPASSABLE == false){
@@ -531,6 +515,7 @@ public class GameScreen extends ScreenAdapter {
       }
       boolean atPickup3 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM3;
       if (atPickup3){
+        player.setBoatCounter(1);
         player.getInventory().getPlayerInventory()[7].collect();
         map.setTileAtPixel(
         (int) player.position.x,

@@ -9,6 +9,6 @@ public class BoatItem extends Item{
 
     @Override 
     public void use(Player player){
-        player.setBoatActive(true);
+        player.activateBoat();
     }
 }

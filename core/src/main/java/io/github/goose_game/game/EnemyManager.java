@@ -25,7 +25,6 @@ public class EnemyManager extends Node {
   private final ArrayList<Vector2> pendingPickups = new ArrayList<>();
   private float gooseFreezeTimer = 0f;
   private int freezeRayCounter = 0;
-  private int boatCounter = 0;
   private int keyCardCounter = 0;
 
   /** Timer used for wave scheduling. */
@@ -277,18 +276,6 @@ public class EnemyManager extends Node {
     freezeRayCounter += value;
   }
 
-  public int getBoatCounter(){
-    return boatCounter;
-  }
-
-  public void setBoatCounter(int value){
-    if (value < 0){
-      boatCounter += value;
-    }
-    else if (boatCounter < 1){
-    boatCounter ++;
-    }
-  }
 
   public int getKeyCardCounter(){
     return keyCardCounter;
@@ -326,7 +313,7 @@ public class EnemyManager extends Node {
         } else if (dropChance < 0.8){
           add_child(
               String.valueOf(PickupCounter),
-              new BoatItemPickup(position.x, position.y, 16, 16, player, () -> setBoatCounter(1)));
+              new BoatItemPickup(position.x, position.y, 16, 16, player, () -> player.setBoatCounter(1)));
         } 
         else if(dropChance < 0.9){
             add_child(
