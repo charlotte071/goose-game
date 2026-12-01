@@ -311,7 +311,7 @@ public class GameScreen extends ScreenAdapter {
 
       //display the item icon if there is an item in that slot, otherwise hide the image
       if (item.getInventoryState()) {
-        image.setDrawable(new TextureRegionDrawable(item.getIcon()));
+        image.setDrawable(item.getIcon());
         image.setVisible(true);
       } else {
         image.setVisible(false);
@@ -411,6 +411,9 @@ public class GameScreen extends ScreenAdapter {
    * @param delta time elapsed since the last frame, in seconds
    */
   private void update(float delta) {
+
+    Player player = (Player) root.get_child("player");
+    
     if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) {
       showEntityBounds = !showEntityBounds;
     }
@@ -506,7 +509,7 @@ public class GameScreen extends ScreenAdapter {
         towerDefenceXpAwarded = true;
       }
 
-      Player player = (Player) root.get_child("player");
+      
 
       boolean atPickup1 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM1;
       if (atPickup1){

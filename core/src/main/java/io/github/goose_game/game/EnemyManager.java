@@ -328,7 +328,7 @@ public class EnemyManager extends Node {
               String.valueOf(PickupCounter),
               new BoatItemPickup(position.x, position.y, 16, 16, player, () -> setBoatCounter(1)));
         } 
-        else if(dropChance < 0.8){
+        else if(dropChance < 0.9){
             add_child(
               String.valueOf(PickupCounter),
               new KeyCardPickup(position.x, position.y, 16, 16, player, () -> setKeyCardCounter(1)));

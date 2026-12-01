@@ -23,7 +23,7 @@ public class Player extends Node {
   private float health;
   private final float MAX_HEALTH;
   private final float MIN_SPEED;
-  private int coffeeItemTimer;
+  private float coffeeItemTimer = 0f;
 
   private Array<Animation<Sprite>> running;
   private Array<Animation<Sprite>> idle;
@@ -112,12 +112,15 @@ public class Player extends Node {
     }
 
     // CoffeeItem countdown.
-    if (this.coffeeItemTimer > 0){
-      this.coffeeItemTimer -= delta;
-    // returns the speed to normal if the countdown reaches 0 and the speed is already increased.
-    } else if (this.speed > this.MIN_SPEED){
-      this.speed = this.speed / 2;
-    }
+    // Reduce the remaining coffee boost duration
+    if (coffeeItemTimer > 0) {
+      coffeeItemTimer = Math.max(0, coffeeItemTimer - delta);
+
+    // Restore normal movement speed when the boost expires
+    if (coffeeItemTimer == 0) {
+        this.speed = MIN_SPEED;
+        }
+      }
 
     super.update(delta);
   }
@@ -199,7 +202,7 @@ public class Player extends Node {
     //Changed so that all items are just used with left click (no more right click for seeds)
     if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
       var selectedItem = inventory.getSelectedItem();
-      if (selectedItem != null) {
+      if (selectedItem != null && selectedItem.getInventoryState()) {
         selectedItem.use(this);
       }
     }
@@ -277,7 +280,7 @@ public class Player extends Node {
   public boolean coffeeItem() {
       if (coffeeItemTimer == 0) {
       this.speed = this.speed*2;
-      this.coffeeItemTimer = 600;
+      this.coffeeItemTimer = 10f;
       System.out.println("SPEED ACTIVE");
       return true;
     } else {
