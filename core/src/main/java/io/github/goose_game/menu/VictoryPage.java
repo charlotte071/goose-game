@@ -16,8 +16,11 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
+
 import io.github.goose_game.Main;
 import io.github.goose_game.game.GameScreen;
+import io.github.goose_game.game.NegAchivement;
+import io.github.goose_game.game.PosAchievement;
 import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
 
@@ -41,6 +44,19 @@ public class VictoryPage extends ScreenAdapter {
     this.gameWon = gameWon;
     this.skin = DefaultSkin.getSkin();
 
+    int playerScore = gameWon.getPlayerScore();
+
+    //Creates the 2 game achievements, checks if they have been met and if so updates the score
+    PosAchievement a1 = new PosAchievement();
+    NegAchivement a2 = new NegAchivement();
+    if (a1.checkForCompletion()){
+      playerScore+=a1.getPoints();
+    }
+
+    if (a2.checkForCompletion()){
+      playerScore+=a2.getPoints();
+    }
+
     // Menu title
     Label title =
         new Label("You won!", new Label.LabelStyle(skin.getFont("title"), Color.GREEN));
@@ -51,7 +67,7 @@ public class VictoryPage extends ScreenAdapter {
     reason.setAlignment(Align.center);
 
     // Score label
-    Label score = new Label("Final score: " + gameWon.getPlayerScore(),
+    Label score = new Label("Final score: " + playerScore,
         new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     score.setAlignment(Align.center);
 
