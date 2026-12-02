@@ -1,6 +1,7 @@
 package io.github.goose_game.game;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Random;
 import java.util.function.Consumer;
 
@@ -259,13 +260,20 @@ public class EnemyManager extends Node {
     pendingPickups.add(position.cpy());
   }
 
-  public void foghornFlee(){
-    for (int i = 0; i < 6; i++) {
-        for (Node child : getChildren().values()) {
-          if (child instanceof Enemy) {
-              ((Enemy) child).startFleeing();
-          }
+  public void foghornFlee() {
+    ArrayList<Enemy> eligible = new ArrayList<>();
+
+    for (Node child : getChildren().values()) {
+      if (child instanceof Enemy enemy && !enemy.isFleeing()) {
+        eligible.add(enemy);
+      }
     }
+
+    Collections.shuffle(eligible, rng);
+
+    int count = Math.min(10, eligible.size());
+    for (int i = 0; i < count; i++) {
+      eligible.get(i).startFleeing();
     }
   }
 
