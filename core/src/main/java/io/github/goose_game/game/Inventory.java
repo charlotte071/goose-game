@@ -8,6 +8,7 @@ import io.github.goose_game.game.items.FreezeItem;
 import io.github.goose_game.game.items.Item;
 import io.github.goose_game.game.items.KeycardItem;
 import io.github.goose_game.game.items.SeedsItem;
+import io.github.goose_game.game.items.TeleportItem;
 
 public class Inventory {
     private static final int INVENTORY_SLOT_COUNT = 10;
@@ -19,7 +20,7 @@ public class Inventory {
         playerInventory[0] = new BreadItem("bread", "Bread.png", true, false);
         playerInventory[1] = new SeedsItem("seeds", "seeds.png", true, false);
         playerInventory[2] = new FoghornItem("foghorn", "foghorn.png", true, false);
-        playerInventory[3] = new BreadItem("bread", "Bread.png", false, false);
+        playerInventory[3] = new TeleportItem("teleport", "teleport.png", true, false);
         playerInventory[4] = new BreadItem("bread", "Bread.png", false, false);
 
         playerInventory[5] = new FreezeItem("freeze", "FreezeRay.png", false, false);

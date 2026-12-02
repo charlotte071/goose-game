@@ -43,7 +43,8 @@ public final class TileDistribution {
       TileType.PICKUPITEM5,
       TileType.EVENT3,
       TileType.EVENT4,
-      TileType.EVENT5
+      TileType.EVENT5,
+      TileType.TELEPORTLOCATION
   );
 
   private static final TileType[] VALUES = TileType.values();

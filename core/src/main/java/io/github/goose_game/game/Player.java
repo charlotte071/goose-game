@@ -38,6 +38,7 @@ public class Player extends Node {
   private int keyCardCounter = 0;
   private boolean keyCardActive = false;
   private boolean keyCardActivate = false;
+  private boolean activateTeleport = false;
 
 
   public Player(
@@ -358,5 +359,13 @@ public class Player extends Node {
             keyCardCounter -= 1;
           
         }
+  }
+
+  public void activateTeleport(){
+    Vector2 destination = map.getPositionOfPoi(TileType.TELEPORTLOCATION);
+    position.set(destination);
+    velocity.setZero();
+    camera.position.set(destination.x, destination.y, 0);
+    camera.update();
   }
 }
