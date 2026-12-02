@@ -44,7 +44,7 @@ public class LeaderboardPage extends ScreenAdapter {
     this.stateManager = stateManager;
     this.skin = DefaultSkin.getSkin();
 
-    readFile(Gdx.files.internal("leaderboard.txt"));
+    readFile(Gdx.files.local("leaderboard.txt"));
 
     // Page title
     Label title =
@@ -94,6 +94,8 @@ public class LeaderboardPage extends ScreenAdapter {
         new ChangeListener() {
           @Override
           public void changed(ChangeEvent event, Actor actor) {
+            //rewrites the leaderboard.txt to account for any player name changes.
+            writeFile(Gdx.files.local("leaderboard.txt"));
             LeaderboardPage.this.stateManager.mainMenu(LeaderboardPage.this);
           }
         });
@@ -155,5 +157,13 @@ public class LeaderboardPage extends ScreenAdapter {
         String text = fileHandle.readString();
         leaderboard = text.split("\n");
     }
+
+  //Writes the leaderboard.txt (will rewrite the whole file to ensure correct formating), used to update player name.
+  private void writeFile(FileHandle fileHandle){
+    fileHandle.writeString(playerName.getText()+"\n", false);
+    for (int index = 0; index < leaderboard.length - 1; index ++){
+      fileHandle.writeString(leaderboard[index+1]+"\n", true);
+    }
+  }
 
 }
