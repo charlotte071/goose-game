@@ -375,4 +375,8 @@ public class Enemy extends Node {
   public void setGolden(boolean golden){
     this.golden = golden;
   }
+
+  public boolean isGolden() {
+    return golden;
+  }
 }

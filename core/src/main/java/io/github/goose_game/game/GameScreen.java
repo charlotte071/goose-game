@@ -257,6 +257,7 @@ public class GameScreen extends ScreenAdapter {
     // Initialise camera
     viewport.setCamera(camera);
     camera.position.set(spawnX, spawnY, 0);
+
   }
 
   @Override

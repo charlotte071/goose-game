@@ -209,7 +209,7 @@ public class EnemyManager extends Node {
 
     goldenGoose.setGolden(true);
     teleportEnemyNearPlayer(goldenGoose);
-    this.goldenGooseTimer = 5f;
+    this.goldenGooseTimer = 10f;
     this.goldenGooseActive = true;
 
     enemyCounter += 1;
@@ -344,23 +344,18 @@ public class EnemyManager extends Node {
 
   @Override
   public void update(float delta) {
-    if (gooseFreezeTimer > 0) {
-       gooseFreezeTimer = Math.max(0, gooseFreezeTimer - delta);
-      }
-
-    if (goldenGooseActive) {
-      goldenGooseTimer = Math.max(0, goldenGooseTimer - delta);
-
-      if (goldenGooseTimer == 0) {
-        goldenGooseActive = false;
-        if (goldenGoose != null
-            && goldenGoose.getParent() == this
-            && !goldenGoose.isFleeing()) {
-          goldenGoose.startFleeing();
+    goldenGooseTimer = Math.max(0, goldenGooseTimer - delta);
+    if (goldenGooseActive){
+      for (Node child : getChildren().values()) {
+        if (child instanceof Enemy enemy && !enemy.isGolden() && gooseFreezeTimer != 0) {
+            ((Enemy) child).startFleeing();
+        } else if (child instanceof Enemy enemy && enemy.isGolden() && goldenGooseTimer == 0) {
+            ((Enemy) child).startFleeing();
+            goldenGooseActive = false;
+          }
         }
-        goldenGoose = null;
       }
-    }
+    
     for (Vector2 position : pendingPickups) {
       if (Math.random() < 1) {
         double dropChance = Math.random();
