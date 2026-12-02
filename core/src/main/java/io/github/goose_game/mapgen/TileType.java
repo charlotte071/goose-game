@@ -42,6 +42,8 @@ public enum TileType {
 
   EVENT5(true, true),
 
+  TELEPORTLOCATION(true, true),
+
   /** An impassible tile occupied by vegetation. */
   BUSH(false, false);
 
