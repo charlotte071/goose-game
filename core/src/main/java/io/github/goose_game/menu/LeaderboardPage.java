@@ -154,16 +154,28 @@ public class LeaderboardPage extends ScreenAdapter {
 
   //Reads the leaderboard.txt file to leaderboard array
   private void readFile(FileHandle fileHandle){
+    try{
         String text = fileHandle.readString();
         leaderboard = text.split("\n");
+    } catch (Exception e){
+      defaultFile(fileHandle);
+      readFile(fileHandle);
+    }
     }
 
   //Writes the leaderboard.txt (will rewrite the whole file to ensure correct formating), used to update player name.
   private void writeFile(FileHandle fileHandle){
     fileHandle.writeString(playerName.getText()+"\n", false);
     for (int index = 0; index < leaderboard.length - 1; index ++){
-      fileHandle.writeString(leaderboard[index+1]+"\n", true);
-    }
+        fileHandle.writeString(leaderboard[index+1]+"\n", true);
   }
+ }
 
+ //Creates a default file
+ private void defaultFile(FileHandle fileHandle){
+  fileHandle.writeString("DEFAULT NAME\n", false);
+  for (int count = 0; count < 11; count++){
+    fileHandle.writeString("DEFAULT VALUE   \n", true);
+  }
+ }
 }
