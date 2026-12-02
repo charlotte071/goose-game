@@ -25,7 +25,7 @@ public class Inventory {
         playerInventory[5] = new FreezeItem("freeze", "FreezeRay.png", false, false);
         playerInventory[6] = new BoatItem("boat", "Boat.png", false, false);
         playerInventory[7] = new KeycardItem("keycard", "keycard.png", false, false);
-        playerInventory[8] = new CoffeeItem("coffee", "Coffee.png", false, false);
+        playerInventory[8] = new CoffeeItem("coffee", "coffee.png", false, false);
 
         playerInventory[9] = new BreadItem("bread", "Bread.png", false, false);
 
@@ -36,7 +36,7 @@ public class Inventory {
             selectedSlot = slot;
         }
     }
-    
+
     public int getSelectedSlot() {
         return selectedSlot;
     }

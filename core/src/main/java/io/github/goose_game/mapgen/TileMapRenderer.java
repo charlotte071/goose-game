@@ -48,11 +48,11 @@ public class TileMapRenderer implements Disposable {
 
   private final TextureAtlas atlas = new TextureAtlas("floorspritesheet/floorspritesheet.atlas");
   private final Sprite snackstand = new Sprite(new Texture(Gdx.files.internal("snackstand.png")));
-  
+
   private final Sprite pickupItem1Sprite = new Sprite(new Texture(Gdx.files.internal("FreezeRay.png")));
   private final Sprite pickupItem2Sprite = new Sprite(new Texture(Gdx.files.internal("Boat.png")));
   private final Sprite pickupItem3Sprite = new Sprite(new Texture(Gdx.files.internal("keycard.png")));
-  private final Sprite pickupItem4Sprite = new Sprite(new Texture(Gdx.files.internal("Coffee.png")));
+  private final Sprite pickupItem4Sprite = new Sprite(new Texture(Gdx.files.internal("coffee.png")));
   private final Sprite pickupItem5Sprite = new Sprite(new Texture(Gdx.files.internal("Bread.png")));
 
   //Draws the bus stop sprite for the escape tile
@@ -153,7 +153,7 @@ public class TileMapRenderer implements Disposable {
           } case WATER -> {
             drawWater(batch, x, y, mapSize);
           } case GRASS, SPAWN , EVENT3-> {
-            drawGrass(batch, x, y, mapSize); 
+            drawGrass(batch, x, y, mapSize);
           } case ESCAPE -> {
             drawGrass(batch, x, y, mapSize);
             busStop.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
@@ -185,11 +185,11 @@ public class TileMapRenderer implements Disposable {
             pickupItem5Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
             pickupItem5Sprite.draw(batch);
           }
-        
+
           }
         }
       }
-    
+
     drawLargeBuildings(batch);
   }
 
@@ -215,7 +215,7 @@ public class TileMapRenderer implements Disposable {
     int tilesPerBlock = MapGenerator.BLOCK_SIZE / MapGenerator.TILE_SIZE;
     int blocksPerSide = map.getMapSizeInSquares() / tilesPerBlock;
     buildingChoices = new int[blocksPerSide][blocksPerSide]; //maps building block coords to index of building tetxure
-    
+
     for (int[] row : buildingChoices) {
       Arrays.fill(row, -1); // Every block initialized with -1 to indicate no large building assigned yet
     }
