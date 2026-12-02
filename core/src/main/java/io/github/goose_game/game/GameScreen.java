@@ -541,7 +541,7 @@ public class GameScreen extends ScreenAdapter {
         (int) player.position.y,
         TileType.GRASS
         );
-        //Code for event 3 action
+        enemyManager.spawnGoldenGoose();
       }
 
       boolean atEvent4 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT4;

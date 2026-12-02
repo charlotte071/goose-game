@@ -30,6 +30,10 @@ public class EnemyManager extends Node {
   private int freezeRayCounter = 0;
   private int keyCardCounter = 0;
 
+  private boolean goldenGooseActive = false;
+  private float goldenGooseTimer = 0f;
+  private Enemy goldenGoose;
+
   /** Timer used for wave scheduling. */
   int wave_timer;
 
@@ -184,6 +188,34 @@ public class EnemyManager extends Node {
     }
   }
 
+  public void spawnGoldenGoose(){
+    goldenGoose =
+        new Enemy(
+            1000,
+            1000,
+            40,
+            40,
+            atlas,
+            player,
+            map,
+            20,
+            0,
+            false,
+            270,
+            200,
+            2,
+            true,
+            onEnemyDispersed);
+
+    goldenGoose.setGolden(true);
+    teleportEnemyNearPlayer(goldenGoose);
+    this.goldenGooseTimer = 5f;
+    this.goldenGooseActive = true;
+
+    enemyCounter += 1;
+    add_child(String.valueOf(enemyCounter), goldenGoose);
+  }
+  
   /**
    * Positions the enemy at a random angle and a distance of 360-370 units from the player.
    *
@@ -315,6 +347,20 @@ public class EnemyManager extends Node {
     if (gooseFreezeTimer > 0) {
        gooseFreezeTimer = Math.max(0, gooseFreezeTimer - delta);
       }
+
+    if (goldenGooseActive) {
+      goldenGooseTimer = Math.max(0, goldenGooseTimer - delta);
+
+      if (goldenGooseTimer == 0) {
+        goldenGooseActive = false;
+        if (goldenGoose != null
+            && goldenGoose.getParent() == this
+            && !goldenGoose.isFleeing()) {
+          goldenGoose.startFleeing();
+        }
+        goldenGoose = null;
+      }
+    }
     for (Vector2 position : pendingPickups) {
       if (Math.random() < 1) {
         double dropChance = Math.random();

@@ -51,6 +51,7 @@ public class Enemy extends Node {
   private final boolean despawnOnDefeat;
   private final Consumer<Enemy> onDispersed;
   private float movementPauseTimer = 0f;
+  private boolean golden;
 
   /**
    * Creates an enemy.
@@ -308,7 +309,7 @@ public class Enemy extends Node {
         position.x - currentFrame.getWidth() * spriteScale / 2,
         position.y - currentFrame.getHeight() * spriteScale / 2);
 
-    currentFrame.setColor(angry ? Color.RED : Color.WHITE);
+    currentFrame.setColor(golden ? Color.GOLD : angry ? Color.RED : Color.WHITE);
     currentFrame.draw(batch);
 
     for (Node child : children.values()) {
@@ -369,5 +370,9 @@ public class Enemy extends Node {
 
   public void startFleeing(){
     fleeing = true;
+  }
+
+  public void setGolden(boolean golden){
+    this.golden = golden;
   }
 }
