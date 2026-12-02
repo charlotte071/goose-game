@@ -1,11 +1,8 @@
 package io.github.goose_game.menu;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.util.Scanner;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -47,7 +44,7 @@ public class LeaderboardPage extends ScreenAdapter {
     this.stateManager = stateManager;
     this.skin = DefaultSkin.getSkin();
 
-    readFile("core/src/main/java/io/github/goose_game/menu/leaderboard.txt");
+    readFile(Gdx.files.internal("leaderboard.txt"));
 
     // Page title
     Label title =
@@ -55,7 +52,7 @@ public class LeaderboardPage extends ScreenAdapter {
 
     // Player Name
     playerName = new TextField(leaderboard[0], skin);
-    playerName.setMessageText(playerName.getMessageText());
+    //playerName.setMessageText(playerName.getMessageText());
     playerName.setAlignment(Align.center);
 
     // Change style of the text box depending on whether or not the mouse is hovering over the top
@@ -154,23 +151,9 @@ public class LeaderboardPage extends ScreenAdapter {
   }
 
   //Reads the leaderboard.txt file to leaderboard array
-  private void readFile(String filePath){
-        try {
-            File Obj = new File(filePath);
-            Scanner Reader = new Scanner(Obj);
-            
-            int count = 0;
-          	while (Reader.hasNextLine()) {
-                String data = Reader.nextLine();
-                leaderboard[count] = data;
-                count += 1;
-            }
-          
-            Reader.close();
-        } catch (FileNotFoundException e) {
-            System.out.println("Unable to open file 'leaderboard.txt");
-            e.printStackTrace();
-        }
+  private void readFile(FileHandle fileHandle){
+        String text = fileHandle.readString();
+        leaderboard = text.split("\n");
     }
 
 }
