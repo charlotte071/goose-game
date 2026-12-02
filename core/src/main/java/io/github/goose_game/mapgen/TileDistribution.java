@@ -42,7 +42,7 @@ public final class TileDistribution {
       TileType.PICKUPITEM4,
       TileType.PICKUPITEM5,
       TileType.EVENT3,
-      TileType.EVENT4,
+      TileType.KEY_CHECKPOINT_EVENT,
       TileType.EVENT5,
       TileType.TELEPORTLOCATION
   );

@@ -36,9 +36,9 @@ public enum TileType {
 
   PICKUPITEM5(true, true),
 
-  EVENT3(true, true),
+  KEY_CHECKPOINT_EVENT(true, true),
 
-  EVENT4(true, true),
+  EVENT3(true, true),
 
   EVENT5(true, true),
 

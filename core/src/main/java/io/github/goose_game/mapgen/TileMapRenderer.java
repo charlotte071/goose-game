@@ -37,8 +37,8 @@ public class TileMapRenderer implements Disposable {
       TileType.BUSH, Color.FOREST,
       TileType.SPAWN, Color.GOLD,
       TileType.ESCAPE, Color.RED,
-      TileType.DEFENCE_EVENT_TILE, Color.ORANGE
-  ));
+      TileType.DEFENCE_EVENT_TILE, Color.ORANGE 
+     ));
 
   /** The map to draw. */
   private final TileMap map;
@@ -48,12 +48,12 @@ public class TileMapRenderer implements Disposable {
 
   private final TextureAtlas atlas = new TextureAtlas("floorspritesheet/floorspritesheet.atlas");
   private final Sprite snackstand = new Sprite(new Texture(Gdx.files.internal("snackstand.png")));
-
+  private final Sprite keyStand = new Sprite(new Texture(Gdx.files.internal("keystand.png")));
   private final Sprite pickupItem1Sprite = new Sprite(new Texture(Gdx.files.internal("FreezeRay.png")));
   private final Sprite pickupItem2Sprite = new Sprite(new Texture(Gdx.files.internal("Boat.png")));
   private final Sprite pickupItem3Sprite = new Sprite(new Texture(Gdx.files.internal("keycard.png")));
   private final Sprite pickupItem4Sprite = new Sprite(new Texture(Gdx.files.internal("coffee.png")));
-  private final Sprite pickupItem5Sprite = new Sprite(new Texture(Gdx.files.internal("Bread.png")));
+  private final Sprite pickupItem5Sprite = new Sprite(new Texture(Gdx.files.internal("keys.png")));
 
   //Draws the bus stop sprite for the escape tile
   private final Texture busStopTexture = new Texture(Gdx.files.internal("Busstop.png"));
@@ -184,6 +184,10 @@ public class TileMapRenderer implements Disposable {
             drawGrass(batch, x, y, mapSize);
             pickupItem5Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
             pickupItem5Sprite.draw(batch);
+          } case KEY_CHECKPOINT_EVENT -> {
+              drawGrass(batch, x, y, mapSize);
+              keyStand.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
+              keyStand.draw(batch);
           }
 
           }

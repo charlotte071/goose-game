@@ -6,6 +6,7 @@ import io.github.goose_game.game.items.CoffeeItem;
 import io.github.goose_game.game.items.FoghornItem;
 import io.github.goose_game.game.items.FreezeItem;
 import io.github.goose_game.game.items.Item;
+import io.github.goose_game.game.items.ItemKeyItem;
 import io.github.goose_game.game.items.KeycardItem;
 import io.github.goose_game.game.items.SeedsItem;
 import io.github.goose_game.game.items.TeleportItem;
@@ -28,7 +29,7 @@ public class Inventory {
         playerInventory[7] = new KeycardItem("keycard", "keycard.png", false, false);
         playerInventory[8] = new CoffeeItem("coffee", "coffee.png", false, false);
 
-        playerInventory[9] = new BreadItem("bread", "Bread.png", false, false);
+        playerInventory[9] = new ItemKeyItem("key", "keys.png", false, false);
 
     }
 

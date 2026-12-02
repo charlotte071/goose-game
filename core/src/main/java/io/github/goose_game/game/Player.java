@@ -39,6 +39,8 @@ public class Player extends Node {
   private boolean keyCardActive = false;
   private boolean keyCardActivate = false;
   private boolean activateTeleport = false;
+  private boolean atKeyStand = false;
+  private int keysCounter = 0;
 
 
   public Player(
@@ -326,6 +328,14 @@ public class Player extends Node {
     canFreeze = newState;
   }
 
+  public void setKeyStand(boolean value){
+    atKeyStand = value;
+  }
+
+  public boolean getKeyStand(){
+    return atKeyStand;
+  }
+
   public int getBoatCounter(){
     return boatCounter;
   }
@@ -346,6 +356,18 @@ public class Player extends Node {
             boatCounter -= 1;
           }
         
+  }
+
+  public void setKeysCounter(int value){
+    keysCounter += value;
+  }
+
+  public void generateItem(){
+    if (keysCounter > 0){
+      int item_slot = (int) Math.round(Math.random() * 9);
+      inventory.getPlayerInventory()[item_slot].collect();
+    }
+    keysCounter -= 1;
   }
 
   public void setKeyCardCounter(int value){

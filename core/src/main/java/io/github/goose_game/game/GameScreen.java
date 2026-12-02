@@ -107,6 +107,7 @@ public class GameScreen extends ScreenAdapter {
   private int displayedEventsEncountered;
   private int displayedSeconds = -1;
   private Inventory playerInventory = new Inventory();
+  private boolean keyStandVisited = false;
 
   // Debug
   private boolean showEntityBounds;
@@ -524,6 +525,7 @@ public class GameScreen extends ScreenAdapter {
         );
       }
       boolean atPickup5 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM5;
+      player.setKeysCounter(1);
       if (atPickup5){
         player.getInventory().getPlayerInventory()[9].collect();
         map.setTileAtPixel(
@@ -545,15 +547,17 @@ public class GameScreen extends ScreenAdapter {
         enemyManager.spawnGoldenGoose();
       }
 
-      boolean atEvent4 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT4;
+      boolean atEvent4 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.KEY_CHECKPOINT_EVENT;
       if (atEvent4){
-        eventsEncountered++;
-        map.setTileAtPixel(
-        (int) player.position.x,
-        (int) player.position.y,
-        TileType.GRASS
-        );
+        if (!keyStandVisited){
+           eventsEncountered ++;
+           keyStandVisited = true;
+        }
+        player.setKeyStand(true);
         //Code for event 4 action
+      }
+      else{
+        player.setKeyStand(false);
       }
 
       boolean atEvent5 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM5;

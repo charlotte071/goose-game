@@ -10,6 +10,7 @@ import com.badlogic.gdx.math.Vector2;
 
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
+import io.github.goose_game.mapgen.TileType;
 import io.github.goose_game.utils.Node;
 
 /**
@@ -360,32 +361,44 @@ public class EnemyManager extends Node {
       if (Math.random() < 1) {
         double dropChance = Math.random();
         if (dropChance < 0.2) {
-          add_child(
-              String.valueOf(PickupCounter),
-              new HeartPickup(position.x, position.y, 16, 16, player));
-        } else if (dropChance < 0.4){
-          add_child(
-              String.valueOf(PickupCounter),
-              new SeedPickup(position.x, position.y, 16, 16, player));
+          player.getInventory().getPlayerInventory()[9].collect();
+          map.setTileAtPixel(
+            (int) player.position.x,
+            (int) player.position.y,
+            TileType.GRASS
+            ); 
+          } else if (dropChance < 0.4){
+          freezeRayCounter = 1;
+          player.getInventory().getPlayerInventory()[5].collect();
+          map.setTileAtPixel(
+            (int) player.position.x,
+            (int) player.position.y,
+            TileType.GRASS
+          );
         } else if (dropChance < 0.6){
-          add_child(
-              String.valueOf(PickupCounter),
-              new FreezePickup(position.x, position.y, 16, 16, player, () -> setFreezeRayCounter(1)));
-        } else if (dropChance < 0.8){
-          add_child(
-              String.valueOf(PickupCounter),
-              new BoatItemPickup(position.x, position.y, 16, 16, player, () -> player.setBoatCounter(1)));
-        } 
-        else if(dropChance < 0.9){
-            add_child(
-              String.valueOf(PickupCounter),
-              new KeyCardPickup(position.x, position.y, 16, 16, player, () -> setKeyCardCounter(1)));
-        }
-        else {
-          add_child(
-              String.valueOf(PickupCounter),
-              new CoffeePickup(position.x, position.y, 16, 16, player));
-        }
+            player.setBoatCounter(1);
+            player.getInventory().getPlayerInventory()[6].collect();
+            map.setTileAtPixel(
+               (int) player.position.x,
+               (int) player.position.y,
+               TileType.GRASS
+            );
+        } else if(dropChance < 0.8){
+            player.setKeyCardCounter(1);
+            player.getInventory().getPlayerInventory()[7].collect();
+            map.setTileAtPixel(
+              (int) player.position.x,
+              (int) player.position.y,
+              TileType.GRASS
+            );
+          } else {
+          player.getInventory().getPlayerInventory()[8].collect();
+            map.setTileAtPixel(
+              (int) player.position.x,
+              (int) player.position.y,
+              TileType.GRASS
+            );
+          }
         PickupCounter++;
       }
     }
