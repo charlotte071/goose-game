@@ -92,7 +92,7 @@ public class Enemy extends Node {
     super(x, y, width, height);
     this.target = target;
     this.speed = speed;
-    this.damage = 0;
+    this.damage = damage;
     this.attackCounter = 0;
     this.attackDelay = attackDelay;
     this.target_pos = target.position;

@@ -12,6 +12,12 @@ public class ItemKeyItem extends Item{
         if (player.getKeyStand()){
             player.generateItem();
         }
-        //player.ActivateItemKey();
+    }
+
+    @Override
+    public void collect(Player player){
+        inInventory = true;
+        hasBeenCollected = true;
+        player.setKeysCounter(1);
     }
 }

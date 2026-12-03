@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Vector2;
 
+import io.github.goose_game.game.items.FreezeItem;
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileType;
@@ -361,7 +362,7 @@ public class EnemyManager extends Node {
       if (Math.random() < 1) {
         double dropChance = Math.random();
         if (dropChance < 0.2) {
-          player.getInventory().getPlayerInventory()[9].collect();
+          player.getInventory().getPlayerInventory()[9].collect(player);
           map.setTileAtPixel(
             (int) player.position.x,
             (int) player.position.y,
@@ -369,7 +370,7 @@ public class EnemyManager extends Node {
             ); 
           } else if (dropChance < 0.4){
           freezeRayCounter = 1;
-          player.getInventory().getPlayerInventory()[5].collect();
+          ((FreezeItem) player.getInventory().getPlayerInventory()[5]).collectFreeze(this);
           map.setTileAtPixel(
             (int) player.position.x,
             (int) player.position.y,
@@ -377,7 +378,7 @@ public class EnemyManager extends Node {
           );
         } else if (dropChance < 0.6){
             player.setBoatCounter(1);
-            player.getInventory().getPlayerInventory()[6].collect();
+            player.getInventory().getPlayerInventory()[6].collect(player);
             map.setTileAtPixel(
                (int) player.position.x,
                (int) player.position.y,
@@ -385,14 +386,14 @@ public class EnemyManager extends Node {
             );
         } else if(dropChance < 0.8){
             player.setKeyCardCounter(1);
-            player.getInventory().getPlayerInventory()[7].collect();
+            player.getInventory().getPlayerInventory()[7].collect(player);
             map.setTileAtPixel(
               (int) player.position.x,
               (int) player.position.y,
               TileType.GRASS
             );
           } else {
-          player.getInventory().getPlayerInventory()[8].collect();
+          player.getInventory().getPlayerInventory()[8].collect(player);
             map.setTileAtPixel(
               (int) player.position.x,
               (int) player.position.y,

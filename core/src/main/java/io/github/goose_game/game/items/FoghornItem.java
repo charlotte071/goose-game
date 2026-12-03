@@ -12,7 +12,8 @@ public class FoghornItem extends Item{
     @Override 
     public void use(Player player){
         if (activationLeft > 0){
-            EnemyManager manager = (EnemyManager) player.getParent().get_child("enemyManager");manager.foghornFlee();
+            EnemyManager manager = (EnemyManager) player.getParent().get_child("enemyManager");
+            manager.foghornFlee();
             activationLeft -= 1;
         }
 

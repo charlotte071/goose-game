@@ -35,7 +35,7 @@ public abstract class Item {
 
     public abstract void use(Player player);
 
-    public void collect(){
+    public void collect(Player player){
         inInventory = true;
         hasBeenCollected = true;
     };

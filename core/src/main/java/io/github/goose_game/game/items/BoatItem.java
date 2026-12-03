@@ -11,4 +11,11 @@ public class BoatItem extends Item{
     public void use(Player player){
         player.activateBoat();
     }
+
+    @Override
+    public void collect(Player player){
+        inInventory = true;
+        hasBeenCollected = true;
+        player.setBoatCounter(1);
+    }
 }

@@ -27,6 +27,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 import io.github.goose_game.Main;
+import io.github.goose_game.game.items.FreezeItem;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileMapRenderer;
 import io.github.goose_game.mapgen.TileType;
@@ -374,8 +375,13 @@ public class GameScreen extends ScreenAdapter {
   private void updateScore(float delta) {
     scoreRemainder += delta;
     int earnedPoints = (int) scoreRemainder;
+    Player player = (Player) root.get_child("player");
     if (earnedPoints > 0) {
       score += earnedPoints;
+      score += player.getBuildingEventScore();
+      score = Math.max(score, 0);
+      player.setBuildingEventScore(0);
+      updateScoreLabel();
       scoreRemainder -= earnedPoints;
       updateScoreLabel();
     }
@@ -479,7 +485,6 @@ public class GameScreen extends ScreenAdapter {
         showAttackLabel = true;
 
         score += 50;
-        updateScoreLabel();
         towerDefenceXpAwarded = true;
       }
 
@@ -487,8 +492,7 @@ public class GameScreen extends ScreenAdapter {
 
       boolean atPickup1 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM1;
       if (atPickup1){
-        enemyManager.setFreezeRayCounter(1);
-        player.getInventory().getPlayerInventory()[5].collect();
+        ((FreezeItem) player.getInventory().getPlayerInventory()[5]).collectFreeze(enemyManager);
         map.setTileAtPixel(
         (int) player.position.x,
         (int) player.position.y,
@@ -497,8 +501,7 @@ public class GameScreen extends ScreenAdapter {
       }
       boolean atPickup2 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM2;
       if (atPickup2){
-        player.setBoatCounter(1);
-        player.getInventory().getPlayerInventory()[6].collect();
+        player.getInventory().getPlayerInventory()[6].collect(player);
         map.setTileAtPixel(
         (int) player.position.x,
         (int) player.position.y,
@@ -507,8 +510,7 @@ public class GameScreen extends ScreenAdapter {
       }
       boolean atPickup3 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM3;
       if (atPickup3){
-        player.setKeyCardCounter(1);
-        player.getInventory().getPlayerInventory()[7].collect();
+        player.getInventory().getPlayerInventory()[7].collect(player);
         map.setTileAtPixel(
         (int) player.position.x,
         (int) player.position.y,
@@ -517,7 +519,7 @@ public class GameScreen extends ScreenAdapter {
       }
       boolean atPickup4 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM4;
       if (atPickup4){
-        player.getInventory().getPlayerInventory()[8].collect();
+        player.getInventory().getPlayerInventory()[8].collect(player);
         map.setTileAtPixel(
         (int) player.position.x,
         (int) player.position.y,
@@ -525,9 +527,8 @@ public class GameScreen extends ScreenAdapter {
         );
       }
       boolean atPickup5 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM5;
-      player.setKeysCounter(1);
       if (atPickup5){
-        player.getInventory().getPlayerInventory()[9].collect();
+        player.getInventory().getPlayerInventory()[9].collect(player);
         map.setTileAtPixel(
         (int) player.position.x,
         (int) player.position.y,

@@ -10,6 +10,8 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
+import io.github.goose_game.game.items.FreezeItem;
+import io.github.goose_game.game.items.forceFieldItem;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileType;
 import io.github.goose_game.utils.Node;
@@ -38,9 +40,14 @@ public class Player extends Node {
   private int keyCardCounter = 0;
   private boolean keyCardActive = false;
   private boolean keyCardActivate = false;
-  private boolean activateTeleport = false;
+  private boolean forceField = false;
   private boolean atKeyStand = false;
   private int keysCounter = 0;
+  private float forceFieldTimer = 0f;
+  private float stuckTimer = 0f;
+  private boolean buildingStuck = false;
+  private boolean activateStick = false;
+  private int buildingEventScore = 0;
 
 
   public Player(
@@ -130,6 +137,33 @@ public class Player extends Node {
           }
         }
 
+    if (forceFieldTimer > 0 && forceField){
+      forceFieldTimer = Math.max(0, forceFieldTimer - delta);
+    }
+    else{
+      forceField = false;
+    }
+
+    if (buildingStuck && !activateStick){
+      if (hasLeftTile(TileType.BUILDING, position.x, position.y)){
+        activateStick = true;
+        buildingEventScore = -50;
+        stuckTimer = 5f;
+        forceField = true;
+        forceFieldTimer = 5f;
+      }
+    }
+
+    if (activateStick){
+      if (stuckTimer > 0){
+        stuckTimer = Math.max(0, stuckTimer - delta);
+      }
+      else{
+        buildingStuck = false;
+        activateStick = false;
+      }
+    }
+
     if (canMoveTo(targetX, position.y)) {
       position.x = targetX;
     } else {
@@ -216,17 +250,21 @@ public class Player extends Node {
 
   private Vector2 get_input() {
     Vector2 dir = new Vector2();
-    if (Gdx.input.isKeyPressed(Input.Keys.A) || (Gdx.input.isKeyPressed(Input.Keys.LEFT))) {
-      dir.x -= 1;
-    }
-    if (Gdx.input.isKeyPressed(Input.Keys.D) || (Gdx.input.isKeyPressed(Input.Keys.RIGHT))) {
-      dir.x += 1;
-    }
-    if (Gdx.input.isKeyPressed(Input.Keys.S) || (Gdx.input.isKeyPressed(Input.Keys.DOWN))) {
-      dir.y -= 1;
-    }
-    if (Gdx.input.isKeyPressed(Input.Keys.W) || (Gdx.input.isKeyPressed(Input.Keys.UP))) {
-      dir.y += 1;
+    if (!activateStick){
+      if (Gdx.input.isKeyPressed(Input.Keys.A) || (Gdx.input.isKeyPressed(Input.Keys.LEFT))) {
+        dir.x -= 1;
+      }
+      if (Gdx.input.isKeyPressed(Input.Keys.D) || (Gdx.input.isKeyPressed(Input.Keys.RIGHT))) {
+        dir.x += 1;
+      }
+      if (Gdx.input.isKeyPressed(Input.Keys.S) || (Gdx.input.isKeyPressed(Input.Keys.DOWN))) {
+        dir.y -= 1;
+      }
+      if (Gdx.input.isKeyPressed(Input.Keys.W) || (Gdx.input.isKeyPressed(Input.Keys.UP))) {
+        dir.y += 1;
+      }
+    } else{
+      System.out.println("stuck");
     }
     // boolean toggle for boat (press "B")
     
@@ -273,6 +311,9 @@ public class Player extends Node {
   }
 
   public void damage(float damage) {
+    if (forceField){
+      return;
+    }
     health = Math.max(0, health - damage);
   }
 
@@ -340,6 +381,11 @@ public class Player extends Node {
     return boatCounter;
   }
 
+  public void activateForceField(){
+    forceField = true;
+    forceFieldTimer = 5f;
+  }
+
   public void setBoatCounter(int value){
     if (value < 0){
       boatCounter += value;
@@ -365,7 +411,11 @@ public class Player extends Node {
   public void generateItem(){
     if (keysCounter > 0){
       int item_slot = (int) Math.round(Math.random() * 9);
-      inventory.getPlayerInventory()[item_slot].collect();
+      if (item_slot == 5){
+        EnemyManager manager = (EnemyManager) this.getParent().get_child("enemyManager");
+        ((FreezeItem) inventory.getPlayerInventory()[5]).collectFreeze(manager);
+      }
+      inventory.getPlayerInventory()[item_slot].collect(this);
     }
     keysCounter -= 1;
   }
@@ -374,12 +424,25 @@ public class Player extends Node {
     keyCardCounter += value;
   }
 
+  public int getBuildingEventScore(){
+    return buildingEventScore;
+  }
+
+  public void setBuildingEventScore(int value){
+    buildingEventScore = value;
+  }
+
   public void activateKeyCard(){
     if (keyCardCounter >= 1){
             map.BUILDINGPASSABLE = true;
             keyCardActivate = true;
-            keyCardCounter -= 1;
-          
+            //keyCardCounter -= 1;
+            if (Math.random() < 0.5){
+              buildingEventScore = 50;
+            }
+            else{
+              buildingStuck = true;
+            }
         }
   }
 

@@ -11,4 +11,11 @@ public class KeycardItem extends Item{
     public void use(Player player){
         player.activateKeyCard();
     }
+
+    @Override
+    public void collect(Player player){
+        inInventory = true;
+        hasBeenCollected = true;
+        player.setKeyCardCounter(1);
+    }
 }

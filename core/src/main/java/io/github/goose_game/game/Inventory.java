@@ -4,6 +4,7 @@ import io.github.goose_game.game.items.BoatItem;
 import io.github.goose_game.game.items.BreadItem;
 import io.github.goose_game.game.items.CoffeeItem;
 import io.github.goose_game.game.items.FoghornItem;
+import io.github.goose_game.game.items.forceFieldItem;
 import io.github.goose_game.game.items.FreezeItem;
 import io.github.goose_game.game.items.Item;
 import io.github.goose_game.game.items.ItemKeyItem;
@@ -22,7 +23,7 @@ public class Inventory {
         playerInventory[1] = new SeedsItem("seeds", "seeds.png", true, false);
         playerInventory[2] = new FoghornItem("foghorn", "foghorn.png", true, false);
         playerInventory[3] = new TeleportItem("teleport", "teleport.png", true, false);
-        playerInventory[4] = new BreadItem("bread", "Bread.png", false, false);
+        playerInventory[4] = new forceFieldItem("forceField", "forceField.png", true, false);
 
         playerInventory[5] = new FreezeItem("freeze", "FreezeRay.png", false, false);
         playerInventory[6] = new BoatItem("boat", "Boat.png", false, false);
