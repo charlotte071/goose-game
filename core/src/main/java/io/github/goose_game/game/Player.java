@@ -48,6 +48,7 @@ public class Player extends Node {
   private boolean buildingStuck = false;
   private boolean activateStick = false;
   private int buildingEventScore = 0;
+  private boolean scoreBoost = false;
 
 
   public Player(
@@ -120,6 +121,10 @@ public class Player extends Node {
           if (hasEnteredTile(TileType.WATER, position.x, position.y)){
             boatActive = true;
             boatActivate = false;
+            if (scoreBoost){
+                buildingEventScore = 50;
+                scoreBoost = false;
+            }
           }
         }
 
@@ -132,6 +137,7 @@ public class Player extends Node {
 
     if (keyCardActivate){
           if (hasEnteredTile(TileType.BUILDING, position.x, position.y)){
+            
             keyCardActive = true;
             keyCardActivate = false;
           }
@@ -438,7 +444,7 @@ public class Player extends Node {
             keyCardActivate = true;
             //keyCardCounter -= 1;
             if (Math.random() < 0.5){
-              buildingEventScore = 50;
+              scoreBoost = true;
             }
             else{
               buildingStuck = true;
