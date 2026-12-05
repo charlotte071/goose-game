@@ -665,6 +665,8 @@ public class GameScreen extends ScreenAdapter {
     seedTexture.dispose();
     hudStage.dispose();
     renderer.dispose();
+
+    ((Player) root.get_child("player")).disposeForceFieldTexture();
   }
 
   /** Text showing points earned at a world position. */

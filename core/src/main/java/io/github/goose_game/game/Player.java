@@ -1,5 +1,9 @@
 package io.github.goose_game.game;
 
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Camera;
@@ -44,6 +48,8 @@ public class Player extends Node {
   private boolean atKeyStand = false;
   private int keysCounter = 0;
   private float forceFieldTimer = 0f;
+  private Texture forceFieldTexture;
+  private float forceFieldAnimationTime = 0f;
   private float stuckTimer = 0f;
   private boolean buildingStuck = false;
   private boolean activateStick = false;
@@ -73,6 +79,7 @@ public class Player extends Node {
     this.camera = camera;
     this.map = map;
     this.inventory = inventory;
+    this.forceFieldTexture = createForceFieldTexture();
 
     this.running = new Array<>();
     this.idle = new Array<>();
@@ -87,6 +94,61 @@ public class Player extends Node {
               0.16f, atlas.createSprites(directions[i] + "Run"), Animation.PlayMode.LOOP));
     }
   }
+  //Generates a force field texture to be used when the player is invincible using libgdx pixmap class
+  private Texture createForceFieldTexture() {
+
+    int size = 128;
+    int centre = size / 2;
+    int radius = 58;
+
+    Pixmap pixmap = new Pixmap(
+        size, size, Pixmap.Format.RGBA8888
+    );
+
+    pixmap.setColor(0f, 0f, 0f, 0f);
+    pixmap.fill();
+
+    // Transparent blue inside
+    pixmap.setColor(0.2f, 0.7f, 1f, 0.15f);
+    pixmap.fillCircle(centre, centre, radius);
+
+    // Outer blue glow
+    pixmap.setColor(0.2f, 0.7f, 1f, 0.3f);
+
+    for (int r = 54; r <= 60; r++) {
+        pixmap.drawCircle(centre, centre, r);
+    }
+
+    // Bright outline
+    pixmap.setColor(0.5f, 0.9f, 1f, 0.9f);
+
+    pixmap.drawCircle(centre, centre, 57);
+    pixmap.drawCircle(centre, centre, 58);
+
+    // Highlights
+    pixmap.setColor(Color.WHITE);
+
+    for (int j = 0; j < 6; j++) {
+
+        double angle = j * Math.PI / 3;
+
+        int x = centre + (int) (radius * Math.cos(angle));
+        int y = centre + (int) (radius * Math.sin(angle));
+
+        pixmap.fillCircle(x, y, 3);
+    }
+
+    Texture texture = new Texture(pixmap);
+
+    texture.setFilter(
+        Texture.TextureFilter.Nearest,
+        Texture.TextureFilter.Nearest
+    );
+
+    pixmap.dispose();
+
+    return texture;
+}
   
   @Override
   public void update(float delta) {
@@ -143,12 +205,16 @@ public class Player extends Node {
           }
         }
 
-    if (forceFieldTimer > 0 && forceField){
-      forceFieldTimer = Math.max(0, forceFieldTimer - delta);
+    if (forceField) {
+
+    forceFieldTimer = Math.max(0, forceFieldTimer - delta);
+    forceFieldAnimationTime += delta;
+
+    if (forceFieldTimer == 0) {
+        forceField = false;
+        forceFieldAnimationTime = 0f;
     }
-    else{
-      forceField = false;
-    }
+}
 
     if (buildingStuck && !activateStick){
       if (hasLeftTile(TileType.BUILDING, position.x, position.y)){
@@ -286,6 +352,47 @@ public class Player extends Node {
     return dir;
   }
 
+  private void drawForceField(Batch batch) {
+
+    if (!forceField) {
+        return;
+    }
+
+    float size = 40f
+        + (float) Math.sin(forceFieldAnimationTime * 6f) * 2f;
+    float rotation = forceFieldAnimationTime * 90f;
+
+    // Flash when the shield is about to go away
+    float alpha = 1f;
+    if (forceFieldTimer < 1f) {
+        alpha = 0.6f + 0.4f *
+            (float) Math.sin(forceFieldAnimationTime * 20f);
+    }
+
+    Color previousColor = batch.getColor().cpy();
+    batch.setColor(1f, 1f, 1f, alpha);
+    batch.draw(
+        forceFieldTexture,
+        position.x - size / 2,
+        position.y - size / 2,
+        size / 2,
+        size / 2,
+        size,
+        size,
+        1f,
+        1f,
+        rotation,
+        0,
+        0,
+        forceFieldTexture.getWidth(),
+        forceFieldTexture.getHeight(),
+        false,
+        false
+    );
+
+    batch.setColor(previousColor);
+}
+
   @Override
   public void draw(Batch batch) {
     for (Node child : children.values()) {
@@ -314,6 +421,7 @@ public class Player extends Node {
           position.x - currentFrame.getWidth() / 2, position.y - currentFrame.getHeight() / 2);
       currentFrame.draw(batch);
     }
+    drawForceField(batch);
   }
 
   public void damage(float damage) {
@@ -390,6 +498,19 @@ public class Player extends Node {
   public void activateForceField(){
     forceField = true;
     forceFieldTimer = 5f;
+    forceFieldAnimationTime = 0f;
+  }
+  
+  public boolean isForceFieldActive() {
+    return forceField;
+  }
+  
+  public float getForceFieldRadius() {
+    return 20f;
+  }
+
+  public void disposeForceFieldTexture() {
+    forceFieldTexture.dispose();
   }
 
   public void setBoatCounter(int value){
@@ -460,3 +581,5 @@ public class Player extends Node {
     camera.update();
   }
 }
+
+

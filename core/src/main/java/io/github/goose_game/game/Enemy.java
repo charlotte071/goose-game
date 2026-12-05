@@ -125,6 +125,7 @@ public class Enemy extends Node {
   @Override
   public void update(float delta) {
     EnemyManager enemyManager = (EnemyManager) getParent();
+    repelFromForceField();
     // While eating, the enemy stands still and skips all other behaviour
     if (movementPauseTimer > 0) {
        movementPauseTimer = Math.max(0, movementPauseTimer - delta);
@@ -249,6 +250,7 @@ public class Enemy extends Node {
     if (fleeing) {
       position.x = targetX;
       position.y = targetY;
+      repelFromForceField();
       super.update(delta);
       return;
     }
@@ -264,9 +266,45 @@ public class Enemy extends Node {
     } else {
       velocity.y = 0;
     }
-
+    repelFromForceField();
     super.update(delta);
   }
+
+  private void repelFromForceField() {
+
+    if (!target.isForceFieldActive()) {
+        return;
+    }
+
+    float gooseRadius = (float) Math.sqrt(
+        bounds.width * bounds.width
+        + bounds.height * bounds.height
+    ) / 2f;
+
+    float minimumDistance =
+        target.getForceFieldRadius() + gooseRadius;
+
+    Vector2 direction =
+        position.cpy().sub(target.position);
+
+    // Check whether the goose overlaps the shield
+    if (direction.len2() <
+        minimumDistance * minimumDistance) {
+
+        // if a goose directly on top of the player, push in random direction
+        if (direction.isZero()) {
+            direction.set(1, 0);
+        }
+
+        direction.nor();
+
+        // Push the goose outside the force field
+        position.set(target.position)
+            .mulAdd(direction, minimumDistance);
+
+        velocity.setZero();
+    }
+}
 
   /**
    * Checks that a coordinate lies within the map.
