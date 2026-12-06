@@ -29,6 +29,10 @@ public abstract class Item {
         return inInventory;
     }
 
+    public void setInventoryState(){
+        inInventory = false;
+    }
+
     public TextureRegionDrawable getIcon(){
         return icon;
     }

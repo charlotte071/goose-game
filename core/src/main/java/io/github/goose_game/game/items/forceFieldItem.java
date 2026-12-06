@@ -10,5 +10,6 @@ import io.github.goose_game.game.Player;
     @Override 
     public void use(Player player){
        player.activateForceField();
+       inInventory = false;
     }
 }

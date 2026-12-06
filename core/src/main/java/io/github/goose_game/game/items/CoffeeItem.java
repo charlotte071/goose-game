@@ -10,5 +10,6 @@ public class CoffeeItem extends Item{
     @Override 
     public void use(Player player){
         player.coffeeItem();
+        inInventory = false;
     }
 }

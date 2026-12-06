@@ -1,12 +1,11 @@
 package io.github.goose_game.game;
 
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.Texture;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Camera;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -15,7 +14,6 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
 import io.github.goose_game.game.items.FreezeItem;
-import io.github.goose_game.game.items.forceFieldItem;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileType;
 import io.github.goose_game.utils.Node;
@@ -462,6 +460,7 @@ public class Player extends Node {
 
   public boolean coffeeItem() {
       if (coffeeItemTimer == 0) {
+        inventory.getPlayerInventory()[8].setInventoryState();
       this.speed = this.speed*2;
       this.coffeeItemTimer = 10f;
       System.out.println("SPEED ACTIVE");
@@ -527,6 +526,7 @@ public class Player extends Node {
             map.WATERPASSABLE = true;
             boatActivate = true;
             boatCounter -= 1;
+            inventory.getPlayerInventory()[6].setInventoryState();
           }
         
   }
@@ -563,6 +563,7 @@ public class Player extends Node {
     if (keyCardCounter >= 1){
             map.BUILDINGPASSABLE = true;
             keyCardActivate = true;
+            inventory.getPlayerInventory()[7].setInventoryState();
             //keyCardCounter -= 1;
             if (Math.random() < 0.5){
               scoreBoost = true;

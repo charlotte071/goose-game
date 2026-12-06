@@ -4,13 +4,13 @@ import io.github.goose_game.game.items.BoatItem;
 import io.github.goose_game.game.items.BreadItem;
 import io.github.goose_game.game.items.CoffeeItem;
 import io.github.goose_game.game.items.FoghornItem;
-import io.github.goose_game.game.items.forceFieldItem;
 import io.github.goose_game.game.items.FreezeItem;
 import io.github.goose_game.game.items.Item;
 import io.github.goose_game.game.items.ItemKeyItem;
 import io.github.goose_game.game.items.KeycardItem;
 import io.github.goose_game.game.items.SeedsItem;
 import io.github.goose_game.game.items.TeleportItem;
+import io.github.goose_game.game.items.forceFieldItem;
 
 public class Inventory {
     private static final int INVENTORY_SLOT_COUNT = 10;
