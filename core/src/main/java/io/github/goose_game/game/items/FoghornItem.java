@@ -13,12 +13,13 @@ public class FoghornItem extends Item{
     public void use(Player player){
         if (activationLeft > 0){
             EnemyManager manager = (EnemyManager) player.getParent().get_child("enemyManager");
-            manager.foghornFlee();
-            activationLeft -= 1;
+        
+        if (manager.foghornFlee()) {
+            activationLeft--;
         }
-
-        if (activationLeft == 0){
-            inInventory = false;
+    }
+    if (activationLeft == 0){
+         inInventory = false;
         }
     }
 }

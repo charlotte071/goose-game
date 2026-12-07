@@ -8,10 +8,20 @@ public class FreezeItem extends Item{
         super(nameOfItem, filePath, in_Inventory, pickup_Item);
     }
 
-    @Override 
-    public void use(Player player){
-        player.setFreeze(true);
+    @Override
+    
+    public void use(Player player) {
+        EnemyManager manager = (EnemyManager) player.getParent().get_child("enemyManager");
+        
+        if (manager.getFreezeRayCounter() > 0) {
+            manager.freezeGeese(2f);
+            manager.setFreezeRayCounter(-1);
+            
+            if (manager.getFreezeRayCounter() == 0) {
+                inInventory = false;
+            }
     }
+}
 
     public void collectFreeze(EnemyManager enemy){
         inInventory = true;

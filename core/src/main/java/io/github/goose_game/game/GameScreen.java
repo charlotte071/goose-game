@@ -432,14 +432,11 @@ public class GameScreen extends ScreenAdapter {
     // if statement:
     if (stateManager.getGameState() == GameState.GAME
         || stateManager.getGameState() == GameState.TOWER_DEFENCE) {
-      freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter() + "   (Left Click to activate, F to use)");
+      freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter());
       if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
         stateManager.pause(this);
       }
-      if (Gdx.input.isKeyJustPressed(Input.Keys.F) && enemyManager.getFreezeRayCounter() > 0 && player.getFreeze()) {
-         enemyManager.freezeGeese(2f);
-         enemyManager.setFreezeRayCounter(-1);
-      }
+  
 
 
       updateSelectedSlot();

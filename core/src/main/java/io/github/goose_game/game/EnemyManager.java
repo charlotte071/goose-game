@@ -296,11 +296,11 @@ public class EnemyManager extends Node {
     pendingPickups.add(position.cpy());
   }
 
-  public void foghornFlee() {
+  public boolean foghornFlee() {
     ArrayList<Enemy> eligible = new ArrayList<>();
 
     for (Node child : getChildren().values()) {
-      if (child instanceof Enemy enemy && !enemy.isFleeing()) {
+      if (child instanceof Enemy enemy && !enemy.isFleeing() && enemy.position.dst(player.position) <= 200f) {
         eligible.add(enemy);
       }
     }
@@ -311,6 +311,8 @@ public class EnemyManager extends Node {
     for (int i = 0; i < count; i++) {
       eligible.get(i).startFleeing();
     }
+
+    return count > 0;
   }
 
   public void freezeGeese(float duration) {

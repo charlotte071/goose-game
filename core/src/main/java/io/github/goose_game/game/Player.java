@@ -535,17 +535,26 @@ public class Player extends Node {
     keysCounter += value;
   }
 
-  public void generateItem(){
-    if (keysCounter > 0){
-      int item_slot = (int) Math.round(Math.random() * 9);
-      if (item_slot == 5){
-        EnemyManager manager = (EnemyManager) this.getParent().get_child("enemyManager");
+  //Generates random item at the market stand, not a key
+  public void generateItem() {
+    if (keysCounter <= 0 || !atKeyStand) {
+      return;}
+      
+      int itemSlot = 5 + (int) (Math.random() * 4);
+      
+      if (itemSlot == 5) {
+        EnemyManager manager = (EnemyManager) getParent().get_child("enemyManager");
         ((FreezeItem) inventory.getPlayerInventory()[5]).collectFreeze(manager);
+      
+      } else {
+        inventory.getPlayerInventory()[itemSlot].collect(this);
       }
-      inventory.getPlayerInventory()[item_slot].collect(this);
+      
+      keysCounter--;
+      if (keysCounter == 0) {
+        inventory.getPlayerInventory()[9].setInventoryState();
+      }
     }
-    keysCounter -= 1;
-  }
 
   public void setKeyCardCounter(int value){
     keyCardCounter += value;
