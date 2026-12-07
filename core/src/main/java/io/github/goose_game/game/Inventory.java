@@ -10,7 +10,7 @@ import io.github.goose_game.game.items.ItemKeyItem;
 import io.github.goose_game.game.items.KeycardItem;
 import io.github.goose_game.game.items.SeedsItem;
 import io.github.goose_game.game.items.TeleportItem;
-import io.github.goose_game.game.items.forceFieldItem;
+import io.github.goose_game.game.items.ForceFieldItem;
 
 public class Inventory {
     private static final int INVENTORY_SLOT_COUNT = 10;
@@ -24,7 +24,7 @@ public class Inventory {
         playerInventory[1] = new SeedsItem("seeds", "seeds.png", true, false);
         playerInventory[2] = new FoghornItem("foghorn", "foghorn.png", true, false);
         playerInventory[3] = new TeleportItem("teleport", "teleport.png", true, false);
-        playerInventory[4] = new forceFieldItem("forceField", "forceField.png", true, false);
+        playerInventory[4] = new ForceFieldItem("forceField", "forceField.png", true, false);
 
         playerInventory[5] = new FreezeItem("freeze", "FreezeRay.png", false, false);
         playerInventory[6] = new BoatItem("boat", "Boat.png", false, false);

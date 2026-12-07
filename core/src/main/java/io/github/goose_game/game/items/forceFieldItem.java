@@ -2,8 +2,8 @@ package io.github.goose_game.game.items;
 
 import io.github.goose_game.game.Player;
 
-    public class forceFieldItem extends Item{
-    public forceFieldItem(String nameOfItem, String filePath, boolean in_Inventory, boolean pickup_Item){
+    public class ForceFieldItem extends Item{
+    public ForceFieldItem(String nameOfItem, String filePath, boolean in_Inventory, boolean pickup_Item){
         super(nameOfItem, filePath, in_Inventory, pickup_Item);
     }
 
