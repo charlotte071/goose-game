@@ -2,6 +2,7 @@ package io.github.goose_game.menu;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -25,6 +26,7 @@ public class GameLostPage extends ScreenAdapter {
 
   private final GameStateManager stateManager;
   private final GameScreen lostGame;
+  private String[] leaderboard = new String[11];
 
   private final Stage stage = new Stage(new ExtendViewport(640, 360));
   private final Skin skin;
@@ -40,6 +42,14 @@ public class GameLostPage extends ScreenAdapter {
     this.stateManager = stateManager;
     this.lostGame = lostGame;
     this.skin = DefaultSkin.getSkin();
+
+    //Open Leaderboard.txt file
+    readFile(Gdx.files.local("leaderboard.txt"));
+    Label name = 
+      new Label(leaderboard[0], new Label.LabelStyle(skin.getFont("title"), Color.RED));
+    
+      addScore(leaderboard[0], lostGame.getPlayerScore(), 1);
+      writeFile(Gdx.files.local("leaderboard.txt"));
 
     // Menu title
     Label title =
@@ -85,6 +95,7 @@ public class GameLostPage extends ScreenAdapter {
     Table table = new Table();
 
     table.setFillParent(true);
+    table.add(name).padBottom(16).row();
     table.add(title).padBottom(16).row();
     table.add(reason).width(240).height(60).padBottom(16).row();
     table.add(score).width(240).height(60).padBottom(40).row();
@@ -134,4 +145,48 @@ public class GameLostPage extends ScreenAdapter {
     stage.dispose();
     skin.dispose();
   }
+
+  //Reads the leaderboard.txt file to leaderboard array
+  private void readFile(FileHandle fileHandle){
+    try{
+        String text = fileHandle.readString();
+        leaderboard = text.split("\n");
+    } catch (Exception e){
+      defaultFile(fileHandle);
+      readFile(fileHandle);
+    }
+    }
+
+  //Writes the leaderboard.txt (will rewrite the whole file to ensure correct formating), used to update player name.
+  private void writeFile(FileHandle fileHandle){
+    fileHandle.writeString(leaderboard[0]+"\n", false);
+    for (int index = 0; index < leaderboard.length - 1; index ++){
+        fileHandle.writeString(leaderboard[index+1]+"\n", true);
+  }
+ }
+
+ //Creates a default file
+ private void defaultFile(FileHandle fileHandle){
+  System.out.println("MORE");
+  fileHandle.writeString("DEFAULT NAME\n", false);
+  for (int count = 0; count < 10; count++){
+    fileHandle.writeString("0\n", true);
+  }
+ }
+
+ //Add score to leaderboard (if high enough)
+ private void addScore(String name, int score,int position){
+    try{
+      if (score > Integer.parseInt(leaderboard[position*2])){
+        addScore(leaderboard[position*2 - 1], Integer.parseInt(leaderboard[position*2]), position+1);
+        leaderboard[position*2 - 1] = name;
+        leaderboard[position*2] = Integer.toString(score);
+      } 
+    //Reset leaderboard.txt if exception raised.
+    }catch(Exception e){
+      System.out.println("hlo");
+      defaultFile(Gdx.files.local("leaderboard.txt"));
+      readFile(Gdx.files.local("leaderboard.txt"));
+    }
+ }
 }

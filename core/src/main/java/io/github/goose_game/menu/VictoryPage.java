@@ -2,6 +2,7 @@ package io.github.goose_game.menu;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -28,6 +29,7 @@ public class VictoryPage extends ScreenAdapter {
 
   private final GameStateManager stateManager;
   private final GameScreen gameWon;
+  private String[] leaderboard = new String[11];
 
   private final Stage stage = new Stage(new ExtendViewport(640, 360));
   private final Skin skin;
@@ -45,6 +47,14 @@ public class VictoryPage extends ScreenAdapter {
     this.skin = DefaultSkin.getSkin();
 
     int playerScore = gameWon.getPlayerScore();
+    
+    //Open Leaderboard.txt file
+    readFile(Gdx.files.local("leaderboard.txt"));
+    Label name = 
+      new Label(leaderboard[0], new Label.LabelStyle(skin.getFont("title"), Color.RED));
+    
+      addScore(leaderboard[0],playerScore, 1);
+      writeFile(Gdx.files.local("leaderboard.txt"));
 
     //Creates the 2 game achievements, checks if they have been met and if so updates the score
     PosAchievement a1 = new PosAchievement();
@@ -150,4 +160,46 @@ public class VictoryPage extends ScreenAdapter {
     stage.dispose();
     skin.dispose();
   }
+
+ //Reads the leaderboard.txt file to leaderboard array
+  private void readFile(FileHandle fileHandle){
+    try{
+        String text = fileHandle.readString();
+        leaderboard = text.split("\n");
+    } catch (Exception e){
+      defaultFile(fileHandle);
+      readFile(fileHandle);
+    }
+    }
+
+  //Writes the leaderboard.txt (will rewrite the whole file to ensure correct formating), used to update player name.
+  private void writeFile(FileHandle fileHandle){
+    fileHandle.writeString(leaderboard[0]+"\n", false);
+    for (int index = 0; index < leaderboard.length - 1; index ++){
+        fileHandle.writeString(leaderboard[index+1]+"\n", true);
+  }
+ }
+
+ //Creates a default file
+ private void defaultFile(FileHandle fileHandle){
+  fileHandle.writeString("DEFAULT NAME\n", false);
+  for (int count = 0; count < 10; count++){
+    fileHandle.writeString("0\n", true);
+  }
+ }
+
+ //Add score to leaderboard (if high enough)
+ private void addScore(String name, int score,int position){
+    try{
+      if (score > Integer.parseInt(leaderboard[position*2])){
+        addScore(leaderboard[position*2 - 1], Integer.parseInt(leaderboard[position*2]), position+1);
+        leaderboard[position*2 - 1] = name;
+        leaderboard[position*2] = Integer.toString(score);
+      } 
+    //Reset leaderboard.txt if exception raised.
+    }catch(Exception e){
+      defaultFile(Gdx.files.local("leaderboard.txt"));
+    }
+ }
+
 }
