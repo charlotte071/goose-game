@@ -211,6 +211,7 @@ public class VictoryPage extends ScreenAdapter {
     //Reset leaderboard.txt if exception raised.
     }catch(Exception e){
       defaultFile(Gdx.files.local("leaderboard.txt"));
+      readFile(Gdx.files.local("leaderboard.txt"));
     }
  }
 
