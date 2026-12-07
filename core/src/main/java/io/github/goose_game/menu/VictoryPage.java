@@ -29,7 +29,7 @@ public class VictoryPage extends ScreenAdapter {
   private final GameScreen gameWon;
   private String[] leaderboard = new String[11];
 
-  private final Stage stage = new Stage(new ExtendViewport(640, 360));
+  private final Stage stage = new Stage(new ExtendViewport(500, 900));
   private final Skin skin;
 
   /**
@@ -43,6 +43,7 @@ public class VictoryPage extends ScreenAdapter {
     this.stateManager = stateManager;
     this.gameWon = gameWon;
     this.skin = DefaultSkin.getSkin();
+    
 
     int playerScore = gameWon.getPlayerScore();
     
@@ -118,12 +119,12 @@ public class VictoryPage extends ScreenAdapter {
 
     table.setFillParent(true);
     table.add(title).padBottom(16).row();
-    table.add(reason).width(240).height(60).padBottom(16).row();
-    table.add(score).width(240).height(60).padBottom(40).row();
-    table.add(achievmentLabel).width(240).height(60).padBottom(40).row();
+    table.add(reason).width(240).height(55).padBottom(16).row();
+    table.add(score).width(240).height(55).padBottom(40).row();
+    table.add(achievmentLabel).width(240).height(20).padBottom(40).row();
 
     for (Label label: achievLabels){
-      table.add(label).width(240).height(60).padBottom(40).row();
+      table.add(label).width(240).padBottom(40).row();
     }
     
     table.add(menuQuit).width(240).height(60).padBottom(16).row();

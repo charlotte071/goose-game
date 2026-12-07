@@ -730,8 +730,6 @@ public class GameScreen extends ScreenAdapter {
       playerAchievements[4] = "You used the baguette too much and it broke -20";
     }
 
-
-
     return playerAchievements;
   }
 }
