@@ -174,8 +174,8 @@ public class LeaderboardPage extends ScreenAdapter {
  //Creates a default file
  private void defaultFile(FileHandle fileHandle){
   fileHandle.writeString("DEFAULT NAME\n", false);
-  for (int count = 0; count < 11; count++){
-    fileHandle.writeString("DEFAULT VALUE   \n", true);
+  for (int count = 0; count < 10; count++){
+    fileHandle.writeString("0\n", true);
   }
  }
 }
