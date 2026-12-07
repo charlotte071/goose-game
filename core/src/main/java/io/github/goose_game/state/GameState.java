@@ -27,6 +27,6 @@ public enum GameState {
   /** The player has lost the game. */
   LOST,
 
-  //** The player is within the Leaderboard. */
+  // ** The player is within the Leaderboard. */
   LEADERBOARD
 }

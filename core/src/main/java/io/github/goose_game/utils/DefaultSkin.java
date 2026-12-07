@@ -38,7 +38,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 public class DefaultSkin {
 
   /** Default background colour of a TextField, darker than DARK_GRAY */
-  private final static Color TEXT_FIELD_FILL = new Color(0.08f, 0.08f, 0.08f, 1f);
+  private static final Color TEXT_FIELD_FILL = new Color(0.08f, 0.08f, 0.08f, 1f);
 
   /**
    * Creates a new default skin.
@@ -82,7 +82,7 @@ public class DefaultSkin {
     Label.LabelStyle labelStyle = new Label.LabelStyle(smallerFont, Color.WHITE);
     skin.add("default", labelStyle);
 
-    // Text field style 
+    // Text field style
     TextField.TextFieldStyle textFieldStyle = getDefaultTextFieldStyle(skin, smallerFont);
     skin.add("default", textFieldStyle);
 
@@ -120,11 +120,12 @@ public class DefaultSkin {
     return textFieldStyle;
   }
 
-  private static TextField.TextFieldStyle getHoverTextFieldStyle(Skin skin, TextField.TextFieldStyle defaultStyle) {
+  private static TextField.TextFieldStyle getHoverTextFieldStyle(
+      Skin skin, TextField.TextFieldStyle defaultStyle) {
     TextField.TextFieldStyle hoverStyle = new TextField.TextFieldStyle(defaultStyle);
     hoverStyle.background = box(skin, "fieldBoxHover", Color.LIGHT_GRAY, TEXT_FIELD_FILL);
     skin.add("hover", hoverStyle);
-    
+
     return hoverStyle;
   }
 
@@ -144,7 +145,8 @@ public class DefaultSkin {
     tex.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
     skin.add(name, tex); // registered so skin.dispose() cleans it up
 
-    NinePatch patch = new NinePatch(new TextureRegion(tex), borderSize, borderSize, borderSize, borderSize);
+    NinePatch patch =
+        new NinePatch(new TextureRegion(tex), borderSize, borderSize, borderSize, borderSize);
     patch.setPadding(12, 12, 8, 8); // keeps text off the border
 
     return new NinePatchDrawable(patch);

@@ -17,7 +17,6 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
-
 import io.github.goose_game.Main;
 import io.github.goose_game.game.GameScreen;
 import io.github.goose_game.state.GameStateManager;
@@ -46,42 +45,46 @@ public class GameLostPage extends ScreenAdapter {
 
     String[] playerAchievements = lostGame.checkForAchievements(false);
 
-    //Open Leaderboard.txt file
+    // Open Leaderboard.txt file
     readFile(Gdx.files.local("leaderboard.txt"));
-    Label name = 
-      new Label(leaderboard[0], new Label.LabelStyle(skin.getFont("title"), Color.RED));
-    
-      addScore(leaderboard[0], lostGame.getPlayerScore(), 1);
-      writeFile(Gdx.files.local("leaderboard.txt"));
+    Label name = new Label(leaderboard[0], new Label.LabelStyle(skin.getFont("title"), Color.RED));
+
+    addScore(leaderboard[0], lostGame.getPlayerScore(), 1);
+    writeFile(Gdx.files.local("leaderboard.txt"));
 
     // Menu title
-    Label title =
-        new Label("You lost!", new Label.LabelStyle(skin.getFont("title"), Color.RED));
+    Label title = new Label("You lost!", new Label.LabelStyle(skin.getFont("title"), Color.RED));
 
     // Reason label
-    Label reason = new Label("You were swarmed by geese.",
-        new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    Label reason =
+        new Label(
+            "You were swarmed by geese.",
+            new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     reason.setAlignment(Align.center);
 
     // Score label
-    Label score = new Label("Final score: " + lostGame.getPlayerScore(),
-        new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    Label score =
+        new Label(
+            "Final score: " + lostGame.getPlayerScore(),
+            new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     score.setAlignment(Align.center);
 
-    //Display any achievments collected
+    // Display any achievments collected
 
-    Label achievmentLabel = new Label("Achievments collected: ",
-        new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    Label achievmentLabel =
+        new Label(
+            "Achievments collected: ", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     achievmentLabel.setAlignment(Align.center);
 
-    Label[] achievLabels = new Label[5]; 
+    Label[] achievLabels = new Label[5];
     for (int i = 0; i < 5; i++) {
-        if (playerAchievements[i] != null){
-          Label achievment = new Label(playerAchievements[i],
-          new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
-          achievment.setAlignment(Align.center);
-          achievLabels[i] = achievment;
-        }
+      if (playerAchievements[i] != null) {
+        Label achievment =
+            new Label(
+                playerAchievements[i], new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+        achievment.setAlignment(Align.center);
+        achievLabels[i] = achievment;
+      }
     }
 
     // Quit to menu button
@@ -120,10 +123,10 @@ public class GameLostPage extends ScreenAdapter {
     table.add(score).width(240).height(55).padBottom(40).row();
     table.add(achievmentLabel).width(240).height(20).padBottom(40).row();
 
-    for (Label label: achievLabels){
+    for (Label label : achievLabels) {
       table.add(label).width(240).padBottom(40).row();
     }
-    
+
     table.add(menuQuit).width(240).height(60).padBottom(16).row();
     table.add(desktopQuit).width(240).height(60);
 
@@ -170,47 +173,51 @@ public class GameLostPage extends ScreenAdapter {
     skin.dispose();
   }
 
-  //Reads the leaderboard.txt file to leaderboard array
-  private void readFile(FileHandle fileHandle){
-    try{
-        String text = fileHandle.readString();
-        leaderboard = text.split("\n");
-    } catch (Exception e){
+  // Reads the leaderboard.txt file to leaderboard array
+  private void readFile(FileHandle fileHandle) {
+    try {
+      String text = fileHandle.readString();
+      leaderboard = text.split("\n");
+    } catch (Exception e) {
       defaultFile(fileHandle);
       readFile(fileHandle);
     }
+  }
+
+  // Writes the leaderboard.txt (will rewrite the whole file to ensure correct formating), used to
+  // update player name.
+  private void writeFile(FileHandle fileHandle) {
+    fileHandle.writeString(leaderboard[0] + "\n", false);
+    for (int index = 0; index < leaderboard.length - 1; index++) {
+      fileHandle.writeString(leaderboard[index + 1] + "\n", true);
     }
-
-  //Writes the leaderboard.txt (will rewrite the whole file to ensure correct formating), used to update player name.
-  private void writeFile(FileHandle fileHandle){
-    fileHandle.writeString(leaderboard[0]+"\n", false);
-    for (int index = 0; index < leaderboard.length - 1; index ++){
-        fileHandle.writeString(leaderboard[index+1]+"\n", true);
   }
- }
 
- //Creates a default file
- private void defaultFile(FileHandle fileHandle){
-  System.out.println("MORE");
-  fileHandle.writeString("DEFAULT NAME\n", false);
-  for (int count = 0; count < 10; count++){
-    fileHandle.writeString("0\n", true);
+  // Creates a default file
+  private void defaultFile(FileHandle fileHandle) {
+    System.out.println("MORE");
+    fileHandle.writeString("DEFAULT NAME\n", false);
+    for (int count = 0; count < 10; count++) {
+      fileHandle.writeString("0\n", true);
+    }
   }
- }
 
- //Add score to leaderboard (if high enough)
- private void addScore(String name, int score,int position){
-    try{
-      if (score > Integer.parseInt(leaderboard[position*2])){
-        addScore(leaderboard[position*2 - 1], Integer.parseInt(leaderboard[position*2]), position+1);
-        leaderboard[position*2 - 1] = name;
-        leaderboard[position*2] = Integer.toString(score);
-      } 
-    //Reset leaderboard.txt if exception raised.
-    }catch(Exception e){
+  // Add score to leaderboard (if high enough)
+  private void addScore(String name, int score, int position) {
+    try {
+      if (score > Integer.parseInt(leaderboard[position * 2])) {
+        addScore(
+            leaderboard[position * 2 - 1],
+            Integer.parseInt(leaderboard[position * 2]),
+            position + 1);
+        leaderboard[position * 2 - 1] = name;
+        leaderboard[position * 2] = Integer.toString(score);
+      }
+      // Reset leaderboard.txt if exception raised.
+    } catch (Exception e) {
       System.out.println("hlo");
       defaultFile(Gdx.files.local("leaderboard.txt"));
       readFile(Gdx.files.local("leaderboard.txt"));
     }
- }
+  }
 }

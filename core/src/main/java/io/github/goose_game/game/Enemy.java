@@ -1,7 +1,5 @@
 package io.github.goose_game.game;
 
-import java.util.function.Consumer;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -10,10 +8,10 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
-
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.utils.Node;
+import java.util.function.Consumer;
 
 /**
  * A goose that chases the player and damages them on contact.
@@ -87,8 +85,7 @@ public class Enemy extends Node {
       int health,
       float spriteScale,
       boolean despawnOnDefeat,
-      Consumer<Enemy> onDispersed
-  ) {
+      Consumer<Enemy> onDispersed) {
     super(x, y, width, height);
     this.target = target;
     this.speed = speed;
@@ -128,7 +125,7 @@ public class Enemy extends Node {
     repelFromForceField();
     // While eating, the enemy stands still and skips all other behaviour
     if (movementPauseTimer > 0) {
-       movementPauseTimer = Math.max(0, movementPauseTimer - delta);
+      movementPauseTimer = Math.max(0, movementPauseTimer - delta);
     }
     if (eatingSeed != null) {
       // Another enemy finished the seed first
@@ -255,13 +252,15 @@ public class Enemy extends Node {
       return;
     }
 
-    if (isTargetPosInBounds(targetX) && !map.isPixelSolidForGeese((int) targetX, (int) position.y)) {
+    if (isTargetPosInBounds(targetX)
+        && !map.isPixelSolidForGeese((int) targetX, (int) position.y)) {
       position.x = targetX;
     } else {
       velocity.x = 0;
     }
 
-    if (isTargetPosInBounds(targetY) && !map.isPixelSolidForGeese((int) position.x, (int) targetY)) {
+    if (isTargetPosInBounds(targetY)
+        && !map.isPixelSolidForGeese((int) position.x, (int) targetY)) {
       position.y = targetY;
     } else {
       velocity.y = 0;
@@ -273,38 +272,32 @@ public class Enemy extends Node {
   private void repelFromForceField() {
 
     if (!target.isForceFieldActive()) {
-        return;
+      return;
     }
 
-    float gooseRadius = (float) Math.sqrt(
-        bounds.width * bounds.width
-        + bounds.height * bounds.height
-    ) / 2f;
+    float gooseRadius =
+        (float) Math.sqrt(bounds.width * bounds.width + bounds.height * bounds.height) / 2f;
 
-    float minimumDistance =
-        target.getForceFieldRadius() + gooseRadius;
+    float minimumDistance = target.getForceFieldRadius() + gooseRadius;
 
-    Vector2 direction =
-        position.cpy().sub(target.position);
+    Vector2 direction = position.cpy().sub(target.position);
 
     // Check whether the goose overlaps the shield
-    if (direction.len2() <
-        minimumDistance * minimumDistance) {
+    if (direction.len2() < minimumDistance * minimumDistance) {
 
-        // if a goose directly on top of the player, push in random direction
-        if (direction.isZero()) {
-            direction.set(1, 0);
-        }
+      // if a goose directly on top of the player, push in random direction
+      if (direction.isZero()) {
+        direction.set(1, 0);
+      }
 
-        direction.nor();
+      direction.nor();
 
-        // Push the goose outside the force field
-        position.set(target.position)
-            .mulAdd(direction, minimumDistance);
+      // Push the goose outside the force field
+      position.set(target.position).mulAdd(direction, minimumDistance);
 
-        velocity.setZero();
+      velocity.setZero();
     }
-}
+  }
 
   /**
    * Checks that a coordinate lies within the map.
@@ -385,7 +378,9 @@ public class Enemy extends Node {
     }
   }
 
-  /** @return the points awarded for dispersing this enemy */
+  /**
+   * @return the points awarded for dispersing this enemy
+   */
   public int getDispersalScore() {
     int score = 10;
     if (angry) { // Angry goose XP boost
@@ -402,16 +397,16 @@ public class Enemy extends Node {
     movementPauseTimer = duration;
   }
 
-  public boolean isFleeing(){
+  public boolean isFleeing() {
     return fleeing;
   }
 
-  public void startFleeing(){
-    
+  public void startFleeing() {
+
     fleeing = true;
   }
 
-  public void setGolden(boolean golden){
+  public void setGolden(boolean golden) {
     this.golden = golden;
   }
 

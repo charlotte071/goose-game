@@ -62,9 +62,10 @@ public class MapGenerator {
           int blockStartX = blockX * (BLOCK_SIZE / TILE_SIZE);
           int blockStartY = blockY * (BLOCK_SIZE / TILE_SIZE);
           boolean nearWater = map.nextToTileOfGivenType(blockStartX, blockStartY, TileType.WATER);
-          TileType type = nearWater
-              ? distribution.boostedSample(rng, TileType.WATER, 2.00f)
-              : distribution.sample(rng);
+          TileType type =
+              nearWater
+                  ? distribution.boostedSample(rng, TileType.WATER, 2.00f)
+                  : distribution.sample(rng);
 
           for (int dx = 0; dx < BLOCK_SIZE / TILE_SIZE; dx++) {
             for (int dy = 0; dy < BLOCK_SIZE / TILE_SIZE; dy++) {
@@ -87,7 +88,7 @@ public class MapGenerator {
           if (poi == TileType.ESCAPE) {
             x = rng.nextBoolean() ? 0 : escapeTile;
             y = rng.nextBoolean() ? 0 : escapeTile;
-          } else { //if not escape tile
+          } else { // if not escape tile
             x = 1 + rng.nextInt(escapeTile - 1);
             y = 1 + rng.nextInt(escapeTile - 1);
           }
@@ -97,7 +98,10 @@ public class MapGenerator {
           for (int dy = -1; dy < 2; dy++) {
             int tileX = x + dx;
             int tileY = y + dy;
-            if (tileX >= 0 && tileX <= escapeTile && tileY >= 0 && tileY <= escapeTile) { //not beyond left,right,top or bottom edge of map
+            if (tileX >= 0
+                && tileX <= escapeTile
+                && tileY >= 0
+                && tileY <= escapeTile) { // not beyond left,right,top or bottom edge of map
               map.setTileAtSquare(tileX, tileY, TileType.GRASS);
             }
           }
@@ -105,7 +109,7 @@ public class MapGenerator {
         map.setTileAtSquare(x, y, poi);
       }
 
-      //Remove incomplete building blocks
+      // Remove incomplete building blocks
       removeIncompleteBuildingBlocks(map);
 
       // Validate that a clear path exists between POIs
@@ -117,8 +121,9 @@ public class MapGenerator {
     }
   }
 
-  // Removes any building blocks that are incomplete ( where not all tiles in the block are building tiles)
-  //caused by poi placement overwriting some of the building tiles
+  // Removes any building blocks that are incomplete ( where not all tiles in the block are building
+  // tiles)
+  // caused by poi placement overwriting some of the building tiles
   private void removeIncompleteBuildingBlocks(TileMap map) {
     int tilesPerBlock = BLOCK_SIZE / TILE_SIZE;
     int mapSize = map.getMapSizeInSquares();
@@ -127,7 +132,7 @@ public class MapGenerator {
       for (int y = 0; y < mapSize; y += tilesPerBlock) {
         int buildingCount = 0;
 
-        //count building tiles in this block
+        // count building tiles in this block
         for (int dx = 0; dx < tilesPerBlock; dx++) {
           for (int dy = 0; dy < tilesPerBlock; dy++) {
             if (map.getTileAtSquare(x + dx, y + dy) == TileType.BUILDING) {
@@ -135,9 +140,9 @@ public class MapGenerator {
             }
           }
         }
-        //check if the block is incomplete 
+        // check if the block is incomplete
         if (buildingCount > 0 && buildingCount < tilesPerBlock * tilesPerBlock) {
-          //replace all building tiles in this block with grass
+          // replace all building tiles in this block with grass
           for (int dx = 0; dx < tilesPerBlock; dx++) {
             for (int dy = 0; dy < tilesPerBlock; dy++) {
               if (map.getTileAtSquare(x + dx, y + dy) == TileType.BUILDING) {
@@ -182,8 +187,13 @@ public class MapGenerator {
 
     for (TilePosition poi : pointsOfInterest) {
       if (map.isSquareSolidForPlayer(poi.x(), poi.y())) {
-        throw new IllegalStateException("Map tile (" + poi.x() + ", " + poi.y() + ") is listed"
-            + " as a POI, yet is itself not passable by players.");
+        throw new IllegalStateException(
+            "Map tile ("
+                + poi.x()
+                + ", "
+                + poi.y()
+                + ") is listed"
+                + " as a POI, yet is itself not passable by players.");
       }
     }
 
@@ -192,11 +202,16 @@ public class MapGenerator {
 
     // Create a set of unvisited POIs; select the starting point
     Set<TilePosition> remainingPois = new HashSet<>(pointsOfInterest);
-    TilePosition startPoi = remainingPois.stream()
-        .findAny()
-        .orElseThrow(() -> new IllegalStateException("No pointsOfInterest listed, despite checking"
-            + " that at least one was present earlier" // Impossible to reach in production
-        ));
+    TilePosition startPoi =
+        remainingPois.stream()
+            .findAny()
+            .orElseThrow(
+                () ->
+                    new IllegalStateException(
+                        "No pointsOfInterest listed, despite checking"
+                            + " that at least one was present earlier" // Impossible to reach in
+                        // production
+                        ));
     remainingPois.remove(startPoi);
 
     // Begin from the startPoi
@@ -233,9 +248,8 @@ public class MapGenerator {
     // If this point is reached, then all reachable squares have been exhaused, but there still
     // remains some POIs to visit.
     if (remainingPois.size() == 0) {
-      throw new IllegalStateException("Algorithm has managed to terminate, despite all POIs having"
-          + " been reached."
-      );
+      throw new IllegalStateException(
+          "Algorithm has managed to terminate, despite all POIs having" + " been reached.");
     }
 
     return false;

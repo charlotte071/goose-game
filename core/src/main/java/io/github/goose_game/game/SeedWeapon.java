@@ -4,7 +4,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
-
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.utils.Node;
 
@@ -51,9 +50,7 @@ public class SeedWeapon extends Node {
     if (ammo > 0 && attackCounter >= attackTime) {
       Player player = (Player) getParent();
       Vector3 mouse =
-          player
-              .getCamera()
-              .unproject(new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0));
+          player.getCamera().unproject(new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0));
       Vector2 targetPosition = new Vector2(mouse.x, mouse.y);
       if (targetPosition.dst2(player.position) == 0) {
         return;
@@ -80,7 +77,9 @@ public class SeedWeapon extends Node {
     super.update(deltaTime);
   }
 
-  /** @return the number of seeds remaining */
+  /**
+   * @return the number of seeds remaining
+   */
   public int getAmmo() {
     return ammo;
   }

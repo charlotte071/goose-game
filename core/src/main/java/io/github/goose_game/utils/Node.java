@@ -42,8 +42,7 @@ public class Node {
     }
     if (texture == null) return;
 
-    texture.setPosition(
-        position.x - texture.getWidth() / 2, position.y - texture.getHeight() / 2);
+    texture.setPosition(position.x - texture.getWidth() / 2, position.y - texture.getHeight() / 2);
     texture.draw(batch);
   }
 
@@ -86,8 +85,8 @@ public class Node {
     return children.get(id);
   }
 
-  public Vector2 getPosition(){
-     return position;
+  public Vector2 getPosition() {
+    return position;
   }
 
   public Map<String, Node> getChildren() {

@@ -1,18 +1,15 @@
 package io.github.goose_game.game;
 
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.math.Vector2;
+import io.github.goose_game.game.items.FreezeItem;
+import io.github.goose_game.mapgen.MapGenerator;
+import io.github.goose_game.mapgen.TileMap;
+import io.github.goose_game.utils.Node;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Random;
 import java.util.function.Consumer;
-
-import com.badlogic.gdx.graphics.g2d.TextureAtlas;
-import com.badlogic.gdx.math.Vector2;
-
-import io.github.goose_game.game.items.FreezeItem;
-import io.github.goose_game.mapgen.MapGenerator;
-import io.github.goose_game.mapgen.TileMap;
-import io.github.goose_game.mapgen.TileType;
-import io.github.goose_game.utils.Node;
 
 /**
  * Node responsible for spawning and tracking {@link Enemy} instances.
@@ -65,11 +62,7 @@ public class EnemyManager extends Node {
    * @param onEnemyDispersed callback invoked whenever a spawned enemy is dispersed
    */
   public EnemyManager(
-      TextureAtlas atlas,
-      Player player,
-      TileMap map,
-      Consumer<Enemy> onEnemyDispersed
-  ) {
+      TextureAtlas atlas, Player player, TileMap map, Consumer<Enemy> onEnemyDispersed) {
     this.atlas = atlas;
     this.player = player;
     this.map = map;
@@ -95,8 +88,8 @@ public class EnemyManager extends Node {
 
   /**
    * Spawns a single enemy (small, 100 health) near the player.
-   * 
-   * @param angry whether or not the goose is 'angry'. Angry geese run slightly faster, and are red 
+   *
+   * @param angry whether or not the goose is 'angry'. Angry geese run slightly faster, and are red
    *     in colour. They are spawned by the tower defence event.
    */
   public void spawnEnemy(boolean angry) {
@@ -192,7 +185,7 @@ public class EnemyManager extends Node {
     }
   }
 
-  public void spawnGoldenGoose(){
+  public void spawnGoldenGoose() {
     goldenGoose =
         new Enemy(
             1000,
@@ -219,7 +212,7 @@ public class EnemyManager extends Node {
     enemyCounter += 1;
     add_child(String.valueOf(enemyCounter), goldenGoose);
   }
-  
+
   /**
    * Positions the enemy at a random angle and a distance of 360-370 units from the player.
    *
@@ -300,7 +293,9 @@ public class EnemyManager extends Node {
     ArrayList<Enemy> eligible = new ArrayList<>();
 
     for (Node child : getChildren().values()) {
-      if (child instanceof Enemy enemy && !enemy.isFleeing() && enemy.position.dst(player.position) <= 200f) {
+      if (child instanceof Enemy enemy
+          && !enemy.isFleeing()
+          && enemy.position.dst(player.position) <= 200f) {
         eligible.add(enemy);
       }
     }
@@ -320,82 +315,82 @@ public class EnemyManager extends Node {
     gooseFreezeTimer = duration;
 
     for (Node child : getChildren().values()) {
-        if (child instanceof Enemy) {
-            ((Enemy) child).pauseMovement(gooseFreezeTimer);
-        }
+      if (child instanceof Enemy) {
+        ((Enemy) child).pauseMovement(gooseFreezeTimer);
+      }
     }
   }
 
-  public int getFreezeRayCounter(){
+  public int getFreezeRayCounter() {
     return freezeRayCounter;
   }
 
-  public void setFreezeRayCounter(int value){
+  public void setFreezeRayCounter(int value) {
     freezeRayCounter += value;
   }
 
-  public void setGeeseDispered(){
+  public void setGeeseDispered() {
     geeseDispered += 1;
   }
 
-  public int getGeeseDispered(){
+  public int getGeeseDispered() {
     return geeseDispered;
   }
 
-  public int getKeyCardCounter(){
+  public int getKeyCardCounter() {
     return keyCardCounter;
   }
 
-  public void setKeyCardCounter(int value){
-    if (value < 0){
+  public void setKeyCardCounter(int value) {
+    if (value < 0) {
       keyCardCounter += value;
-    }
-    else if (keyCardCounter < 1){
-    keyCardCounter ++;
+    } else if (keyCardCounter < 1) {
+      keyCardCounter++;
     }
   }
 
   @Override
   public void update(float delta) {
     goldenGooseTimer = Math.max(0, goldenGooseTimer - delta);
-    if (goldenGooseActive){
+    if (goldenGooseActive) {
       for (Node child : getChildren().values()) {
         if (child instanceof Enemy enemy && !enemy.isGolden() && gooseFreezeTimer != 0) {
-            ((Enemy) child).startFleeing();
+          ((Enemy) child).startFleeing();
         } else if (child instanceof Enemy enemy && enemy.isGolden() && goldenGooseTimer == 0) {
-            ((Enemy) child).startFleeing();
-            goldenGooseActive = false;
-          }
+          ((Enemy) child).startFleeing();
+          goldenGooseActive = false;
         }
       }
-    
+    }
+
     for (Vector2 position : pendingPickups) {
-       double dropChance = Math.random();
-       
-       if (dropChance < 0.25) {
-        add_child("pickup_" + PickupCounter++, new HeartPickup(position.x, position.y,16, 16, player));
-      
+      double dropChance = Math.random();
+
+      if (dropChance < 0.25) {
+        add_child(
+            "pickup_" + PickupCounter++, new HeartPickup(position.x, position.y, 16, 16, player));
+
       } else if (dropChance < 0.50) {
-         add_child("pickup_" + PickupCounter++, new SeedPickup(position.x, position.y, 16, 16, player));
-        
-        } else if (dropChance < 0.60) {
-          ((FreezeItem) player.getInventory().getPlayerInventory()[5]).collectFreeze(this);
-        
-        } else if (dropChance < 0.70) {
-          player.getInventory().getPlayerInventory()[6].collect(player);
-        
-        } else if (dropChance < 0.80) {
-          player.getInventory().getPlayerInventory()[7].collect(player);
-        
-        } else if (dropChance < 0.90) {
-          player.getInventory().getPlayerInventory()[8].collect(player);
-        
-        } else {
-          player.getInventory().getPlayerInventory()[9].collect(player);
-        }
+        add_child(
+            "pickup_" + PickupCounter++, new SeedPickup(position.x, position.y, 16, 16, player));
+
+      } else if (dropChance < 0.60) {
+        ((FreezeItem) player.getInventory().getPlayerInventory()[5]).collectFreeze(this);
+
+      } else if (dropChance < 0.70) {
+        player.getInventory().getPlayerInventory()[6].collect(player);
+
+      } else if (dropChance < 0.80) {
+        player.getInventory().getPlayerInventory()[7].collect(player);
+
+      } else if (dropChance < 0.90) {
+        player.getInventory().getPlayerInventory()[8].collect(player);
+
+      } else {
+        player.getInventory().getPlayerInventory()[9].collect(player);
       }
-      pendingPickups.clear();
-      super.update(delta);
+    }
+    pendingPickups.clear();
+    super.update(delta);
   }
 }
-

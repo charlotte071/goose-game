@@ -1,9 +1,9 @@
 package io.github.goose_game.game;
 
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import io.github.goose_game.utils.Node;
 
 /** Represents an item which can be picked up by the player. */
@@ -11,7 +11,8 @@ public abstract class Pickup extends Node {
   protected final Player player;
   private float elapsed;
 
-  /** Constructs a new {@code Pickup} instance.
+  /**
+   * Constructs a new {@code Pickup} instance.
    *
    * @param x the item's x position
    * @param y the item's y position
@@ -19,23 +20,21 @@ public abstract class Pickup extends Node {
    * @param height the height of the item
    * @param player the player that can pick the items up
    * @param texturePath the address of the texture file of the item
-  */
-  protected Pickup(
-      float x, float y, float width, float height, Player player, String texturePath) {
+   */
+  protected Pickup(float x, float y, float width, float height, Player player, String texturePath) {
     super(x, y, width, height);
     this.player = player;
     this.texture = new Sprite(new Texture(Gdx.files.internal(texturePath)));
   }
-  //second way of pickup constructor, using a texture region instead of a texture path for new inventory pickup items
-  protected Pickup(
-    float x, float y, float width, float height,
-    Player player, TextureRegion icon
-) {
+
+  // second way of pickup constructor, using a texture region instead of a texture path for new
+  // inventory pickup items
+  protected Pickup(float x, float y, float width, float height, Player player, TextureRegion icon) {
     super(x, y, width, height);
 
     this.player = player;
     this.texture = new Sprite(icon);
-}
+  }
 
   @Override
   public void update(float deltaTime) {
@@ -51,7 +50,7 @@ public abstract class Pickup extends Node {
 
   /**
    * The effect triggered by picking up the item.
-   * 
+   *
    * @return whether the effect was successfully carried out
    */
   protected abstract boolean collect();

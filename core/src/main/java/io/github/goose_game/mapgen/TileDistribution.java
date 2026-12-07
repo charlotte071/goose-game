@@ -32,15 +32,15 @@ public final class TileDistribution {
    * tiles, and there always exists a path between each one. {@link TileType#SPAWN} must be one of
    * these POIs, and the map generator itself must ensure this.
    */
-  public static final EnumSet<TileType> POINTS_OF_INTEREST = EnumSet.of(
-      TileType.SPAWN,
-      TileType.ESCAPE,
-      TileType.DEFENCE_EVENT_TILE,
-      TileType.EVENT3,
-      TileType.KEY_CHECKPOINT_EVENT,
-      TileType.EVENT5,
-      TileType.TELEPORTLOCATION
-  );
+  public static final EnumSet<TileType> POINTS_OF_INTEREST =
+      EnumSet.of(
+          TileType.SPAWN,
+          TileType.ESCAPE,
+          TileType.DEFENCE_EVENT_TILE,
+          TileType.EVENT3,
+          TileType.KEY_CHECKPOINT_EVENT,
+          TileType.EVENT5,
+          TileType.TELEPORTLOCATION);
 
   private static final TileType[] VALUES = TileType.values();
   private final int[] cumulative; // Used for the distribution of each TileType
@@ -63,8 +63,8 @@ public final class TileDistribution {
       if (weight < 0) {
         throw new IllegalArgumentException("Negative weight for " + VALUES[i]);
       } else if (POINTS_OF_INTEREST.contains(VALUES[i]) && weight != 0) {
-        throw new IllegalArgumentException(VALUES[i] + " has a weight > 0, despite being listed as"
-            + " a POI.");
+        throw new IllegalArgumentException(
+            VALUES[i] + " has a weight > 0, despite being listed as" + " a POI.");
       }
 
       sum += weight;

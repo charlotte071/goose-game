@@ -1,11 +1,8 @@
 package io.github.goose_game.state;
 
-import java.util.Random;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.utils.Disposable;
-
 import io.github.goose_game.Main;
 import io.github.goose_game.game.GameScreen;
 import io.github.goose_game.mapgen.MapGenerator;
@@ -17,6 +14,7 @@ import io.github.goose_game.menu.LeaderboardPage;
 import io.github.goose_game.menu.MainMenu;
 import io.github.goose_game.menu.PauseMenu;
 import io.github.goose_game.menu.VictoryPage;
+import java.util.Random;
 
 /**
  * Owns the game's current {@link GameState} and performs transitions between states.
@@ -100,25 +98,28 @@ public class GameStateManager {
     } else {
       longSeed = seed.hashCode();
     }
-   
+
     // Don't use the GDX thread to generate the map
-    Thread worker = new Thread(() -> {
-      // Now generate the map
-      MapGenerator generator = new MapGenerator();
-      TileMap map = generator.generate(longSeed);
+    Thread worker =
+        new Thread(
+            () -> {
+              // Now generate the map
+              MapGenerator generator = new MapGenerator();
+              TileMap map = generator.generate(longSeed);
 
-      // Return to GDX thread once map has been generated in order to draw it
-      Gdx.app.postRunnable(() -> {
-        // Finally, draw the map and update state once more
-        game.setScreen(new GameScreen(game, this, map));
-        gameState = GameState.GAME;
-        loadingScreen.dispose();
+              // Return to GDX thread once map has been generated in order to draw it
+              Gdx.app.postRunnable(
+                  () -> {
+                    // Finally, draw the map and update state once more
+                    game.setScreen(new GameScreen(game, this, map));
+                    gameState = GameState.GAME;
+                    loadingScreen.dispose();
 
-        // Garbage collect (you never know lol)
-        pausedGameGarbageCollector();
-      });
-    });
-    
+                    // Garbage collect (you never know lol)
+                    pausedGameGarbageCollector();
+                  });
+            });
+
     worker.setDaemon(true); // Kill the worker thread if the window is quit mid session
     worker.start();
   }
@@ -159,7 +160,8 @@ public class GameStateManager {
         pausedGame = null;
         break;
       default:
-        startNewGame(currentScreen, null);;
+        startNewGame(currentScreen, null);
+        ;
         break;
     }
 
@@ -213,9 +215,6 @@ public class GameStateManager {
   }
 
   /**
-   * 
-   * 
-   * 
    * @param gameScreen
    */
   public void Leaderboard(Disposable currentScreen) {
@@ -267,7 +266,7 @@ public class GameStateManager {
     }
 
     pausedGameGarbageCollector();
-    
+
     gameState = GameState.VICTORY;
     pausedGame = gameScreen;
     game.setScreen(new VictoryPage(game, this, gameScreen));
@@ -289,7 +288,7 @@ public class GameStateManager {
     }
 
     pausedGameGarbageCollector();
-    
+
     gameState = GameState.LOST;
     pausedGame = gameScreen;
     game.setScreen(new GameLostPage(game, this, gameScreen));

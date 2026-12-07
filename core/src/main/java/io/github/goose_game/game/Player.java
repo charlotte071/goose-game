@@ -12,7 +12,6 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
-
 import io.github.goose_game.game.items.FreezeItem;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileType;
@@ -54,7 +53,6 @@ public class Player extends Node {
   private int buildingEventScore = 0;
   private boolean scoreBoost = false;
 
-
   public Player(
       float x,
       float y,
@@ -92,16 +90,16 @@ public class Player extends Node {
               0.16f, atlas.createSprites(directions[i] + "Run"), Animation.PlayMode.LOOP));
     }
   }
-  //Generates a force field texture to be used when the player is invincible using libgdx pixmap class
+
+  // Generates a force field texture to be used when the player is invincible using libgdx pixmap
+  // class
   private Texture createForceFieldTexture() {
 
     int size = 128;
     int centre = size / 2;
     int radius = 58;
 
-    Pixmap pixmap = new Pixmap(
-        size, size, Pixmap.Format.RGBA8888
-    );
+    Pixmap pixmap = new Pixmap(size, size, Pixmap.Format.RGBA8888);
 
     pixmap.setColor(0f, 0f, 0f, 0f);
     pixmap.fill();
@@ -114,7 +112,7 @@ public class Player extends Node {
     pixmap.setColor(0.2f, 0.7f, 1f, 0.3f);
 
     for (int r = 54; r <= 60; r++) {
-        pixmap.drawCircle(centre, centre, r);
+      pixmap.drawCircle(centre, centre, r);
     }
 
     // Bright outline
@@ -128,26 +126,23 @@ public class Player extends Node {
 
     for (int j = 0; j < 6; j++) {
 
-        double angle = j * Math.PI / 3;
+      double angle = j * Math.PI / 3;
 
-        int x = centre + (int) (radius * Math.cos(angle));
-        int y = centre + (int) (radius * Math.sin(angle));
+      int x = centre + (int) (radius * Math.cos(angle));
+      int y = centre + (int) (radius * Math.sin(angle));
 
-        pixmap.fillCircle(x, y, 3);
+      pixmap.fillCircle(x, y, 3);
     }
 
     Texture texture = new Texture(pixmap);
 
-    texture.setFilter(
-        Texture.TextureFilter.Nearest,
-        Texture.TextureFilter.Nearest
-    );
+    texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
     pixmap.dispose();
 
     return texture;
-}
-  
+  }
+
   @Override
   public void update(float delta) {
     Vector2 direction = get_input();
@@ -170,52 +165,52 @@ public class Player extends Node {
      * direction of the wall.
      */
 
-    if (boatActive){
-      if (hasLeftTile(TileType.GRASS, position.x, position.y)){
+    if (boatActive) {
+      if (hasLeftTile(TileType.GRASS, position.x, position.y)) {
         boatActive = false;
         map.WATERPASSABLE = false;
       }
     }
 
-    if (boatActivate){
-          if (hasEnteredTile(TileType.WATER, position.x, position.y)){
-            boatActive = true;
-            boatActivate = false;
-            if (scoreBoost){
-                buildingEventScore = 50;
-                scoreBoost = false;
-            }
-          }
+    if (boatActivate) {
+      if (hasEnteredTile(TileType.WATER, position.x, position.y)) {
+        boatActive = true;
+        boatActivate = false;
+        if (scoreBoost) {
+          buildingEventScore = 50;
+          scoreBoost = false;
         }
+      }
+    }
 
-    if (keyCardActive){
-      if (hasLeftTile(TileType.GRASS, position.x, position.y)){
+    if (keyCardActive) {
+      if (hasLeftTile(TileType.GRASS, position.x, position.y)) {
         keyCardActive = false;
         map.BUILDINGPASSABLE = false;
       }
     }
 
-    if (keyCardActivate){
-          if (hasEnteredTile(TileType.BUILDING, position.x, position.y)){
-            
-            keyCardActive = true;
-            keyCardActivate = false;
-          }
-        }
+    if (keyCardActivate) {
+      if (hasEnteredTile(TileType.BUILDING, position.x, position.y)) {
+
+        keyCardActive = true;
+        keyCardActivate = false;
+      }
+    }
 
     if (forceField) {
 
-    forceFieldTimer = Math.max(0, forceFieldTimer - delta);
-    forceFieldAnimationTime += delta;
+      forceFieldTimer = Math.max(0, forceFieldTimer - delta);
+      forceFieldAnimationTime += delta;
 
-    if (forceFieldTimer == 0) {
+      if (forceFieldTimer == 0) {
         forceField = false;
         forceFieldAnimationTime = 0f;
+      }
     }
-}
 
-    if (buildingStuck && !activateStick){
-      if (hasLeftTile(TileType.BUILDING, position.x, position.y)){
+    if (buildingStuck && !activateStick) {
+      if (hasLeftTile(TileType.BUILDING, position.x, position.y)) {
         activateStick = true;
         buildingEventScore = -50;
         stuckTimer = 5f;
@@ -224,11 +219,10 @@ public class Player extends Node {
       }
     }
 
-    if (activateStick){
-      if (stuckTimer > 0){
+    if (activateStick) {
+      if (stuckTimer > 0) {
         stuckTimer = Math.max(0, stuckTimer - delta);
-      }
-      else{
+      } else {
         buildingStuck = false;
         activateStick = false;
       }
@@ -250,77 +244,87 @@ public class Player extends Node {
     if (coffeeItemTimer > 0) {
       coffeeItemTimer = Math.max(0, coffeeItemTimer - delta);
 
-    // Restore normal movement speed when the boost expires
-    if (coffeeItemTimer == 0) {
+      // Restore normal movement speed when the boost expires
+      if (coffeeItemTimer == 0) {
         this.speed = MIN_SPEED;
-        }
       }
+    }
 
     super.update(delta);
   }
 
-  //checks whether the player can move to the specified position without colliding with a solid obstacle or out of the map
+  // checks whether the player can move to the specified position without colliding with a solid
+  // obstacle or out of the map
   private boolean canMoveTo(float x, float y) {
     float halfWidth = 8f;
     float halfHeight = 10f;
-    //boundaries of the player
+    // boundaries of the player
     float left = x - halfWidth;
     float right = x + halfWidth;
     float bottom = y - halfHeight;
     float top = y + halfHeight;
-    //check players bounds are within the map bounds, preventing the player from moving out of the map
-    if (!map.isTargetPosInBounds(left) || !map.isTargetPosInBounds(right) || !map.isTargetPosInBounds(bottom) || !map.isTargetPosInBounds(top)) {
+    // check players bounds are within the map bounds, preventing the player from moving out of the
+    // map
+    if (!map.isTargetPosInBounds(left)
+        || !map.isTargetPosInBounds(right)
+        || !map.isTargetPosInBounds(bottom)
+        || !map.isTargetPosInBounds(top)) {
       return false;
     }
-    //then check all four corners of the player are not colliding with solid pixels
-    return !map.isPixelSolidForPlayer((int) left, (int) bottom) &&
-           !map.isPixelSolidForPlayer((int) right, (int) bottom) &&
-           !map.isPixelSolidForPlayer((int) left, (int) top) &&
-           !map.isPixelSolidForPlayer((int) right, (int) top);
+    // then check all four corners of the player are not colliding with solid pixels
+    return !map.isPixelSolidForPlayer((int) left, (int) bottom)
+        && !map.isPixelSolidForPlayer((int) right, (int) bottom)
+        && !map.isPixelSolidForPlayer((int) left, (int) top)
+        && !map.isPixelSolidForPlayer((int) right, (int) top);
   }
 
-  public boolean hasLeftTile(TileType tile, float x, float y){
+  public boolean hasLeftTile(TileType tile, float x, float y) {
     float halfWidth = 8f;
     float halfHeight = 10f;
-    //boundaries of the player
+    // boundaries of the player
     float left = x - halfWidth;
     float right = x + halfWidth;
     float bottom = y - halfHeight;
     float top = y + halfHeight;
 
-    if (!map.isTargetPosInBounds(left) || !map.isTargetPosInBounds(right) || !map.isTargetPosInBounds(bottom) || !map.isTargetPosInBounds(top)) {
+    if (!map.isTargetPosInBounds(left)
+        || !map.isTargetPosInBounds(right)
+        || !map.isTargetPosInBounds(bottom)
+        || !map.isTargetPosInBounds(top)) {
       return false;
     }
 
-    return map.isPlayerOnTile(tile, (int) left, (int) bottom) &&
-           map.isPlayerOnTile(tile, (int) right, (int) bottom) &&
-           map.isPlayerOnTile(tile, (int) left, (int) top) &&
-           map.isPlayerOnTile(tile, (int) right, (int) top);
+    return map.isPlayerOnTile(tile, (int) left, (int) bottom)
+        && map.isPlayerOnTile(tile, (int) right, (int) bottom)
+        && map.isPlayerOnTile(tile, (int) left, (int) top)
+        && map.isPlayerOnTile(tile, (int) right, (int) top);
   }
 
-
-  public boolean hasEnteredTile(TileType tile, float x, float y){
+  public boolean hasEnteredTile(TileType tile, float x, float y) {
     float halfWidth = 8f;
     float halfHeight = 10f;
-    //boundaries of the player
+    // boundaries of the player
     float left = x - halfWidth;
     float right = x + halfWidth;
     float bottom = y - halfHeight;
     float top = y + halfHeight;
 
-    if (!map.isTargetPosInBounds(left) || !map.isTargetPosInBounds(right) || !map.isTargetPosInBounds(bottom) || !map.isTargetPosInBounds(top)) {
+    if (!map.isTargetPosInBounds(left)
+        || !map.isTargetPosInBounds(right)
+        || !map.isTargetPosInBounds(bottom)
+        || !map.isTargetPosInBounds(top)) {
       return false;
     }
 
-    return map.isPlayerOnTile(tile, (int) left, (int) bottom) ||
-           map.isPlayerOnTile(tile, (int) right, (int) bottom) ||
-           map.isPlayerOnTile(tile, (int) left, (int) top) ||
-           map.isPlayerOnTile(tile, (int) right, (int) top);
+    return map.isPlayerOnTile(tile, (int) left, (int) bottom)
+        || map.isPlayerOnTile(tile, (int) right, (int) bottom)
+        || map.isPlayerOnTile(tile, (int) left, (int) top)
+        || map.isPlayerOnTile(tile, (int) right, (int) top);
   }
 
   private Vector2 get_input() {
     Vector2 dir = new Vector2();
-    if (!activateStick){
+    if (!activateStick) {
       if (Gdx.input.isKeyPressed(Input.Keys.A) || (Gdx.input.isKeyPressed(Input.Keys.LEFT))) {
         dir.x -= 1;
       }
@@ -333,12 +337,12 @@ public class Player extends Node {
       if (Gdx.input.isKeyPressed(Input.Keys.W) || (Gdx.input.isKeyPressed(Input.Keys.UP))) {
         dir.y += 1;
       }
-    } else{
+    } else {
       System.out.println("stuck");
     }
     // boolean toggle for boat (press "B")
-    
-    //Changed so that all items are just used with left click (no more right click for seeds)
+
+    // Changed so that all items are just used with left click (no more right click for seeds)
     if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
       var selectedItem = inventory.getSelectedItem();
       if (selectedItem != null && selectedItem.getInventoryState()) {
@@ -353,18 +357,16 @@ public class Player extends Node {
   private void drawForceField(Batch batch) {
 
     if (!forceField) {
-        return;
+      return;
     }
 
-    float size = 40f
-        + (float) Math.sin(forceFieldAnimationTime * 6f) * 2f;
+    float size = 40f + (float) Math.sin(forceFieldAnimationTime * 6f) * 2f;
     float rotation = forceFieldAnimationTime * 90f;
 
     // Flash when the shield is about to go away
     float alpha = 1f;
     if (forceFieldTimer < 1f) {
-        alpha = 0.6f + 0.4f *
-            (float) Math.sin(forceFieldAnimationTime * 20f);
+      alpha = 0.6f + 0.4f * (float) Math.sin(forceFieldAnimationTime * 20f);
     }
 
     Color previousColor = batch.getColor().cpy();
@@ -385,11 +387,10 @@ public class Player extends Node {
         forceFieldTexture.getWidth(),
         forceFieldTexture.getHeight(),
         false,
-        false
-    );
+        false);
 
     batch.setColor(previousColor);
-}
+  }
 
   @Override
   public void draw(Batch batch) {
@@ -423,24 +424,23 @@ public class Player extends Node {
   }
 
   public void damage(float damage) {
-    if (forceField){
+    if (forceField) {
       return;
     }
     health = Math.max(0, health - damage);
   }
 
-  public boolean getBoatActive(){
+  public boolean getBoatActive() {
     return boatActive;
   }
 
-  public void setBoatActive(boolean value){
+  public void setBoatActive(boolean value) {
     boatActive = value;
   }
 
   public float getHealth() {
     return health;
   }
-
 
   public float getMaxHealth() {
     return maxHealth;
@@ -459,9 +459,9 @@ public class Player extends Node {
   }
 
   public boolean coffeeItem() {
-      if (coffeeItemTimer == 0) {
-        inventory.getPlayerInventory()[8].setInventoryState();
-      this.speed = this.speed*2;
+    if (coffeeItemTimer == 0) {
+      inventory.getPlayerInventory()[8].setInventoryState();
+      this.speed = this.speed * 2;
       this.coffeeItemTimer = 10f;
       System.out.println("SPEED ACTIVE");
       return true;
@@ -470,40 +470,40 @@ public class Player extends Node {
     }
   }
 
-  public Inventory getInventory(){
+  public Inventory getInventory() {
     return inventory;
   }
 
-  public boolean getFreeze(){
+  public boolean getFreeze() {
     return canFreeze;
   }
 
-  public void setFreeze(boolean newState){
+  public void setFreeze(boolean newState) {
     canFreeze = newState;
   }
 
-  public void setKeyStand(boolean value){
+  public void setKeyStand(boolean value) {
     atKeyStand = value;
   }
 
-  public boolean getKeyStand(){
+  public boolean getKeyStand() {
     return atKeyStand;
   }
 
-  public int getBoatCounter(){
+  public int getBoatCounter() {
     return boatCounter;
   }
 
-  public void activateForceField(){
+  public void activateForceField() {
     forceField = true;
     forceFieldTimer = 5f;
     forceFieldAnimationTime = 0f;
   }
-  
+
   public boolean isForceFieldActive() {
     return forceField;
   }
-  
+
   public float getForceFieldRadius() {
     return 20f;
   }
@@ -512,78 +512,76 @@ public class Player extends Node {
     forceFieldTexture.dispose();
   }
 
-  public void setBoatCounter(int value){
-    if (value < 0){
+  public void setBoatCounter(int value) {
+    if (value < 0) {
       boatCounter += value;
-    }
-    else if (boatCounter < 1){
-      boatCounter ++;
+    } else if (boatCounter < 1) {
+      boatCounter++;
     }
   }
 
-  public void activateBoat(){
-    if (boatCounter >= 1){
-            map.WATERPASSABLE = true;
-            boatActivate = true;
-            boatCounter -= 1;
-            inventory.getPlayerInventory()[6].setInventoryState();
-          }
-        
+  public void activateBoat() {
+    if (boatCounter >= 1) {
+      map.WATERPASSABLE = true;
+      boatActivate = true;
+      boatCounter -= 1;
+      inventory.getPlayerInventory()[6].setInventoryState();
+    }
   }
 
-  public void setKeysCounter(int value){
+  public void setKeysCounter(int value) {
     keysCounter += value;
   }
 
-  //Generates random item at the market stand, not a key
+  // Generates random item at the market stand, not a key
   public void generateItem() {
     if (keysCounter <= 0 || !atKeyStand) {
-      return;}
-      
-      int itemSlot = 5 + (int) (Math.random() * 4);
-      
-      if (itemSlot == 5) {
-        EnemyManager manager = (EnemyManager) getParent().get_child("enemyManager");
-        ((FreezeItem) inventory.getPlayerInventory()[5]).collectFreeze(manager);
-      
-      } else {
-        inventory.getPlayerInventory()[itemSlot].collect(this);
-      }
-      
-      keysCounter--;
-      if (keysCounter == 0) {
-        inventory.getPlayerInventory()[9].setInventoryState();
-      }
+      return;
     }
 
-  public void setKeyCardCounter(int value){
+    int itemSlot = 5 + (int) (Math.random() * 4);
+
+    if (itemSlot == 5) {
+      EnemyManager manager = (EnemyManager) getParent().get_child("enemyManager");
+      ((FreezeItem) inventory.getPlayerInventory()[5]).collectFreeze(manager);
+
+    } else {
+      inventory.getPlayerInventory()[itemSlot].collect(this);
+    }
+
+    keysCounter--;
+    if (keysCounter == 0) {
+      inventory.getPlayerInventory()[9].setInventoryState();
+    }
+  }
+
+  public void setKeyCardCounter(int value) {
     keyCardCounter += value;
   }
 
-  public int getBuildingEventScore(){
+  public int getBuildingEventScore() {
     return buildingEventScore;
   }
 
-  public void setBuildingEventScore(int value){
+  public void setBuildingEventScore(int value) {
     buildingEventScore = value;
   }
 
-  public void activateKeyCard(){
-    if (keyCardCounter >= 1){
-            map.BUILDINGPASSABLE = true;
-            keyCardActivate = true;
-            inventory.getPlayerInventory()[7].setInventoryState();
-            //keyCardCounter -= 1;
-            if (Math.random() < 0.5){
-              scoreBoost = true;
-            }
-            else{
-              buildingStuck = true;
-            }
-        }
+  public void activateKeyCard() {
+    if (keyCardCounter >= 1) {
+      map.BUILDINGPASSABLE = true;
+      keyCardActivate = true;
+      inventory.getPlayerInventory()[7].setInventoryState();
+      // keyCardCounter -= 1;
+      if (Math.random() < 0.5) {
+        scoreBoost = true;
+      } else {
+        buildingStuck = true;
+      }
+    }
   }
 
-  public void activateTeleport(){
+  public void activateTeleport() {
     Vector2 destination = map.getPositionOfPoi(TileType.TELEPORTLOCATION);
     position.set(destination);
     velocity.setZero();
@@ -591,5 +589,3 @@ public class Player extends Node {
     camera.update();
   }
 }
-
-

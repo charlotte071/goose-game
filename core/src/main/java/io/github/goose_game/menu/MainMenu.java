@@ -75,7 +75,7 @@ public class MainMenu extends ScreenAdapter {
     // Play button (Comes after seed here, but is actually placed above it)
     TextButton play = getPlayButton(seed);
 
-    // Leaderboard button 
+    // Leaderboard button
     TextButton leaderboard = getLeaderboardButton();
 
     // Credits button
@@ -134,22 +134,21 @@ public class MainMenu extends ScreenAdapter {
     TextField.TextFieldStyle hoverStyle = skin.get("hover", TextField.TextFieldStyle.class);
 
     seed.addListener(
-      new InputListener() {
-        @Override
-        public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-          if (pointer == -1) {
-            seed.setStyle(hoverStyle);
+        new InputListener() {
+          @Override
+          public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
+            if (pointer == -1) {
+              seed.setStyle(hoverStyle);
+            }
           }
-        }
 
-        @Override
-        public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-          if (pointer == -1) {
-            seed.setStyle(normalStyle);
+          @Override
+          public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
+            if (pointer == -1) {
+              seed.setStyle(normalStyle);
+            }
           }
-        }
-      }
-    );
+        });
 
     return seed;
   }
@@ -165,7 +164,6 @@ public class MainMenu extends ScreenAdapter {
         });
     return Leaderboard;
   }
-
 
   private TextButton getCreditsButton() {
     TextButton credits = new TextButton("Credits", skin);
