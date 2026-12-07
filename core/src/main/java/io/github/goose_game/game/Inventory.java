@@ -16,6 +16,7 @@ public class Inventory {
     private static final int INVENTORY_SLOT_COUNT = 10;
     private Item[] playerInventory = new Item[INVENTORY_SLOT_COUNT];
     private int selectedSlot = 0;
+    
 
     public Inventory(){
         //Initialise the 5 starting items, and add them to Player Inventory

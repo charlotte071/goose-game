@@ -109,6 +109,7 @@ public class GameScreen extends ScreenAdapter {
   private int displayedSeconds = -1;
   private Inventory playerInventory = new Inventory();
   private boolean keyStandVisited = false;
+  private int itemsCollected = 0;
 
   // Debug
   private boolean showEntityBounds;
@@ -492,6 +493,7 @@ public class GameScreen extends ScreenAdapter {
 
       boolean atPickup1 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM1;
       if (atPickup1){
+        itemsCollected +=1 ;
         ((FreezeItem) player.getInventory().getPlayerInventory()[5]).collectFreeze(enemyManager);
         map.setTileAtPixel(
         (int) player.position.x,
@@ -501,6 +503,7 @@ public class GameScreen extends ScreenAdapter {
       }
       boolean atPickup2 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM2;
       if (atPickup2){
+        itemsCollected +=1 ;
         player.getInventory().getPlayerInventory()[6].collect(player);
         map.setTileAtPixel(
         (int) player.position.x,
@@ -510,6 +513,7 @@ public class GameScreen extends ScreenAdapter {
       }
       boolean atPickup3 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM3;
       if (atPickup3){
+        itemsCollected +=1 ;
         player.getInventory().getPlayerInventory()[7].collect(player);
         map.setTileAtPixel(
         (int) player.position.x,
@@ -519,6 +523,7 @@ public class GameScreen extends ScreenAdapter {
       }
       boolean atPickup4 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM4;
       if (atPickup4){
+        itemsCollected +=1 ;
         player.getInventory().getPlayerInventory()[8].collect(player);
         map.setTileAtPixel(
         (int) player.position.x,
@@ -528,6 +533,7 @@ public class GameScreen extends ScreenAdapter {
       }
       boolean atPickup5 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM5;
       if (atPickup5){
+        itemsCollected +=1 ;
         player.getInventory().getPlayerInventory()[9].collect(player);
         map.setTileAtPixel(
         (int) player.position.x,
@@ -688,5 +694,44 @@ public class GameScreen extends ScreenAdapter {
    */
   public int getPlayerScore() {
     return score;
+  }
+
+
+  /**
+   * @return a string of the different achievements the player has gotten
+   */
+  public String[] checkForAchievements(){
+    String[] playerAchievements = new String[5];
+
+    if (eventsEncountered == 5){
+      score += 30;
+      playerAchievements[0] = "You encountered all hidden events +20";
+    }
+
+    if (remainingTime > 120){
+      score += 50;
+      playerAchievements[1] = "Game completed in less than 2 minutes+50";
+    }
+
+    if (remainingTime < 60 && player.getHealth() > 0 ){
+      score -= 50;
+      playerAchievements[2] = "Game completed in more than 4 minutes -50";
+    }
+
+    if (itemsCollected == 5){
+      score += 10;
+      playerAchievements[3] = "You collected all the extra items +10";
+    }
+
+    int swingCount = ((Weapon) root.get_child("player").get_child("weapon_test")).getSwingCount();
+
+    if (swingCount > 35){
+      score -= 20;
+      playerAchievements[4] = "You used the baguette too much and it broke -20";
+    }
+
+
+
+    return playerAchievements;
   }
 }

@@ -16,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
+
 import io.github.goose_game.Main;
 import io.github.goose_game.game.GameScreen;
 import io.github.goose_game.state.GameStateManager;
@@ -41,6 +42,8 @@ public class GameLostPage extends ScreenAdapter {
     this.lostGame = lostGame;
     this.skin = DefaultSkin.getSkin();
 
+    String[] playerAchievements = lostGame.checkForAchievements();
+
     // Menu title
     Label title =
         new Label("You lost!", new Label.LabelStyle(skin.getFont("title"), Color.RED));
@@ -54,6 +57,22 @@ public class GameLostPage extends ScreenAdapter {
     Label score = new Label("Final score: " + lostGame.getPlayerScore(),
         new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     score.setAlignment(Align.center);
+
+    //Display any achievments collected
+
+    Label achievmentLabel = new Label("Achievments collected: ",
+        new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    achievmentLabel.setAlignment(Align.center);
+
+    Label[] achievLabels = new Label[5]; 
+    for (int i = 0; i < 5; i++) {
+        if (playerAchievements[i] != null){
+          Label achievment = new Label(playerAchievements[i],
+          new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+          achievment.setAlignment(Align.center);
+          achievLabels[i] = achievment;
+        }
+    }
 
     // Quit to menu button
     TextButton menuQuit = new TextButton("Quit to menu", skin);
@@ -88,6 +107,12 @@ public class GameLostPage extends ScreenAdapter {
     table.add(title).padBottom(16).row();
     table.add(reason).width(240).height(60).padBottom(16).row();
     table.add(score).width(240).height(60).padBottom(40).row();
+    table.add(achievmentLabel).width(240).height(60).padBottom(40).row();
+
+    //for (Label label: achievLabels){
+      //table.add(label).width(240).height(60).padBottom(40).row();
+    //}
+    
     table.add(menuQuit).width(240).height(60).padBottom(16).row();
     table.add(desktopQuit).width(240).height(60);
 

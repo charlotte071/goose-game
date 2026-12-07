@@ -54,6 +54,8 @@ public class EnemyManager extends Node {
   /** Running count of the number of angry geese present on the map at any given time. */
   public int numAngryGeesePresent;
 
+  private int geeseDispered = 0;
+
   /**
    * Creates the manager and immediately spawns the first wave of enemies.
    *
