@@ -490,58 +490,6 @@ public class GameScreen extends ScreenAdapter {
         towerDefenceXpAwarded = true;
       }
 
-      
-
-      boolean atPickup1 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM1;
-      if (atPickup1){
-        itemsCollected +=1 ;
-        ((FreezeItem) player.getInventory().getPlayerInventory()[5]).collectFreeze(enemyManager);
-        map.setTileAtPixel(
-        (int) player.position.x,
-        (int) player.position.y,
-        TileType.GRASS
-        );
-      }
-      boolean atPickup2 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM2;
-      if (atPickup2){
-        itemsCollected +=1 ;
-        player.getInventory().getPlayerInventory()[6].collect(player);
-        map.setTileAtPixel(
-        (int) player.position.x,
-        (int) player.position.y,
-        TileType.GRASS
-        );
-      }
-      boolean atPickup3 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM3;
-      if (atPickup3){
-        itemsCollected +=1 ;
-        player.getInventory().getPlayerInventory()[7].collect(player);
-        map.setTileAtPixel(
-        (int) player.position.x,
-        (int) player.position.y,
-        TileType.GRASS
-        );
-      }
-      boolean atPickup4 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM4;
-      if (atPickup4){
-        itemsCollected +=1 ;
-        player.getInventory().getPlayerInventory()[8].collect(player);
-        map.setTileAtPixel(
-        (int) player.position.x,
-        (int) player.position.y,
-        TileType.GRASS
-        );
-      }
-      boolean atPickup5 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM5;
-      if (atPickup5){
-        itemsCollected +=1 ;
-        player.getInventory().getPlayerInventory()[9].collect(player);
-        map.setTileAtPixel(
-        (int) player.position.x,
-        (int) player.position.y,
-        TileType.GRASS
-        );
-      }
 
       //Check if a hidden event should be activated
       boolean atEvent3 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT3;
@@ -568,7 +516,7 @@ public class GameScreen extends ScreenAdapter {
         player.setKeyStand(false);
       }
 
-      boolean atEvent5 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM5;
+      boolean atEvent5 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT5;
       if (atEvent5){
         eventsEncountered++;
         map.setTileAtPixel(

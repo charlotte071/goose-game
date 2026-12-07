@@ -368,52 +368,32 @@ public class EnemyManager extends Node {
       }
     
     for (Vector2 position : pendingPickups) {
-      if (Math.random() < 1) {
-        double dropChance = Math.random();
-        if (dropChance < 0.2) {
-          player.getInventory().getPlayerInventory()[9].collect(player);
-          map.setTileAtPixel(
-            (int) player.position.x,
-            (int) player.position.y,
-            TileType.GRASS
-            ); 
-          } else if (dropChance < 0.4){
-          freezeRayCounter = 1;
+       double dropChance = Math.random();
+       
+       if (dropChance < 0.25) {
+        add_child("pickup_" + PickupCounter++, new HeartPickup(position.x, position.y,16, 16, player));
+      
+      } else if (dropChance < 0.50) {
+         add_child("pickup_" + PickupCounter++, new SeedPickup(position.x, position.y, 16, 16, player));
+        
+        } else if (dropChance < 0.60) {
           ((FreezeItem) player.getInventory().getPlayerInventory()[5]).collectFreeze(this);
-          map.setTileAtPixel(
-            (int) player.position.x,
-            (int) player.position.y,
-            TileType.GRASS
-          );
-        } else if (dropChance < 0.6){
-            player.setBoatCounter(1);
-            player.getInventory().getPlayerInventory()[6].collect(player);
-            map.setTileAtPixel(
-               (int) player.position.x,
-               (int) player.position.y,
-               TileType.GRASS
-            );
-        } else if(dropChance < 0.8){
-            player.setKeyCardCounter(1);
-            player.getInventory().getPlayerInventory()[7].collect(player);
-            map.setTileAtPixel(
-              (int) player.position.x,
-              (int) player.position.y,
-              TileType.GRASS
-            );
-          } else {
+        
+        } else if (dropChance < 0.70) {
+          player.getInventory().getPlayerInventory()[6].collect(player);
+        
+        } else if (dropChance < 0.80) {
+          player.getInventory().getPlayerInventory()[7].collect(player);
+        
+        } else if (dropChance < 0.90) {
           player.getInventory().getPlayerInventory()[8].collect(player);
-            map.setTileAtPixel(
-              (int) player.position.x,
-              (int) player.position.y,
-              TileType.GRASS
-            );
-          }
-        PickupCounter++;
+        
+        } else {
+          player.getInventory().getPlayerInventory()[9].collect(player);
+        }
       }
-    }
-    pendingPickups.clear();
-    super.update(delta);
+      pendingPickups.clear();
+      super.update(delta);
   }
 }
 
