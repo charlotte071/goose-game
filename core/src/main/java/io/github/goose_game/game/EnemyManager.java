@@ -332,6 +332,13 @@ public class EnemyManager extends Node {
     freezeRayCounter += value;
   }
 
+  public void setGeeseDispered(){
+    geeseDispered += 1;
+  }
+
+  public int getGeeseDispered(){
+    return geeseDispered;
+  }
 
   public int getKeyCardCounter(){
     return keyCardCounter;

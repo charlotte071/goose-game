@@ -407,6 +407,7 @@ public class Enemy extends Node {
   }
 
   public void startFleeing(){
+    
     fleeing = true;
   }
 

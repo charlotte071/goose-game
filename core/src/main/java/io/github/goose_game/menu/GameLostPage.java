@@ -44,7 +44,7 @@ public class GameLostPage extends ScreenAdapter {
     this.lostGame = lostGame;
     this.skin = DefaultSkin.getSkin();
 
-    String[] playerAchievements = lostGame.checkForAchievements();
+    String[] playerAchievements = lostGame.checkForAchievements(false);
 
     //Open Leaderboard.txt file
     readFile(Gdx.files.local("leaderboard.txt"));

@@ -55,7 +55,7 @@ public class VictoryPage extends ScreenAdapter {
       addScore(leaderboard[0],playerScore, 1);
       writeFile(Gdx.files.local("leaderboard.txt"));
 
-    String[] playerAchievements = gameWon.checkForAchievements();
+    String[] playerAchievements = gameWon.checkForAchievements(true);
 
 
     // Menu title

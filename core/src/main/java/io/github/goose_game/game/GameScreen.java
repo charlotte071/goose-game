@@ -363,6 +363,7 @@ public class GameScreen extends ScreenAdapter {
    */
   private void onEnemyDispersed(Enemy enemy) {
     int points = enemy.getDispersalScore();
+    enemyManager.setGeeseDispered();
     score += points;
     updateScoreLabel();
     scorePopups.add(new ScorePopup("+" + points, enemy.position.x, enemy.position.y));
@@ -700,15 +701,15 @@ public class GameScreen extends ScreenAdapter {
   /**
    * @return a string of the different achievements the player has gotten
    */
-  public String[] checkForAchievements(){
-    String[] playerAchievements = new String[5];
+  public String[] checkForAchievements(boolean hasGameWon){
+    String[] playerAchievements = new String[6];
 
     if (eventsEncountered == 5){
       score += 30;
       playerAchievements[0] = "You encountered all hidden events +20";
     }
 
-    if (remainingTime > 120){
+    if (remainingTime > 120 && hasGameWon){
       score += 50;
       playerAchievements[1] = "Game completed in less than 2 minutes+50";
     }
@@ -718,7 +719,7 @@ public class GameScreen extends ScreenAdapter {
       playerAchievements[2] = "Game completed in more than 4 minutes -50";
     }
 
-    if (itemsCollected == 5){
+    if (itemsCollected >= 5){
       score += 10;
       playerAchievements[3] = "You collected all the extra items +10";
     }
@@ -728,6 +729,11 @@ public class GameScreen extends ScreenAdapter {
     if (swingCount > 35){
       score -= 20;
       playerAchievements[4] = "You used the baguette too much and it broke -20";
+    }
+
+    if (enemyManager.getGeeseDispered() > 50){
+      score += 70;
+      playerAchievements[5] = "You've dispered over 50 geese +70";
     }
 
     return playerAchievements;
