@@ -34,7 +34,7 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: jacoco-report
-        path: core/build/reports/jacoco/test/html
+        path: build/reports/problems/problems-report.html
         
     - name: Upload library JAR
       uses: actions/upload-artifact@v7
