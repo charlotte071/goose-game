@@ -1,6 +1,7 @@
 package io.github.goose_game.game;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -10,7 +11,6 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import io.github.goose_game.utils.Node;
-import com.badlogic.gdx.audio.Sound;
 
 public class Weapon extends Node {
   private int range;
@@ -116,7 +116,8 @@ public class Weapon extends Node {
   public int getSwingCount() {
     return swingCount;
   }
+
   public void dispose() {
     whooshSound.dispose();
-}
+  }
 }
