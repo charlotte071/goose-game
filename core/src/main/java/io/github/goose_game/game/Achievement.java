@@ -1,13 +1,13 @@
 package io.github.goose_game.game;
 
-public abstract class Achievment {
-  String achivementName;
+public abstract class Achievement {
+  String achievementName;
   int points;
   boolean playerCollected;
   ;
 
-  public Achievment(String achievmentName, int points) {
-    this.achivementName = achievmentName;
+  public Achievement(String achievementName, int points) {
+    this.achievementName = achievementName;
     this.points = points;
     this.playerCollected = false;
   }

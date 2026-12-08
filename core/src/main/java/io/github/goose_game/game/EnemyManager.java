@@ -325,11 +325,11 @@ public class EnemyManager extends Node {
     return freezeRayCounter;
   }
 
-  public void setFreezeRayCounter(int value) {
+  public void updateFreezeRayCounter(int value) {
     freezeRayCounter += value;
   }
 
-  public void setGeeseDispered() {
+  public void incrementGeeseDispersed() {
     geeseDispered += 1;
   }
 
