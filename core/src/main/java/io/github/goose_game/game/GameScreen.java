@@ -367,7 +367,7 @@ public class GameScreen extends ScreenAdapter {
    */
   private void onEnemyDispersed(Enemy enemy) {
     int points = enemy.getDispersalScore();
-    enemyManager.setGeeseDispered();
+    enemyManager.incrementGeeseDispersed();
     score += points;
     updateScoreLabel();
     scorePopups.add(new ScorePopup("+" + points, enemy.position.x, enemy.position.y));

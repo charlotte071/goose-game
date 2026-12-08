@@ -14,7 +14,7 @@ public class FreezeItem extends Item {
 
     if (manager.getFreezeRayCounter() > 0) {
       manager.freezeGeese(2f);
-      manager.setFreezeRayCounter(-1);
+      manager.updateFreezeRayCounter(-1);
 
       if (manager.getFreezeRayCounter() == 0) {
         inInventory = false;
@@ -25,6 +25,6 @@ public class FreezeItem extends Item {
   public void collectFreeze(EnemyManager enemy) {
     inInventory = true;
     hasBeenCollected = true;
-    enemy.setFreezeRayCounter(1);
+    enemy.updateFreezeRayCounter(1);
   }
 }
