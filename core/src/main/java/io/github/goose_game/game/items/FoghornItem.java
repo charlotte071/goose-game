@@ -1,10 +1,9 @@
 package io.github.goose_game.game.items;
 
-import io.github.goose_game.game.EnemyManager;
-import io.github.goose_game.game.Player;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
+import io.github.goose_game.game.EnemyManager;
+import io.github.goose_game.game.Player;
 
 public class FoghornItem extends Item {
   int activationLeft = 5;
@@ -29,10 +28,9 @@ public class FoghornItem extends Item {
     if (activationLeft == 0) {
       inInventory = false;
     }
-
   }
 
   public void dispose() {
     airHornSound.dispose();
-}
+  }
 }
