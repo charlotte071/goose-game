@@ -1,6 +1,7 @@
 plugins {
   id 'com.diffplug.spotless' version '7.2.1'
   id 'jacoco'
+  id 'checkstyle'
 }
 
 spotless {
@@ -8,6 +9,12 @@ spotless {
     target 'src/**/*.java'
     googleJavaFormat()
   }
+}
+
+def checkstyleVersion = '14.4.0'
+
+configurations {
+  checkstyleRules
 }
 
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
@@ -19,6 +26,15 @@ dependencies {
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-annotations:$graalHelperVersion"
   }
+
+  checkstyleRules("com.puppycrawl.tools:checkstyle:${checkstyleVersion}") {
+        transitive = false
+    }
+}
+
+checkstyle {
+    toolVersion = checkstyleVersion
+    config = resources.text.fromArchiveEntry(configurations.checkstyleRules, 'google_checks.xml')
 }
 
 jar {
