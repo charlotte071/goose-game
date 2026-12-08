@@ -6,8 +6,8 @@ public abstract class Achievment {
   boolean playerCollected;
   ;
 
-  public Achievment(String achievmentName, int points) {
-    this.achivementName = achievmentName;
+  public Achievment(String achievementName, int points) {
+    this.achivementName = achievementName;
     this.points = points;
     this.playerCollected = false;
   }
