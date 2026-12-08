@@ -82,22 +82,22 @@ jobs:
     - name: Download Ubuntu Build Artifact
       uses: actions/download-artifact@v8
       with:
-        name: lib-ubuntu-26.04.jar
+        name: goose-game-1.0.0-ubuntu-26.04.jar
     - name: Rename Ubuntu Build Artifact
-      run: mv lib.jar lib-ubuntu.jar
+      run: mv goose-game-1.0.0.jar goose-game-1.0.0-ubuntu.jar
     - name: Download MacOS Build Artifact
       uses: actions/download-artifact@v8
       with:
-        name: lib-macos-26.jar
+        name: goose-game-1.0.0-macos-26.jar
     - name: Rename MacOS Build Artifact
-      run: mv lib.jar lib-macos.jar
+      run: mv goose-game-1.0.0.jar goose-game-1.0.0-macos.jar
     - name: Download Windows Build Artifact
       uses: actions/download-artifact@v8
       with:
-        name: lib-windows-2025.jar
+        name: goose-game-1.0.0-windows-2025.jar
     - name: Rename Windows Build Artifact
-      run: mv lib.jar lib-windows.jar
+      run: mv goose-game-1.0.0.jar goose-game-1.0.0-windows.jar
     - name: Release
       uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
       with:
-        files: lib*.jar
+        files: goose-game-1.0.0*.jar
