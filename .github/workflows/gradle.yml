@@ -3,6 +3,7 @@ name: Java CI with Gradle
 on:
   push:
     branches: [ "main" ]
+    tags: [ "v[0-9]+.[0-9]+.[0-9]+" ]
     paths-ignore: ['index.html', 'styles.css', 'script.js', 'charts/**', 'docs/**']
 
   pull_request:
@@ -28,12 +29,29 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
     - name: Build with Gradle Wrapper
-      run: ./gradlew build
+      run: ./gradlew build :core:jacocoTestReport
+
+    - name: Upload JaCoCo coverage report
+      uses: actions/upload-artifact@v7
+      if: startsWith(matrix.os, 'ubuntu')
+      with:
+        name: jacoco-report-${{ matrix.os }}
+        path: build/reports/problems/problems-report.html
+        retention-days: 7
+        
     - name: Upload library JAR
       uses: actions/upload-artifact@v7
       with:
         name: lib-${{ matrix.os }}.jar
         path: lwjgl3/build/libs/goose-game-1.0.0.jar
+        retention-days: 7
+
+    - name: Upload Checkstyle report
+      uses: actions/upload-artifact@v7
+      if: startsWith(matrix.os, 'ubuntu')
+      with:
+        name: checkstyle-report
+        path: core/build/reports/checkstyle/
         retention-days: 7
 
 
@@ -64,22 +82,22 @@ jobs:
     - name: Download Ubuntu Build Artifact
       uses: actions/download-artifact@v8
       with:
-        name: lib-ubuntu-26.04.jar
+        name: goose-game-1.0.0-ubuntu-26.04.jar
     - name: Rename Ubuntu Build Artifact
-      run: mv lib.jar lib-ubuntu.jar
+      run: mv goose-game-1.0.0.jar goose-game-1.0.0-ubuntu.jar
     - name: Download MacOS Build Artifact
       uses: actions/download-artifact@v8
       with:
-        name: lib-macos-26.jar
+        name: goose-game-1.0.0-macos-26.jar
     - name: Rename MacOS Build Artifact
-      run: mv lib.jar lib-macos.jar
+      run: mv goose-game-1.0.0.jar goose-game-1.0.0-macos.jar
     - name: Download Windows Build Artifact
       uses: actions/download-artifact@v8
       with:
-        name: lib-windows-2025.jar
+        name: goose-game-1.0.0-windows-2025.jar
     - name: Rename Windows Build Artifact
-      run: mv lib.jar lib-windows.jar
+      run: mv goose-game-1.0.0.jar goose-game-1.0.0-windows.jar
     - name: Release
       uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
       with:
-        files: lib*.jar
+        files: goose-game-1.0.0*.jar

@@ -1,24 +1,36 @@
 package io.github.goose_game.game.items;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
 import io.github.goose_game.game.EnemyManager;
 import io.github.goose_game.game.Player;
 
-public class FoghornItem extends Item{
-    int activationLeft = 3;
-    public FoghornItem(String nameOfItem, String filePath, boolean in_Inventory, boolean pickup_Item){
-        super(nameOfItem, filePath, in_Inventory, pickup_Item);
-    }
+public class FoghornItem extends Item {
+  int activationLeft = 5;
 
-    @Override 
-    public void use(Player player){
-        if (activationLeft > 0){
-            EnemyManager manager = (EnemyManager) player.getParent().get_child("enemyManager");
-            manager.foghornFlee();
-            activationLeft -= 1;
-        }
+  private final Sound airHornSound = Gdx.audio.newSound(Gdx.files.internal("Sounds/airhorn.mp3"));
 
-        if (activationLeft == 0){
-            inInventory = false;
-        }
+  public FoghornItem(
+      String nameOfItem, String filePath, boolean in_Inventory, boolean pickup_Item) {
+    super(nameOfItem, filePath, in_Inventory, pickup_Item);
+  }
+
+  @Override
+  public void use(Player player) {
+    if (activationLeft > 0) {
+      EnemyManager manager = (EnemyManager) player.getParent().get_child("enemyManager");
+
+      if (manager.foghornFlee()) {
+        airHornSound.play(0.9f);
+        activationLeft--;
+      }
     }
+    if (activationLeft == 0) {
+      inInventory = false;
+    }
+  }
+
+  public void dispose() {
+    airHornSound.dispose();
+  }
 }

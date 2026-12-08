@@ -44,12 +44,16 @@ public class SeedProjectile extends Node {
     super.update(deltaTime);
   }
 
-  /** @return whether the seed has reached its target position */
+  /**
+   * @return whether the seed has reached its target position
+   */
   public boolean isLanded() {
     return landed;
   }
 
-  /** @return whether the seed has been eaten and removed */
+  /**
+   * @return whether the seed has been eaten and removed
+   */
   public boolean isConsumed() {
     return consumed;
   }

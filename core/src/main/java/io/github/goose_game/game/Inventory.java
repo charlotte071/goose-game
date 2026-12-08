@@ -13,10 +13,9 @@ import io.github.goose_game.game.items.TeleportItem;
 import io.github.goose_game.game.items.ForceFieldItem;
 
 public class Inventory {
-    private static final int INVENTORY_SLOT_COUNT = 10;
-    private Item[] playerInventory = new Item[INVENTORY_SLOT_COUNT];
-    private int selectedSlot = 0;
-    
+  private static final int INVENTORY_SLOT_COUNT = 10;
+  private Item[] playerInventory = new Item[INVENTORY_SLOT_COUNT];
+  private int selectedSlot = 0;
 
     public Inventory(){
         //Initialise the 5 starting items, and add them to Player Inventory
@@ -26,32 +25,29 @@ public class Inventory {
         playerInventory[3] = new TeleportItem("teleport", "teleport.png", true, false);
         playerInventory[4] = new ForceFieldItem("forceField", "forceField.png", true, false);
 
-        playerInventory[5] = new FreezeItem("freeze", "FreezeRay.png", false, false);
-        playerInventory[6] = new BoatItem("boat", "Boat.png", false, false);
-        playerInventory[7] = new KeycardItem("keycard", "keycard.png", false, false);
-        playerInventory[8] = new CoffeeItem("coffee", "coffee.png", false, false);
+    playerInventory[5] = new FreezeItem("freeze", "FreezeRay.png", false, false);
+    playerInventory[6] = new BoatItem("boat", "Boat.png", false, false);
+    playerInventory[7] = new KeycardItem("keycard", "keycard.png", false, false);
+    playerInventory[8] = new CoffeeItem("coffee", "coffee.png", false, false);
 
-        playerInventory[9] = new ItemKeyItem("key", "keys.png", false, false);
+    playerInventory[9] = new ItemKeyItem("key", "keys.png", false, false);
+  }
 
+  public void selectSlot(int slot) {
+    if (slot >= 0 && slot < playerInventory.length) {
+      selectedSlot = slot;
     }
+  }
 
-    public void selectSlot(int slot){
-        if (slot >= 0 && slot < playerInventory.length) {
-            selectedSlot = slot;
-        }
-    }
+  public int getSelectedSlot() {
+    return selectedSlot;
+  }
 
-    public int getSelectedSlot() {
-        return selectedSlot;
-    }
-    public Item getSelectedItem() {
-        return playerInventory[selectedSlot];
-    }
+  public Item getSelectedItem() {
+    return playerInventory[selectedSlot];
+  }
 
-    public Item[] getPlayerInventory() {
-        return playerInventory;
-    }
-
+  public Item[] getPlayerInventory() {
+    return playerInventory;
+  }
 }
-
-

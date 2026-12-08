@@ -7,9 +7,9 @@ import io.github.goose_game.game.Player;
         super(nameOfItem, filePath, in_Inventory, pickup_Item);
     }
 
-    @Override 
-    public void use(Player player){
-       player.activateForceField();
-       inInventory = false;
-    }
+  @Override
+  public void use(Player player) {
+    player.activateForceField();
+    inInventory = false;
+  }
 }

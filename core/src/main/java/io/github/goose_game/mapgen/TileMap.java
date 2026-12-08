@@ -1,9 +1,8 @@
 package io.github.goose_game.mapgen;
 
+import com.badlogic.gdx.math.Vector2;
 import java.util.EnumMap;
 import java.util.Map;
-
-import com.badlogic.gdx.math.Vector2;
 
 /**
  * A square grid of {@link TileType}s making up the game world.
@@ -119,8 +118,8 @@ public class TileMap {
    *
    * @return the position of the POI in terms of its index, or {@code null} if the given tile has
    *     not yet been placed
-   * @throws IllegalArgumentException if {@code poi} is not a POI specified by
-   *     {@link TileDistribution#POINTS_OF_INTEREST}
+   * @throws IllegalArgumentException if {@code poi} is not a POI specified by {@link
+   *     TileDistribution#POINTS_OF_INTEREST}
    */
   TilePosition getPoiTile(TileType poi) {
     if (!TileDistribution.POINTS_OF_INTEREST.contains(poi)) {
@@ -141,7 +140,9 @@ public class TileMap {
     x = mapPixelToSquare(x);
     y = mapPixelToSquare(y);
     checkCoordinatesAreInBounds(x, y);
-    return !(map[x][y].playerPassable || (map[x][y] == TileType.WATER && WATERPASSABLE) || (map[x][y] == TileType.BUILDING && BUILDINGPASSABLE));
+    return !(map[x][y].playerPassable
+        || (map[x][y] == TileType.WATER && WATERPASSABLE)
+        || (map[x][y] == TileType.BUILDING && BUILDINGPASSABLE));
   }
 
   /**
@@ -154,10 +155,10 @@ public class TileMap {
    */
   boolean isSquareSolidForPlayer(int x, int y) {
     checkCoordinatesAreInBounds(x, y);
-    return !(map[x][y].playerPassable || (map[x][y] == TileType.WATER && WATERPASSABLE) || (map[x][y] == TileType.BUILDING && BUILDINGPASSABLE));
+    return !(map[x][y].playerPassable
+        || (map[x][y] == TileType.WATER && WATERPASSABLE)
+        || (map[x][y] == TileType.BUILDING && BUILDINGPASSABLE));
   }
-
-
 
   public boolean isPlayerOnTile(TileType tile, int x, int y) {
     x = mapPixelToSquare(x);
@@ -249,9 +250,10 @@ public class TileMap {
     }
   }
 
-  public void setTileAtPixel(int x, int y, TileType tile){
+  public void setTileAtPixel(int x, int y, TileType tile) {
     setTileAtSquare(mapPixelToSquare(x), mapPixelToSquare(y), tile);
   }
+
   /**
    * Returns whether any of the four orthogonal neighbours of the given tile is of the given type.
    *
@@ -281,7 +283,9 @@ public class TileMap {
     return false;
   }
 
-  /** @return the map size in terms of the number of squares in each plane. */
+  /**
+   * @return the map size in terms of the number of squares in each plane.
+   */
   int getMapSizeInSquares() {
     return map.length;
   }
@@ -299,7 +303,9 @@ public class TileMap {
     }
   }
 
-  /** @return all tiles on the map which are marked as points of interest. */
+  /**
+   * @return all tiles on the map which are marked as points of interest.
+   */
   Map<TileType, TilePosition> getAllPointsOfInterest() {
     return pointsOfInterest;
   }

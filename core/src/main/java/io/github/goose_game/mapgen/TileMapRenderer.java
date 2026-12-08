@@ -1,10 +1,5 @@
 package io.github.goose_game.mapgen;
 
-import java.util.Arrays;
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.Random;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -14,8 +9,11 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.utils.Disposable;
-
 import io.github.goose_game.state.GameStateManager;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Random;
 
 /**
  * Draws a {@link TileMap} as flat coloured squares, one per tile, as a placeholder until real tile
@@ -30,15 +28,16 @@ import io.github.goose_game.state.GameStateManager;
 public class TileMapRenderer implements Disposable {
 
   /** The colour each type of tile is drawn in. */
-  private static final Map<TileType, Color> COLOURS = new EnumMap<>(Map.of(
-      TileType.GRASS, Color.valueOf("7CBF4A"),
-      TileType.WATER, Color.BLUE,
-      TileType.BUILDING, Color.GRAY,
-      TileType.BUSH, Color.FOREST,
-      TileType.SPAWN, Color.GOLD,
-      TileType.ESCAPE, Color.RED,
-      TileType.DEFENCE_EVENT_TILE, Color.ORANGE 
-     ));
+  private static final Map<TileType, Color> COLOURS =
+      new EnumMap<>(
+          Map.of(
+              TileType.GRASS, Color.valueOf("7CBF4A"),
+              TileType.WATER, Color.BLUE,
+              TileType.BUILDING, Color.GRAY,
+              TileType.BUSH, Color.FOREST,
+              TileType.SPAWN, Color.GOLD,
+              TileType.ESCAPE, Color.RED,
+              TileType.DEFENCE_EVENT_TILE, Color.ORANGE));
 
   /** The map to draw. */
   private final TileMap map;
@@ -49,17 +48,21 @@ public class TileMapRenderer implements Disposable {
   private final TextureAtlas atlas = new TextureAtlas("floorspritesheet/floorspritesheet.atlas");
   private final Sprite snackstand = new Sprite(new Texture(Gdx.files.internal("snackstand.png")));
   private final Sprite keyStand = new Sprite(new Texture(Gdx.files.internal("keystand.png")));
-  private final Sprite pickupItem1Sprite = new Sprite(new Texture(Gdx.files.internal("FreezeRay.png")));
+  private final Sprite pickupItem1Sprite =
+      new Sprite(new Texture(Gdx.files.internal("FreezeRay.png")));
   private final Sprite pickupItem2Sprite = new Sprite(new Texture(Gdx.files.internal("Boat.png")));
-  private final Sprite pickupItem3Sprite = new Sprite(new Texture(Gdx.files.internal("keycard.png")));
-  private final Sprite pickupItem4Sprite = new Sprite(new Texture(Gdx.files.internal("coffee.png")));
+  private final Sprite pickupItem3Sprite =
+      new Sprite(new Texture(Gdx.files.internal("keycard.png")));
+  private final Sprite pickupItem4Sprite =
+      new Sprite(new Texture(Gdx.files.internal("coffee.png")));
   private final Sprite pickupItem5Sprite = new Sprite(new Texture(Gdx.files.internal("keys.png")));
 
-  //Draws the bus stop sprite for the escape tile
+  // Draws the bus stop sprite for the escape tile
   private final Texture busStopTexture = new Texture(Gdx.files.internal("Busstop.png"));
   private final Sprite busStop = new Sprite(busStopTexture);
 
-  //buildingChoices is a 2D array that stores the index of the building texture to use for each building block
+  // buildingChoices is a 2D array that stores the index of the building texture to use for each
+  // building block
   private static final int BUILDING_COUNT = 8;
   private final Texture[] buildingTextures = new Texture[BUILDING_COUNT];
   private final Sprite[] buildingSprites = new Sprite[BUILDING_COUNT];
@@ -86,14 +89,18 @@ public class TileMapRenderer implements Disposable {
     pickupItem4Sprite.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);
     pickupItem5Sprite.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);
 
-    //loops through the 8 building textures and creates a sprite for each one
+    // loops through the 8 building textures and creates a sprite for each one
     for (int i = 0; i < BUILDING_COUNT; i++) {
       buildingTextures[i] = new Texture(Gdx.files.internal("building" + (i + 1) + ".png"));
       buildingSprites[i] = new Sprite(buildingTextures[i]);
     }
     assignBuildingChoices();
 
-    atlas.getTextures().forEach(texture -> texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest));
+    atlas
+        .getTextures()
+        .forEach(
+            texture ->
+                texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest));
 
     Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
     pm.setColor(Color.WHITE);
@@ -145,60 +152,71 @@ public class TileMapRenderer implements Disposable {
         switch (map.getTileAtSquare(x, y)) {
           case BUILDING -> {
             drawGrass(batch, x, y, mapSize);
-          } case BUSH -> {
+          }
+          case BUSH -> {
             drawGrass(batch, x, y, mapSize);
             Sprite bush = atlas.createSprite("floor", 19);
             bush.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
             bush.draw(batch);
-          } case WATER -> {
+          }
+          case WATER -> {
             drawWater(batch, x, y, mapSize);
-          } case GRASS, SPAWN , TELEPORTLOCATION, EVENT3, EVENT5-> {
+          }
+          case GRASS, SPAWN, TELEPORTLOCATION, EVENT3, EVENT5 -> {
             drawGrass(batch, x, y, mapSize);
-          } case ESCAPE -> {
+          }
+          case ESCAPE -> {
             drawGrass(batch, x, y, mapSize);
             busStop.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
             busStop.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);
             busStop.draw(batch);
-          } case DEFENCE_EVENT_TILE -> {
+          }
+          case DEFENCE_EVENT_TILE -> {
             drawGrass(batch, x, y, mapSize);
             snackstand.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
             snackstand.draw(batch);
             stateManager.towerDefenceEvent();
-          } case PICKUPITEM1 -> {
+          }
+          case PICKUPITEM1 -> {
             drawGrass(batch, x, y, mapSize);
             pickupItem1Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
             pickupItem1Sprite.draw(batch);
-          }case PICKUPITEM2 -> {
+          }
+          case PICKUPITEM2 -> {
             drawGrass(batch, x, y, mapSize);
             pickupItem2Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
             pickupItem2Sprite.draw(batch);
-          } case PICKUPITEM3 -> {
+          }
+          case PICKUPITEM3 -> {
             drawGrass(batch, x, y, mapSize);
             pickupItem3Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
             pickupItem3Sprite.draw(batch);
-          } case PICKUPITEM4 -> {
+          }
+          case PICKUPITEM4 -> {
             drawGrass(batch, x, y, mapSize);
             pickupItem4Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
             pickupItem4Sprite.draw(batch);
-          } case PICKUPITEM5 -> {
+          }
+          case PICKUPITEM5 -> {
             drawGrass(batch, x, y, mapSize);
             pickupItem5Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
             pickupItem5Sprite.draw(batch);
-          } case KEY_CHECKPOINT_EVENT -> {
-              drawGrass(batch, x, y, mapSize);
-              keyStand.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
-              keyStand.draw(batch);
           }
-
+          case KEY_CHECKPOINT_EVENT -> {
+            drawGrass(batch, x, y, mapSize);
+            keyStand.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
+            keyStand.draw(batch);
           }
         }
       }
+    }
 
     drawLargeBuildings(batch);
   }
 
-  //Need to check if all tiles in a building block are of type BUILDING, if so then draw the building sprite on top of it.
-  //Needed as map generator sometimes replaces individual tiles with grass (spawn, snackstand)
+  // Need to check if all tiles in a building block are of type BUILDING, if so then draw the
+  // building sprite on top of it.
+  // Needed as map generator sometimes replaces individual tiles with grass (spawn, snackstand)
   private boolean isBuildingBlock(int startX, int startY) {
     int tilesPerBlock = MapGenerator.BLOCK_SIZE / MapGenerator.TILE_SIZE;
 
@@ -212,16 +230,20 @@ public class TileMapRenderer implements Disposable {
     return true;
   }
 
-  //Randomly assigns a building texture to each building block in the map, so that not all buildings look the same
-  //also ensures that no two adjacent building blocks have the same texture, to avoid repetition
+  // Randomly assigns a building texture to each building block in the map, so that not all
+  // buildings look the same
+  // also ensures that no two adjacent building blocks have the same texture, to avoid repetition
   private void assignBuildingChoices() {
     Random random = new Random();
     int tilesPerBlock = MapGenerator.BLOCK_SIZE / MapGenerator.TILE_SIZE;
     int blocksPerSide = map.getMapSizeInSquares() / tilesPerBlock;
-    buildingChoices = new int[blocksPerSide][blocksPerSide]; //maps building block coords to index of building tetxure
+    buildingChoices =
+        new int[blocksPerSide]
+            [blocksPerSide]; // maps building block coords to index of building tetxure
 
     for (int[] row : buildingChoices) {
-      Arrays.fill(row, -1); // Every block initialized with -1 to indicate no large building assigned yet
+      Arrays.fill(
+          row, -1); // Every block initialized with -1 to indicate no large building assigned yet
     }
     for (int x = 0; x < blocksPerSide; x++) {
       for (int y = 0; y < blocksPerSide; y++) {
@@ -229,8 +251,9 @@ public class TileMapRenderer implements Disposable {
           int choice;
           do {
             choice = random.nextInt(BUILDING_COUNT);
-          } while ((x > 0 && buildingChoices[x - 1][y] == choice) || //checks left and below, as above and right havent been assigned yet
-                   (y > 0 && buildingChoices[x][y - 1] == choice));
+          } while ((x > 0 && buildingChoices[x - 1][y] == choice)
+              || // checks left and below, as above and right havent been assigned yet
+              (y > 0 && buildingChoices[x][y - 1] == choice));
           buildingChoices[x][y] = choice;
         }
       }
@@ -241,7 +264,7 @@ public class TileMapRenderer implements Disposable {
   private void drawLargeBuildings(Batch batch) {
     int tilesPerBlock = MapGenerator.BLOCK_SIZE / MapGenerator.TILE_SIZE;
     int mapSize = map.getMapSizeInSquares();
-    //move a block at a time to check if all tiles are building
+    // move a block at a time to check if all tiles are building
     for (int x = 0; x < mapSize; x += tilesPerBlock) {
       for (int y = 0; y < mapSize; y += tilesPerBlock) {
         if (isBuildingBlock(x, y)) {
@@ -288,7 +311,10 @@ public class TileMapRenderer implements Disposable {
   }
 
   private boolean isWaterAt(int x, int y, int mapSize) {
-    return x >= 0 && y >= 0 && x < mapSize && y < mapSize
+    return x >= 0
+        && y >= 0
+        && x < mapSize
+        && y < mapSize
         && map.getTileAtSquare(x, y) == TileType.WATER;
   }
 
@@ -308,5 +334,4 @@ public class TileMapRenderer implements Disposable {
       texture.dispose();
     }
   }
-
 }

@@ -1,8 +1,5 @@
 package io.github.goose_game.game;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
@@ -25,9 +22,8 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
-
 import io.github.goose_game.Main;
-import io.github.goose_game.game.items.FreezeItem;
+import io.github.goose_game.game.items.FoghornItem;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileMapRenderer;
 import io.github.goose_game.mapgen.TileType;
@@ -35,6 +31,8 @@ import io.github.goose_game.state.GameState;
 import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
 import io.github.goose_game.utils.Node;
+import java.util.ArrayList;
+import java.util.Iterator;
 
 /**
  * Main gameplay screen, which owns the scene graph (player, enemies, weapons), the world camera,
@@ -51,7 +49,7 @@ public class GameScreen extends ScreenAdapter {
   private static final float WORLD_WIDTH = 320f;
   private static final float WORLD_HEIGHT = 320f;
   private static final float GAME_DURATION_SECONDS = 5 * 60;
-  private static final float ESCAPE_SCORE = 500;                //PLACEHOLDER SCORE VALUE, CHANGE LATER!!
+  private static final float ESCAPE_SCORE = 500; // PLACEHOLDER SCORE VALUE, CHANGE LATER!!
   private static final float ATTACK_MESSAGE_DURATION_SECONDS = 3f;
 
   // Framework
@@ -133,15 +131,23 @@ public class GameScreen extends ScreenAdapter {
 
     // Initialise HUD elements
     timerLabel = new Label("", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
-    scoreLabel = new Label("Score: 0/" + ESCAPE_SCORE, new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
-    seedsLabel =
+    scoreLabel =
         new Label(
-            "Seeds: 0",
+            "Score: 0/" + ESCAPE_SCORE, new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    seedsLabel = new Label("Seeds: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    swingLabel =
+        new Label("Baguette Swipes: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    eventsLabel =
+        new Label(
+            "Events Encountered: 0/2", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    freezeLabel =
+        new Label(
+            "Freeze Rays: 0   (Left to activate, F to use)",
             new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
-    swingLabel = new Label("Baguette Swipes: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
-    eventsLabel = new Label("Events Encountered: 0/2", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
-    freezeLabel = new Label("Freeze Rays: 0   (Left to activate, F to use)", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));    
-    attackTitle = new Label("Escape the university campus!", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
+    attackTitle =
+        new Label(
+            "Escape the university campus!",
+            new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
     attackTitle.setAlignment(Align.center);
     attackLabel =
         new Label(
@@ -195,14 +201,13 @@ public class GameScreen extends ScreenAdapter {
     attackTable.add(attackLabel).width(500).padLeft(12).padRight(12).row();
     hudStage.addActor(attackTable);
 
-    //Inventory Bar
+    // Inventory Bar
     Table inventoryLayout = new Table();
     inventoryLayout.setFillParent(true);
     inventoryLayout.bottom();
 
     Table inventoryBar = new Table();
-    inventoryBar.setBackground(
-        skin.newDrawable("white", new Color(0f, 0f, 0f, 0.8f)));
+    inventoryBar.setBackground(skin.newDrawable("white", new Color(0f, 0f, 0f, 0.8f)));
     inventoryBar.pad(6);
 
     for (int i = 0; i < INVENTORY_SLOT_COUNT; i++) {
@@ -241,8 +246,9 @@ public class GameScreen extends ScreenAdapter {
     float spawnX = map.getSpawnPosition().x;
     float spawnY = map.getSpawnPosition().y;
 
-    this.root.add_child("player", new Player(spawnX, spawnY, 16, 20, atlas, map, 64, 200, camera, playerInventory));
-    
+    this.root.add_child(
+        "player", new Player(spawnX, spawnY, 16, 20, atlas, map, 64, 200, camera, playerInventory));
+
     this.root
         .get_child("player")
         .add_child(
@@ -251,16 +257,15 @@ public class GameScreen extends ScreenAdapter {
     this.seedWeapon = new SeedWeapon(new Sprite(seedTexture), map);
     this.root.get_child("player").add_child("seed_weapon", seedWeapon);
 
-    
     // Spawn enemies
     enemyManager =
-        new EnemyManager(atlas, (Player) this.root.get_child("player"), map, this::onEnemyDispersed);
+        new EnemyManager(
+            atlas, (Player) this.root.get_child("player"), map, this::onEnemyDispersed);
     this.root.add_child("enemyManager", enemyManager);
 
     // Initialise camera
     viewport.setCamera(camera);
     camera.position.set(spawnX, spawnY, 0);
-
   }
 
   @Override
@@ -294,16 +299,16 @@ public class GameScreen extends ScreenAdapter {
 
     drawPlayerHealthBar();
 
-    //Draw the items that can be picked up on the screen from playerInventory
+    // Draw the items that can be picked up on the screen from playerInventory
 
     hudStage.act(delta);
     seedsLabel.setText("Seeds: " + seedWeapon.getAmmo());
     hudStage.draw();
   }
 
-  //Updated so that number key allocation is used instead.
-  //displays correct image in each inventory slot
-  //selected items has a gold border
+  // Updated so that number key allocation is used instead.
+  // displays correct image in each inventory slot
+  // selected items has a gold border
   void updateInventoryBar() {
     var items = playerInventory.getPlayerInventory();
 
@@ -311,7 +316,7 @@ public class GameScreen extends ScreenAdapter {
       var item = items[i];
       Image image = inventorySlotImages[i];
 
-      //display the item icon if there is an item in that slot, otherwise hide the image
+      // display the item icon if there is an item in that slot, otherwise hide the image
       if (item.getInventoryState()) {
         image.setDrawable(item.getIcon());
         image.setVisible(true);
@@ -319,15 +324,14 @@ public class GameScreen extends ScreenAdapter {
         image.setVisible(false);
       }
 
-      //highlight the selected slot
+      // highlight the selected slot
       if (i == playerInventory.getSelectedSlot()) {
         inventorySlots[i].setBackground(skin.newDrawable("white", Color.GOLD));
       } else {
         inventorySlots[i].setBackground(skin.newDrawable("white", Color.GRAY));
       }
     }
-
-    }
+  }
 
   /** Draws a health bar beneath the player in world space. */
   private void drawPlayerHealthBar() {
@@ -363,7 +367,7 @@ public class GameScreen extends ScreenAdapter {
    */
   private void onEnemyDispersed(Enemy enemy) {
     int points = enemy.getDispersalScore();
-    enemyManager.setGeeseDispered();
+    enemyManager.incrementGeeseDispersed();
     score += points;
     updateScoreLabel();
     scorePopups.add(new ScorePopup("+" + points, enemy.position.x, enemy.position.y));
@@ -391,7 +395,11 @@ public class GameScreen extends ScreenAdapter {
 
   /** Refreshes the score label text. */
   private void updateScoreLabel() {
-    scoreLabel.setText("Score: " + score + " / " + ESCAPE_SCORE); //player knows how many points they need to escape
+    scoreLabel.setText(
+        "Score: "
+            + score
+            + " / "
+            + ESCAPE_SCORE); // player knows how many points they need to escape
   }
 
   /**
@@ -412,7 +420,7 @@ public class GameScreen extends ScreenAdapter {
 
   /**
    * Advances the game by one frame
-   * 
+   *
    * <p>Handles the debug toggle and pause key, updates the timer, score, the large enemy event,
    * scene nodes, win/lose checks and the camera.
    *
@@ -421,29 +429,24 @@ public class GameScreen extends ScreenAdapter {
   private void update(float delta) {
 
     Player player = (Player) root.get_child("player");
-    
+
     if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) {
       showEntityBounds = !showEntityBounds;
     }
 
-    //For each number key 1 - 0, when it's pressed activate the relevant item
+    // For each number key 1 - 0, when it's pressed activate the relevant item
 
     // Updates which should only take place while game is in action should be placed within this
     // if statement:
     if (stateManager.getGameState() == GameState.GAME
         || stateManager.getGameState() == GameState.TOWER_DEFENCE) {
-      freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter() + "   (Left Click to activate, F to use)");
+      freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter());
       if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
         stateManager.pause(this);
       }
-      if (Gdx.input.isKeyJustPressed(Input.Keys.F) && enemyManager.getFreezeRayCounter() > 0 && player.getFreeze()) {
-         enemyManager.freezeGeese(2f);
-         enemyManager.setFreezeRayCounter(-1);
-      }
-
 
       updateSelectedSlot();
-      
+
       updateScore(Math.min(delta, remainingTime));
       updateScorePopups(delta);
       remainingTime = Math.max(0, remainingTime - delta);
@@ -477,8 +480,7 @@ public class GameScreen extends ScreenAdapter {
       // If the tower defence attack has been dealt with, award a bonus +200xp
       if (towerDefenceEventSpawned
           && !towerDefenceXpAwarded
-          && enemyManager.numAngryGeesePresent == 0
-      ) {
+          && enemyManager.numAngryGeesePresent == 0) {
         attackMessageTime = ATTACK_MESSAGE_DURATION_SECONDS;
         attackTitle.setText("Snack stand defended!");
         attackLabel.setText("+50 bonus xp");
@@ -490,116 +492,57 @@ public class GameScreen extends ScreenAdapter {
         towerDefenceXpAwarded = true;
       }
 
-      
-
-      boolean atPickup1 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM1;
-      if (atPickup1){
-        itemsCollected +=1 ;
-        ((FreezeItem) player.getInventory().getPlayerInventory()[5]).collectFreeze(enemyManager);
-        map.setTileAtPixel(
-        (int) player.position.x,
-        (int) player.position.y,
-        TileType.GRASS
-        );
-      }
-      boolean atPickup2 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM2;
-      if (atPickup2){
-        itemsCollected +=1 ;
-        player.getInventory().getPlayerInventory()[6].collect(player);
-        map.setTileAtPixel(
-        (int) player.position.x,
-        (int) player.position.y,
-        TileType.GRASS
-        );
-      }
-      boolean atPickup3 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM3;
-      if (atPickup3){
-        itemsCollected +=1 ;
-        player.getInventory().getPlayerInventory()[7].collect(player);
-        map.setTileAtPixel(
-        (int) player.position.x,
-        (int) player.position.y,
-        TileType.GRASS
-        );
-      }
-      boolean atPickup4 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM4;
-      if (atPickup4){
-        itemsCollected +=1 ;
-        player.getInventory().getPlayerInventory()[8].collect(player);
-        map.setTileAtPixel(
-        (int) player.position.x,
-        (int) player.position.y,
-        TileType.GRASS
-        );
-      }
-      boolean atPickup5 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM5;
-      if (atPickup5){
-        itemsCollected +=1 ;
-        player.getInventory().getPlayerInventory()[9].collect(player);
-        map.setTileAtPixel(
-        (int) player.position.x,
-        (int) player.position.y,
-        TileType.GRASS
-        );
-      }
-
-      //Check if a hidden event should be activated
-      boolean atEvent3 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT3;
-      if (atEvent3){
+      // Check if a hidden event should be activated
+      boolean atEvent3 =
+          map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT3;
+      if (atEvent3) {
         eventsEncountered++;
-        map.setTileAtPixel(
-        (int) player.position.x,
-        (int) player.position.y,
-        TileType.GRASS
-        );
+        map.setTileAtPixel((int) player.position.x, (int) player.position.y, TileType.GRASS);
         enemyManager.spawnGoldenGoose();
       }
 
-      boolean atEvent4 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.KEY_CHECKPOINT_EVENT;
-      if (atEvent4){
-        if (!keyStandVisited){
-           eventsEncountered ++;
-           keyStandVisited = true;
+      boolean atEvent4 =
+          map.getTileAtPixel((int) player.position.x, (int) player.position.y)
+              == TileType.KEY_CHECKPOINT_EVENT;
+      if (atEvent4) {
+        if (!keyStandVisited) {
+          eventsEncountered++;
+          keyStandVisited = true;
         }
         player.setKeyStand(true);
-        //Code for event 4 action
-      }
-      else{
+        // Code for event 4 action
+      } else {
         player.setKeyStand(false);
       }
 
-      boolean atEvent5 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.PICKUPITEM5;
-      if (atEvent5){
+      boolean atEvent5 =
+          map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT5;
+      if (atEvent5) {
         eventsEncountered++;
-        map.setTileAtPixel(
-        (int) player.position.x,
-        (int) player.position.y,
-        TileType.GRASS
-        );
-        //Code for event 5 action
+        map.setTileAtPixel((int) player.position.x, (int) player.position.y, TileType.GRASS);
+        // Code for event 5 action
       }
 
-      
-
-      
       // For each item in the player's inventory but in it's texture region
 
-      //Win condition: If the player has reached the escape score, and are at the bus stop, they have escaped and won the game
-      if (remainingTime <= 0) { 
+      // Win condition: If the player has reached the escape score, and are at the bus stop, they
+      // have escaped and won the game
+      if (remainingTime <= 0) {
         stateManager.lose(this);
       } else {
         /* Only update nodes while game is active */
         root.update(delta);
-        //Updates the inventory bar displayed with current items
+        // Updates the inventory bar displayed with current items
         updateInventoryBar();
         updateSwingLabel();
         updateEventsLabel();
 
-        boolean atEscapeTile = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.ESCAPE;
+        boolean atEscapeTile =
+            map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.ESCAPE;
 
-        if (player.getHealth() <= 0) { 
+        if (player.getHealth() <= 0) {
           stateManager.lose(this);
-        } else if (atEscapeTile && score >= ESCAPE_SCORE) { 
+        } else if (atEscapeTile && score >= ESCAPE_SCORE) {
           stateManager.victory(this);
         } else { // Update camera to follow player
           camera.position.lerp(new Vector3(player.position.x, player.position.y, 0), 0.02f);
@@ -610,16 +553,16 @@ public class GameScreen extends ScreenAdapter {
 
   private void updateSelectedSlot() {
     int[] numberKeys = {
-        Input.Keys.NUM_1,
-        Input.Keys.NUM_2,
-        Input.Keys.NUM_3,
-        Input.Keys.NUM_4,
-        Input.Keys.NUM_5,
-        Input.Keys.NUM_6,
-        Input.Keys.NUM_7,
-        Input.Keys.NUM_8,
-        Input.Keys.NUM_9,
-        Input.Keys.NUM_0
+      Input.Keys.NUM_1,
+      Input.Keys.NUM_2,
+      Input.Keys.NUM_3,
+      Input.Keys.NUM_4,
+      Input.Keys.NUM_5,
+      Input.Keys.NUM_6,
+      Input.Keys.NUM_7,
+      Input.Keys.NUM_8,
+      Input.Keys.NUM_9,
+      Input.Keys.NUM_0
     };
     for (int i = 0; i < numberKeys.length; i++) {
       if (Gdx.input.isKeyJustPressed(numberKeys[i])) {
@@ -627,6 +570,7 @@ public class GameScreen extends ScreenAdapter {
       }
     }
   }
+
   /**
    * Counts down the attack warning and hides it when expired.
    *
@@ -674,6 +618,8 @@ public class GameScreen extends ScreenAdapter {
     renderer.dispose();
 
     ((Player) root.get_child("player")).disposeForceFieldTexture();
+    ((FoghornItem) playerInventory.getPlayerInventory()[2]).dispose();
+    ((Weapon) root.get_child("player").get_child("weapon_test")).dispose();
   }
 
   /** Text showing points earned at a world position. */
@@ -697,41 +643,40 @@ public class GameScreen extends ScreenAdapter {
     return score;
   }
 
-
   /**
    * @return a string of the different achievements the player has gotten
    */
-  public String[] checkForAchievements(boolean hasGameWon){
+  public String[] checkForAchievements(boolean hasGameWon) {
     String[] playerAchievements = new String[6];
 
-    if (eventsEncountered == 5){
+    if (eventsEncountered == 5) {
       score += 30;
       playerAchievements[0] = "You encountered all hidden events +20";
     }
 
-    if (remainingTime > 120 && hasGameWon){
+    if (remainingTime > 120 && hasGameWon) {
       score += 50;
       playerAchievements[1] = "Game completed in less than 2 minutes+50";
     }
 
-    if (remainingTime < 60 && player.getHealth() > 0 ){
+    if (remainingTime < 60 && player.getHealth() > 0) {
       score -= 50;
       playerAchievements[2] = "Game completed in more than 4 minutes -50";
     }
 
-    if (itemsCollected >= 5){
+    if (itemsCollected >= 5) {
       score += 10;
       playerAchievements[3] = "You collected all the extra items +10";
     }
 
     int swingCount = ((Weapon) root.get_child("player").get_child("weapon_test")).getSwingCount();
 
-    if (swingCount > 35){
+    if (swingCount > 35) {
       score -= 20;
       playerAchievements[4] = "You used the baguette too much and it broke -20";
     }
 
-    if (enemyManager.getGeeseDispered() > 50){
+    if (enemyManager.getGeeseDispered() > 50) {
       score += 70;
       playerAchievements[5] = "You've dispered over 50 geese +70";
     }
