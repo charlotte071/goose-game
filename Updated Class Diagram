@@ -1,0 +1,255 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+
+Class Node {
+   
+   + update(delta)
+   + draw(batch)
+}
+
+Class Game <<libGDX>> {
+}
+
+Class Main extends Game{
+  -batch: Batch
+  -font: BitmapFont
+  -stateManager: GameStateManager
+  +create()
+  +getBatch(): Batch
+  +getFont(): BitmapFont
+}
+
+Class GameStateManager {
+  +startNewGame(currentScreen, seed)
+  +pause(gameScreen)
+  +victory(gameScreen)
+  +lose(gameScreen)
+}
+
+class ScreenAdapter <<libGDX>> {
+}
+
+class gameStateGraph {
+  {static} +canTransition(from, to): boolean
+}
+
+abstract class Item{
+  name: String
+  inInventory: boolean
+  pickupItem: boolean
+  hasBeenCollected: boolean
+  +use(player)
+  +collect(player)
+}
+
+class BoatItem {
+  +use(player)
+  +collect(player)
+}
+
+class BreadItem {
+  +use(player)
+}
+
+class CoffeeItem {
+  +use(player)
+}
+
+class FoghornItem {
+  +use(player)
+}
+
+class ForceFieldItem {
+  +use(player)
+}
+
+class FreezeItem {
+  +use(player)
+  +collectFreeze(enemy)
+}
+
+class ItemKeyItem {
+  +use(player)
+  +collect(player)
+}
+
+class KeyCardItem {
+  +use(player)
+  +collect(player)
+}
+
+class SeedsItem {
+  +use(player)
+}
+
+class TeleportItem {
+  +use(player)
+}
+
+class GameScreen{
+  -remainingTime: float
+  -map: TileMap
+  +render(delta)
+  updateInvenotryBar()
+  -update(delta)
+  +checkForAchievements(hasGameWon): String[]
+  -onEnemyDispersed(enemy)
+}
+
+class "EnemyManager \n(extends Node)" {
+  +spawnWave()
+  +spawnEnemy(angry)
+  +spawnLargeEnemy()
+  +spawnTowerAttackGeese()
+  +spawnGoldenGoose()
+  +teleportEnemyNearPlayer(enemy)
+  +getClosestSeed(position)
+  +queuePickup(position)
+  +foghornFlee()
+  +freezeGeese(duration)
+}
+
+class "Enemy \n(extends Node)" {
+  -health: int
+  damage: float
+  +damage(amount: int)
+  -repelFromForceField()
+  +getDispersalScore(): int
+}
+
+class "Player \n(extends Node)" {
+  -health: float
+  +update(delta)
+  +damage(damge: float)
+  +heal(): boolean
+  +getMaxHealth(): float
+  +hasLeftTile(tile, x, y): boolean
+  +hasEnteredTile(tile, x, y): boolean
+  +coffeeItem(): boolean
+  +activateBoat()
+  +activateKeyCard()
+  +activateTeleport()
+  +generateItem()
+}
+
+class MapGenerator {
+  +generate(seed): TileMap
+}
+
+class TileMap {
+  +WATERPASSABLE: boolean
+  +BUILDINGPASSABLE: boolean
+  +getTileAtPixel(x, y)
+  +getSpawnPosition()
+  +isPixelSolidForPlayer(x, y)
+  +getPositionOfPoi(poi)
+  +isPixelSolidForGeese(x, y)
+  +isTargetPosInBounds(target) 
+  +isPlayerOnTile(tile, x, y)
+}
+
+class "Weapon \n(extends Node)" {
+  attackTime: float
+  attackCounter: float
+  attackAngle: float
+  -damage
+  -effectCounter
+  -swingCount
+  +attack()
+  +getSwingCount(): int
+  +update(delta)
+}
+
+class "Effect \n(extends Node)" {
+  +update(delta)
+}
+
+class "SeedProjectile \n(extends Node)" {
+   -landed: boolean
+   -consumed: boolean
+}
+
+class "SeedWeapon \n(extends Node)" {
+  -ammo: int
+  +attack()
+  +getAmmo(): int
+  +addAmmo(amount): boolean
+  -isWalkableForGeese(targetPosition)
+}
+
+abstract "Pickup \n(extends Node)" {
+  #player: Player
+  #collect(): boolean
+}
+
+class KeyCardPickup {
+  #collect(): boolean
+}
+
+class ItemKeyPickup {
+  #collect(): boolean
+}
+
+class FreezePickup {
+  #collect(): boolean
+}
+
+class CoffeePickup {
+  #collect(): boolean
+}
+
+class BoatItemPickup {
+  #collect(): boolean
+}
+
+class Inventory {
+  -playerInventory: Item[]
+  -selectedSlot: int
+  +selectSlot(slot)
+}
+
+Main *-- GameStateManager
+GameScreen ..> GameStateManager: calls pause, victory, lose
+GameStateManager ..> gameStateGraph: validates with
+GameStateManager --> GameScreen: switches to
+GameScreen --|> ScreenAdapter
+GameScreen *-- TileMap
+GameScreen *-- "EnemyManager \n(extends Node)"
+"EnemyManager \n(extends Node)" *-- "Enemy \n(extends Node)"
+"Enemy \n(extends Node)" ..> "EnemyManager \n(extends Node)": queries and notifies
+MapGenerator ..> TileMap: Creates
+"Enemy \n(extends Node)" ..> TileMap: Checks Collisions
+"Player \n(extends Node)" ..> TileMap: Checks Collissions
+"Enemy \n(extends Node)" ..> "Player \n(extends Node)": Damages
+"Weapon \n(extends Node)" ..> "Enemy \n(extends Node)": Damages
+"Weapon \n(extends Node)" --* "Player \n(extends Node)"
+"SeedWeapon \n(extends Node)" --* "Player \n(extends Node)"
+"Player \n(extends Node)" ..> "Pickup \n(extends Node)": Collects
+"EnemyManager \n(extends Node)" --> "Pickup \n(extends Node)": creates
+"Pickup \n(extends Node)" o-- SeedPickup
+"Pickup \n(extends Node)" o-- HeartPickup
+"Pickup \n(extends Node)" o-- ItemKeyPickup
+"Pickup \n(extends Node)" o-- BoatItemPickup
+"Pickup \n(extends Node)" o-- KeyCardPickup
+"Pickup \n(extends Node)" o-- FreezePickup
+"Pickup \n(extends Node)" o-- CoffeePickup
+"SeedWeapon \n(extends Node)" ..> "SeedProjectile \n(extends Node)": throws
+Item o-- BoatItem
+Item o-- BreadItem
+Item o-- SeedsItem
+Item o-- CoffeeItem
+Item o-- FoghornItem
+Item o-- ForceFieldItem
+Item o-- FreezeItem
+Item o-- ItemKeyItem
+Item o-- KeyCardItem
+Item o-- TeleportItem
+"Player \n(extends Node)" *-- Inventory
+Inventory *-- Item
+"SeedWeapon \n(extends Node)" ..> "Effect \n(extends Node)": needs a
+@enduml
+
+
+
