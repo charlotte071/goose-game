@@ -3,7 +3,7 @@ name: Java CI with Gradle
 on:
   push:
     branches: [ "main" ]
-    tags: [ "v[0-9]+.[0-9]+.[0-9]+" ]
+    tags: [ "v*" ]
     paths-ignore: ['index.html', 'styles.css', 'script.js', 'charts/**', 'docs/**']
 
   pull_request:
@@ -82,22 +82,27 @@ jobs:
     - name: Download Ubuntu Build Artifact
       uses: actions/download-artifact@v8
       with:
-        name: goose-game-1.0.0-ubuntu-26.04.jar
+        name: lib-ubuntu-26.04.jar
+
     - name: Rename Ubuntu Build Artifact
       run: mv goose-game-1.0.0.jar goose-game-1.0.0-ubuntu.jar
     - name: Download MacOS Build Artifact
       uses: actions/download-artifact@v8
       with:
-        name: goose-game-1.0.0-macos-26.jar
+        name: lib-macos-26.jar
+
     - name: Rename MacOS Build Artifact
       run: mv goose-game-1.0.0.jar goose-game-1.0.0-macos.jar
+
     - name: Download Windows Build Artifact
       uses: actions/download-artifact@v8
       with:
-        name: goose-game-1.0.0-windows-2025.jar
+        name: lib-windows-2025.jar
+
     - name: Rename Windows Build Artifact
       run: mv goose-game-1.0.0.jar goose-game-1.0.0-windows.jar
+      
     - name: Release
       uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
       with:
-        files: goose-game-1.0.0*.jar
+        files: goose-game-*.jar
