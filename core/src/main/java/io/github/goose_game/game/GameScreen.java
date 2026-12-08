@@ -23,6 +23,7 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import io.github.goose_game.Main;
+import io.github.goose_game.game.items.FoghornItem;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileMapRenderer;
 import io.github.goose_game.mapgen.TileType;
@@ -617,6 +618,7 @@ public class GameScreen extends ScreenAdapter {
     renderer.dispose();
 
     ((Player) root.get_child("player")).disposeForceFieldTexture();
+    ((FoghornItem) playerInventory.getPlayerInventory()[2]).dispose();
   }
 
   /** Text showing points earned at a world position. */

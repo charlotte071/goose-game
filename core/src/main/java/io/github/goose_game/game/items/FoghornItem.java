@@ -3,8 +3,13 @@ package io.github.goose_game.game.items;
 import io.github.goose_game.game.EnemyManager;
 import io.github.goose_game.game.Player;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
+
 public class FoghornItem extends Item {
-  int activationLeft = 3;
+  int activationLeft = 5;
+
+  private final Sound airHornSound = Gdx.audio.newSound(Gdx.files.internal("Sounds/airhorn.mp3"));
 
   public FoghornItem(
       String nameOfItem, String filePath, boolean in_Inventory, boolean pickup_Item) {
@@ -17,11 +22,17 @@ public class FoghornItem extends Item {
       EnemyManager manager = (EnemyManager) player.getParent().get_child("enemyManager");
 
       if (manager.foghornFlee()) {
+        airHornSound.play(0.9f);
         activationLeft--;
       }
     }
     if (activationLeft == 0) {
       inInventory = false;
     }
+
   }
+
+  public void dispose() {
+    airHornSound.dispose();
+}
 }
