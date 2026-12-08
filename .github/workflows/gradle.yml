@@ -3,6 +3,7 @@ name: Java CI with Gradle
 on:
   push:
     branches: [ "main" ]
+    tags: [ "v[0-9]+.[0-9]+.[0-9]+" ]
     paths-ignore: ['index.html', 'styles.css', 'script.js', 'charts/**', 'docs/**']
 
   pull_request:
@@ -32,6 +33,7 @@ jobs:
 
     - name: Upload JaCoCo coverage report
       uses: actions/upload-artifact@v7
+      if: startsWith(matrix.os, 'ubuntu')
       with:
         name: jacoco-report-${{ matrix.os }}
         path: build/reports/problems/problems-report.html
@@ -46,6 +48,7 @@ jobs:
 
     - name: Upload Checkstyle report
       uses: actions/upload-artifact@v7
+      if: startsWith(matrix.os, 'ubuntu')
       with:
         name: checkstyle-report
         path: core/build/reports/checkstyle/
