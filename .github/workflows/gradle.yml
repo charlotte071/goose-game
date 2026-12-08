@@ -43,7 +43,7 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: lib-${{ matrix.os }}.jar
-        path: lwjgl3/build/libs/goose-game-1.0.0.jar
+        path: lwjgl3/build/libs/goose-game.jar
         retention-days: 7
 
     - name: Upload Checkstyle report
@@ -85,14 +85,14 @@ jobs:
         name: lib-ubuntu-26.04.jar
 
     - name: Rename Ubuntu Build Artifact
-      run: mv goose-game-1.0.0.jar goose-game-1.0.0-ubuntu.jar
+      run: mv goose-game.jar goose-game-ubuntu.jar
     - name: Download MacOS Build Artifact
       uses: actions/download-artifact@v8
       with:
         name: lib-macos-26.jar
 
     - name: Rename MacOS Build Artifact
-      run: mv goose-game-1.0.0.jar goose-game-1.0.0-macos.jar
+      run: mv goose-game.jar goose-game-macos.jar
 
     - name: Download Windows Build Artifact
       uses: actions/download-artifact@v8
@@ -100,8 +100,8 @@ jobs:
         name: lib-windows-2025.jar
 
     - name: Rename Windows Build Artifact
-      run: mv goose-game-1.0.0.jar goose-game-1.0.0-windows.jar
-      
+      run: mv goose-game.jar goose-game-windows.jar
+
     - name: Release
       uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
       with:
