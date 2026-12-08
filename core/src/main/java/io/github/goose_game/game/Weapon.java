@@ -10,6 +10,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import io.github.goose_game.utils.Node;
+import com.badlogic.gdx.audio.Sound;
 
 public class Weapon extends Node {
   private int range;
@@ -23,6 +24,7 @@ public class Weapon extends Node {
   private final TextureAtlas atlas;
   private int effectCounter;
   private int swingCount;
+  private final Sound whooshSound = Gdx.audio.newSound(Gdx.files.internal("Sounds/whoosh.mp3"));
 
   private Vector2 dv = new Vector2();
 
@@ -79,6 +81,7 @@ public class Weapon extends Node {
   public void attack() {
     if (attackTime == attackCounter) {
       swingCount++;
+      whooshSound.play(0.7f);
       attackCounter = 0;
       animation.setPlayMode(Animation.PlayMode.NORMAL);
       Vector3 temp =
@@ -113,4 +116,7 @@ public class Weapon extends Node {
   public int getSwingCount() {
     return swingCount;
   }
+  public void dispose() {
+    whooshSound.dispose();
+}
 }

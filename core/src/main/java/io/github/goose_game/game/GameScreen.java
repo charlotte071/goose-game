@@ -619,6 +619,7 @@ public class GameScreen extends ScreenAdapter {
 
     ((Player) root.get_child("player")).disposeForceFieldTexture();
     ((FoghornItem) playerInventory.getPlayerInventory()[2]).dispose();
+    ((Weapon) root.get_child("player").get_child("weapon_test")).dispose();
   }
 
   /** Text showing points earned at a world position. */
