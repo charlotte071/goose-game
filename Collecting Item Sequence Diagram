@@ -1,0 +1,34 @@
+@startuml
+title Collecting and Using an Item
+actor User as Foo
+participant EnemyManager as Foo1
+participant Inventory as Foo2
+participant Item as Foo3
+participant Player as Foo4
+participant BreadItem as Foo5
+participant Weapon as Foo6
+participant Enemy as Foo7
+
+== Getting an item ==
+Foo --> Foo2 : 1) Select Bread Item
+Foo2 --> Foo : 2) Display Item Selected
+Foo --> Foo4 : 3) Left Click
+Foo4 --> Foo5 : 4) Use()
+Foo5 --> Foo6 : 5) Attack()
+Foo6 --> Foo7 : 6) Damage()
+alt  Geese Health < 0
+  Foo7 --> Foo1 : 7) QueuePickup()
+else 
+  Foo7 --> Foo : 7) No Effect
+
+
+== Collecting an item ==
+alt check if a pickup is queued
+  Foo1 --> Foo1 : 8) Generate Random Number
+  Foo1 --> Foo4 : 9) GetInventory() 
+  Foo4 --> Foo2 : 10) GetPlayerInventory()[Randomly Generated Item]
+  Foo2 --> Foo3 : 11) Collect()
+  Foo3 --> Foo2 : 12) Item.inInventory = True
+  Foo2 --> Foo : 13) Item Displayed in players inventory
+
+@enduml
