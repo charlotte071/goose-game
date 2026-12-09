@@ -1,0 +1,31 @@
+@startuml
+actor User as foo
+participant GameScreen as foo1
+participant GameStateManager as foo2
+participant Main as foo3
+participant VictoryPage as foo4
+participant GameLostPage as foo5
+
+title Victory and Loss Conditions
+foo --> foo1 : 1) update()
+alt health <= 0 or timeRemaining <= 0
+  foo1 --> foo2 : 2) lose()
+  foo2 --> foo3 : 3) game.setScreen()
+  foo3 --> foo5 : 4) New GameLostPage()
+  foo5 --> foo1 : 5) checkForAchievements()
+  foo1 --> foo1 : 6) Check Counters tracking achievements
+  foo1 --> foo5 : 7) return successful Achievements 
+  foo5 --> foo3 : 8) Achievements added to screen
+  foo3 --> foo : 9) Display Achievements
+else atEscapeTile and score >= ESCAPE_SCORE
+  foo1 --> foo2 : 2) win()
+  foo2 --> foo3 : 3) game.setScreen()
+  foo3 --> foo4 : 4) new VictoryPage()
+  foo4 --> foo1 : 5) checkForAchievements()
+  foo1 --> foo1 : 6) Check Counters tracking achievements
+  foo1 --> foo4 : 7) return successful Achievements 
+  foo4 --> foo3 : 8) Achievements added to screen
+  foo3 --> foo : 9) Display Achievements
+else else
+   foo1 --> foo : 2) display next frame
+@enduml
