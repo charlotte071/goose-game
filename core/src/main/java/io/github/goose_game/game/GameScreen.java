@@ -136,6 +136,7 @@ public class GameScreen extends ScreenAdapter {
         new Label(
             "Score: 0/" + ESCAPE_SCORE, new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     seedsLabel = new Label("Seeds: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    seedsLabel.setVisible(false);
     swingLabel =
         new Label("Baguette Swipes: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     eventsLabel =
@@ -145,6 +146,7 @@ public class GameScreen extends ScreenAdapter {
         new Label(
             "Freeze Rays: 0   (Left to activate, F to use)",
             new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    freezeLabel.setVisible(false);
     attackTitle =
         new Label(
             "Escape the university campus!",

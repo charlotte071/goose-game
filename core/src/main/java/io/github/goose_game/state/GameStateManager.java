@@ -33,6 +33,7 @@ public class GameStateManager {
   private final Main game;
   private GameScreen pausedGame = null;
   private boolean towerDefenceEventBeenTriggered = false;
+  private String username = "Default Name";
 
   /**
    * Creates the manager, enters {@link GameState#MAIN_MENU} and shows the main menu.
@@ -46,6 +47,14 @@ public class GameStateManager {
 
     gameState = GameState.MAIN_MENU;
     game.setScreen(new MainMenu(game, this));
+  }
+
+  public void setPlayerName(String name) {
+    this.username = name;
+  }
+
+  public String getPlayerName() {
+    return username;
   }
 
   /**

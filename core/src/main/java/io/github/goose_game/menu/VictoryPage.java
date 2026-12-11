@@ -47,11 +47,19 @@ public class VictoryPage extends ScreenAdapter {
 
     // Open Leaderboard.txt file
     readFile(Gdx.files.local("leaderboard.txt"));
-    Label name = new Label(leaderboard[0], new Label.LabelStyle(skin.getFont("title"), Color.RED));
 
-    addScore(leaderboard[0], playerScore, 1);
+    // Retrieve the username entered before starting the game
+    String username = stateManager.getPlayerName();
+
+    leaderboard[0] = username;
+
+    Label name = new Label(
+    username,
+    new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
+
+    // Save the player's score under their username
+    addScore(username, playerScore, 1);
     writeFile(Gdx.files.local("leaderboard.txt"));
-
     String[] playerAchievements = gameWon.checkForAchievements(true);
 
     // Menu title
@@ -120,6 +128,7 @@ public class VictoryPage extends ScreenAdapter {
 
     table.setFillParent(true);
     table.add(title).padBottom(16).row();
+    table.add(name).padBottom(16).row();
     table.add(reason).width(240).height(55).padBottom(16).row();
     table.add(score).width(240).height(55).padBottom(40).row();
     table.add(achievmentLabel).width(240).height(20).padBottom(40).row();

@@ -25,6 +25,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import io.github.goose_game.Main;
 import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
+import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 
 /**
  * The game's main menu screen.
@@ -118,11 +119,59 @@ public class MainMenu extends ScreenAdapter {
         new ChangeListener() {
           @Override
           public void changed(ChangeEvent event, Actor actor) {
-            stateManager.startNewGame(MainMenu.this, seedField.getText());
+            showUsernameDialog(seedField.getText());
           }
         });
     return play;
   }
+
+  private void showUsernameDialog(String seed) {
+    //validation
+    TextField usernameField = new TextField("", skin);
+    usernameField.setMessageText("Enter username");
+    usernameField.setMaxLength(20);
+    usernameField.setAlignment(Align.center);
+
+    Label errorLabel = new Label("", skin);
+    errorLabel.setColor(Color.RED);
+
+    Dialog dialog = new Dialog("Enter username", skin) {
+
+        @Override
+        protected void result(Object object) {
+            if (Boolean.TRUE.equals(object)) {
+                String username = usernameField.getText().trim();
+
+                if (username.isEmpty()) {
+                    errorLabel.setText("Please enter a username");
+                    cancel();
+                    return;
+                }
+                stateManager.setPlayerName(username);
+
+                Gdx.app.postRunnable(() ->
+                    stateManager.startNewGame(MainMenu.this, seed));
+            }
+        }
+    };
+
+    dialog.getContentTable()
+        .add(new Label("Enter your leaderboard username", skin))
+        .pad(10).row();
+
+    dialog.getContentTable()
+        .add(usernameField)
+        .width(220).height(35).pad(10).row();
+
+    dialog.getContentTable()
+        .add(errorLabel).pad(5).row();
+
+    dialog.button("Cancel", false);
+    dialog.button("Start game", true);
+
+    dialog.show(stage);
+    stage.setKeyboardFocus(usernameField);
+}
 
   private TextField getSeedField() {
     TextField seed = new TextField(null, skin);
