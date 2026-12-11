@@ -2,6 +2,7 @@ package io.github.goose_game.menu;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -29,7 +30,6 @@ public class LeaderboardPage extends ScreenAdapter {
   private final Skin skin;
   private TextField playerName;
   private String[] leaderboard = new String[11];
-  private LeaderboardFileHandler leaderboardFile = new LeaderboardFileHandler();
 
   /**
    * Builds the Leaderboard page's widgets, layout and intro animation.
@@ -40,7 +40,7 @@ public class LeaderboardPage extends ScreenAdapter {
     this.stateManager = stateManager;
     this.skin = DefaultSkin.getSkin();
 
-    leaderboard = leaderboardFile.getLeaderboard();
+    readFile(Gdx.files.local("leaderboard.txt"));
 
     // Page title
     Label title =
@@ -103,8 +103,8 @@ public class LeaderboardPage extends ScreenAdapter {
         new ChangeListener() {
           @Override
           public void changed(ChangeEvent event, Actor actor) {
-            leaderboard[0] = playerName.getText();
-            leaderboardFile.setLeaderboard(leaderboard);
+            // rewrites the leaderboard.txt to account for any player name changes.
+            writeFile(Gdx.files.local("leaderboard.txt"));
             LeaderboardPage.this.stateManager.mainMenu(LeaderboardPage.this);
           }
         });
@@ -159,5 +159,33 @@ public class LeaderboardPage extends ScreenAdapter {
   public void dispose() {
     stage.dispose();
     skin.dispose();
+  }
+
+  // Reads the leaderboard.txt file to leaderboard array
+  private void readFile(FileHandle fileHandle) {
+    try {
+      String text = fileHandle.readString();
+      leaderboard = text.split("\n");
+    } catch (Exception e) {
+      defaultFile(fileHandle);
+      readFile(fileHandle);
+    }
+  }
+
+  // Writes the leaderboard.txt (will rewrite the whole file to ensure correct formating), used to
+  // update player name.
+  private void writeFile(FileHandle fileHandle) {
+    fileHandle.writeString(playerName.getText() + "\n", false);
+    for (int index = 0; index < leaderboard.length - 1; index++) {
+      fileHandle.writeString(leaderboard[index + 1] + "\n", true);
+    }
+  }
+
+  // Creates a default file
+  private void defaultFile(FileHandle fileHandle) {
+    fileHandle.writeString("DEFAULT NAME\n", false);
+    for (int count = 0; count < 10; count++) {
+      fileHandle.writeString("0\n", true);
+    }
   }
 }

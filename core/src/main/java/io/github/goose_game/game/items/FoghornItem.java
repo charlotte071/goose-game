@@ -33,4 +33,8 @@ public class FoghornItem extends Item {
   public void dispose() {
     airHornSound.dispose();
   }
+
+  public int getActivationLeft() {
+    return activationLeft;
+  }
 }

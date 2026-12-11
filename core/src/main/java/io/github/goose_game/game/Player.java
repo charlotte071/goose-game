@@ -494,6 +494,14 @@ public class Player extends Node {
     return boatCounter;
   }
 
+  public int getKeysCounter() {
+    return keysCounter;
+  }
+
+  public int getKeyCardCounter() {
+    return keyCardCounter;
+  }
+
   public void activateForceField() {
     forceField = true;
     forceFieldTimer = 5f;

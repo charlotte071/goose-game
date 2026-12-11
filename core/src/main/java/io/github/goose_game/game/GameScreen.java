@@ -74,6 +74,7 @@ public class GameScreen extends ScreenAdapter {
   private final Label attackLabel;
   private final Image[] inventorySlotImages = new Image[INVENTORY_SLOT_COUNT];
   private final Table[] inventorySlots = new Table[INVENTORY_SLOT_COUNT];
+  private final Label[] inventoryQuantityLabels = new Label[INVENTORY_SLOT_COUNT];
 
   private final ArrayList<ScorePopup> scorePopups = new ArrayList<>();
 
@@ -220,10 +221,18 @@ public class GameScreen extends ScreenAdapter {
       Image itemImage = new Image();
       itemImage.setVisible(false);
       inventorySlotImages[i] = itemImage;
-      emptySlot.add(itemImage).size(34, 34).pad(2);
-      slot.add(emptySlot).size(38, 38).pad(2);
 
-      inventoryBar.add(slot).size(42, 42).pad(2);
+      Label quantityLabel = new Label("", new Label.LabelStyle(skin.getFont("small"), Color.WHITE));
+      quantityLabel.setAlignment(Align.center);
+      quantityLabel.setVisible(false);
+
+      inventoryQuantityLabels[i] = quantityLabel;
+
+      emptySlot.add(itemImage).size(34, 34).pad(2);
+      emptySlot.row();
+      emptySlot.add(quantityLabel).height(14).center().padBottom(2);
+      slot.add(emptySlot).size(38, 54).pad(2);
+      inventoryBar.add(slot).size(42, 58).pad(2);
     }
 
     inventoryLayout.add(inventoryBar).padBottom(10);
@@ -306,6 +315,26 @@ public class GameScreen extends ScreenAdapter {
     hudStage.draw();
   }
 
+  private String getInventoryQuantity(int slot) {
+    Player player = (Player) root.get_child("player");
+
+    return switch (slot) {
+      case 0 -> "-";
+      case 1 -> String.valueOf(seedWeapon.getAmmo());
+      case 2 ->
+          String.valueOf(
+              ((FoghornItem) playerInventory.getPlayerInventory()[2]).getActivationLeft());
+      case 3 -> "1";
+      case 4 -> "1";
+      case 5 -> String.valueOf(enemyManager.getFreezeRayCounter());
+      case 6 -> String.valueOf(player.getBoatCounter());
+      case 7 -> String.valueOf(player.getKeyCardCounter());
+      case 8 -> "1";
+      case 9 -> String.valueOf(player.getKeysCounter());
+      default -> "";
+    };
+  }
+
   // Updated so that number key allocation is used instead.
   // displays correct image in each inventory slot
   // selected items has a gold border
@@ -315,13 +344,18 @@ public class GameScreen extends ScreenAdapter {
     for (int i = 0; i < INVENTORY_SLOT_COUNT; i++) {
       var item = items[i];
       Image image = inventorySlotImages[i];
+      Label quantityLabel = inventoryQuantityLabels[i];
 
       // display the item icon if there is an item in that slot, otherwise hide the image
       if (item.getInventoryState()) {
         image.setDrawable(item.getIcon());
         image.setVisible(true);
+        quantityLabel.setText(getInventoryQuantity(i));
+
+        quantityLabel.setVisible(true);
       } else {
         image.setVisible(false);
+        quantityLabel.setVisible(false);
       }
 
       // highlight the selected slot
