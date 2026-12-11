@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -25,7 +26,6 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import io.github.goose_game.Main;
 import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
-import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 
 /**
  * The game's main menu screen.
@@ -126,7 +126,7 @@ public class MainMenu extends ScreenAdapter {
   }
 
   private void showUsernameDialog(String seed) {
-    //validation
+    // validation
     TextField usernameField = new TextField("", skin);
     usernameField.setMessageText("Enter username");
     usernameField.setMaxLength(20);
@@ -135,43 +135,38 @@ public class MainMenu extends ScreenAdapter {
     Label errorLabel = new Label("", skin);
     errorLabel.setColor(Color.RED);
 
-    Dialog dialog = new Dialog("Enter username", skin) {
+    Dialog dialog =
+        new Dialog("Enter username", skin) {
 
-        @Override
-        protected void result(Object object) {
+          @Override
+          protected void result(Object object) {
             if (Boolean.TRUE.equals(object)) {
-                String username = usernameField.getText().trim();
+              String username = usernameField.getText().trim();
 
-                if (username.isEmpty()) {
-                    errorLabel.setText("Please enter a username");
-                    cancel();
-                    return;
-                }
-                stateManager.setPlayerName(username);
+              if (username.isEmpty()) {
+                errorLabel.setText("Please enter a username");
+                cancel();
+                return;
+              }
+              stateManager.setPlayerName(username);
 
-                Gdx.app.postRunnable(() ->
-                    stateManager.startNewGame(MainMenu.this, seed));
+              Gdx.app.postRunnable(() -> stateManager.startNewGame(MainMenu.this, seed));
             }
-        }
-    };
+          }
+        };
 
-    dialog.getContentTable()
-        .add(new Label("Enter your leaderboard username", skin))
-        .pad(10).row();
+    dialog.getContentTable().add(new Label("Enter your leaderboard username", skin)).pad(10).row();
 
-    dialog.getContentTable()
-        .add(usernameField)
-        .width(220).height(35).pad(10).row();
+    dialog.getContentTable().add(usernameField).width(220).height(35).pad(10).row();
 
-    dialog.getContentTable()
-        .add(errorLabel).pad(5).row();
+    dialog.getContentTable().add(errorLabel).pad(5).row();
 
     dialog.button("Cancel", false);
     dialog.button("Start game", true);
 
     dialog.show(stage);
     stage.setKeyboardFocus(usernameField);
-}
+  }
 
   private TextField getSeedField() {
     TextField seed = new TextField(null, skin);

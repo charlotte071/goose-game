@@ -5,15 +5,12 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -28,7 +25,6 @@ public class LeaderboardPage extends ScreenAdapter {
   private final GameStateManager stateManager;
   private final Stage stage = new Stage(new ExtendViewport(640, 360));
   private final Skin skin;
-  private TextField playerName;
   private String[] leaderboard = new String[11];
 
   /**
@@ -45,32 +41,6 @@ public class LeaderboardPage extends ScreenAdapter {
     // Page title
     Label title =
         new Label("Leaderboard", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
-
-    // Player Name
-    playerName = new TextField(leaderboard[0], skin);
-    // playerName.setMessageText(playerName.getMessageText());
-    playerName.setAlignment(Align.center);
-
-    // Change style of the text box depending on whether or not the mouse is hovering over the top
-    TextField.TextFieldStyle normalStyle = skin.get("default", TextField.TextFieldStyle.class);
-    TextField.TextFieldStyle hoverStyle = skin.get("hover", TextField.TextFieldStyle.class);
-
-    playerName.addListener(
-        new InputListener() {
-          @Override
-          public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-            if (pointer == -1) {
-              playerName.setStyle(hoverStyle);
-            }
-          }
-
-          @Override
-          public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-            if (pointer == -1) {
-              playerName.setStyle(normalStyle);
-            }
-          }
-        });
 
     // leaderboard
     Label[] leaderboardText = {
@@ -104,7 +74,6 @@ public class LeaderboardPage extends ScreenAdapter {
           @Override
           public void changed(ChangeEvent event, Actor actor) {
             // rewrites the leaderboard.txt to account for any player name changes.
-            writeFile(Gdx.files.local("leaderboard.txt"));
             LeaderboardPage.this.stateManager.mainMenu(LeaderboardPage.this);
           }
         });
@@ -114,7 +83,6 @@ public class LeaderboardPage extends ScreenAdapter {
 
     table.setFillParent(true);
     table.add(title).padBottom(16).row();
-    table.add(playerName).width(240).height(30).padBottom(64).row();
 
     for (Label label : leaderboardText) {
       label.setWrap(true);
@@ -169,15 +137,6 @@ public class LeaderboardPage extends ScreenAdapter {
     } catch (Exception e) {
       defaultFile(fileHandle);
       readFile(fileHandle);
-    }
-  }
-
-  // Writes the leaderboard.txt (will rewrite the whole file to ensure correct formating), used to
-  // update player name.
-  private void writeFile(FileHandle fileHandle) {
-    fileHandle.writeString(playerName.getText() + "\n", false);
-    for (int index = 0; index < leaderboard.length - 1; index++) {
-      fileHandle.writeString(leaderboard[index + 1] + "\n", true);
     }
   }
 

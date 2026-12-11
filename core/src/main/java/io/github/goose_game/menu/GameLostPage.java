@@ -47,11 +47,16 @@ public class GameLostPage extends ScreenAdapter {
 
     // Open Leaderboard.txt file
     readFile(Gdx.files.local("leaderboard.txt"));
-    Label name = new Label(leaderboard[0], new Label.LabelStyle(skin.getFont("title"), Color.RED));
 
-    addScore(leaderboard[0], lostGame.getPlayerScore(), 1);
+    String username = stateManager.getPlayerName();
+
+    leaderboard[0] = username;
+
+    Label name = new Label(username, new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
+
+    // Save the score using the entered username
+    addScore(username, lostGame.getPlayerScore(), 1);
     writeFile(Gdx.files.local("leaderboard.txt"));
-
     // Menu title
     Label title = new Label("You lost!", new Label.LabelStyle(skin.getFont("title"), Color.RED));
 
@@ -118,7 +123,7 @@ public class GameLostPage extends ScreenAdapter {
 
     table.setFillParent(true);
     table.add(name).padBottom(16).row();
-    table.add(title).padBottom(16).row();
+    table.add(title).padBottom(40).row();
     table.add(reason).width(240).height(55).padBottom(16).row();
     table.add(score).width(240).height(55).padBottom(40).row();
     table.add(achievmentLabel).width(240).height(20).padBottom(40).row();
@@ -204,20 +209,20 @@ public class GameLostPage extends ScreenAdapter {
 
   // Add score to leaderboard (if high enough)
   private void addScore(String name, int score, int position) {
-    try {
-      if (score > Integer.parseInt(leaderboard[position * 2])) {
-        addScore(
-            leaderboard[position * 2 - 1],
-            Integer.parseInt(leaderboard[position * 2]),
-            position + 1);
-        leaderboard[position * 2 - 1] = name;
-        leaderboard[position * 2] = Integer.toString(score);
-      }
-      // Reset leaderboard.txt if exception raised.
-    } catch (Exception e) {
-      System.out.println("hlo");
-      defaultFile(Gdx.files.local("leaderboard.txt"));
-      readFile(Gdx.files.local("leaderboard.txt"));
+    if (position > 5) {
+      return;
+    }
+
+    if (score > Integer.parseInt(leaderboard[position * 2])) {
+
+      addScore(
+          leaderboard[position * 2 - 1], Integer.parseInt(leaderboard[position * 2]), position + 1);
+
+      leaderboard[position * 2 - 1] = name;
+      leaderboard[position * 2] = Integer.toString(score);
+
+    } else {
+      addScore(name, score, position + 1);
     }
   }
 }

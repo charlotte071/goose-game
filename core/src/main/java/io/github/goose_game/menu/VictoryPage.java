@@ -53,9 +53,7 @@ public class VictoryPage extends ScreenAdapter {
 
     leaderboard[0] = username;
 
-    Label name = new Label(
-    username,
-    new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
+    Label name = new Label(username, new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
 
     // Save the player's score under their username
     addScore(username, playerScore, 1);
@@ -214,19 +212,20 @@ public class VictoryPage extends ScreenAdapter {
 
   // Add score to leaderboard (if high enough)
   private void addScore(String name, int score, int position) {
-    try {
-      if (score > Integer.parseInt(leaderboard[position * 2])) {
-        addScore(
-            leaderboard[position * 2 - 1],
-            Integer.parseInt(leaderboard[position * 2]),
-            position + 1);
-        leaderboard[position * 2 - 1] = name;
-        leaderboard[position * 2] = Integer.toString(score);
-      }
-      // Reset leaderboard.txt if exception raised.
-    } catch (Exception e) {
-      defaultFile(Gdx.files.local("leaderboard.txt"));
-      readFile(Gdx.files.local("leaderboard.txt"));
+    if (position > 5) {
+      return;
+    }
+
+    if (score > Integer.parseInt(leaderboard[position * 2])) {
+
+      addScore(
+          leaderboard[position * 2 - 1], Integer.parseInt(leaderboard[position * 2]), position + 1);
+
+      leaderboard[position * 2 - 1] = name;
+      leaderboard[position * 2] = Integer.toString(score);
+
+    } else {
+      addScore(name, score, position + 1);
     }
   }
 }
