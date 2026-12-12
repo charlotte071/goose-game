@@ -135,7 +135,8 @@ public class MainMenu extends ScreenAdapter {
     Label errorLabel = new Label("", skin);
     errorLabel.setColor(Color.RED);
 
-    Dialog dialog = new Dialog("", skin) {
+    Dialog dialog =
+        new Dialog("", skin) {
 
           @Override
           protected void result(Object object) {
@@ -154,37 +155,27 @@ public class MainMenu extends ScreenAdapter {
           }
         };
 
-        Label heading = new Label(
-        "Enter username",
-        new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
+    Label heading =
+        new Label("Enter username", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
 
     heading.setAlignment(Align.center);
 
     dialog.pad(20);
     dialog.getContentTable().pad(10);
 
-    dialog.getContentTable()
-        .add(heading)
-        .padBottom(15).row();
+    dialog.getContentTable().add(heading).padBottom(15).row();
 
-    dialog.getContentTable()
+    dialog
+        .getContentTable()
         .add(new Label("Choose a name for the leaderboard", skin))
-        .padBottom(15).row();
+        .padBottom(15)
+        .row();
 
-    dialog.getContentTable()
-        .add(usernameField)
-        .width(260)
-        .height(40)
-        .padBottom(8).row();
+    dialog.getContentTable().add(usernameField).width(260).height(40).padBottom(8).row();
 
-    dialog.getContentTable()
-        .add(errorLabel)
-        .height(20).row();
+    dialog.getContentTable().add(errorLabel).height(20).row();
 
-    dialog.getButtonTable().defaults()
-        .width(130)
-        .height(45)
-        .pad(8);
+    dialog.getButtonTable().defaults().width(130).height(45).pad(8);
 
     dialog.button("Cancel", false);
     dialog.button("Play", true);

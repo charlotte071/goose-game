@@ -24,6 +24,8 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import io.github.goose_game.Main;
 import io.github.goose_game.game.items.FoghornItem;
+import io.github.goose_game.game.items.ForceFieldItem;
+import io.github.goose_game.game.items.TeleportItem;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileMapRenderer;
 import io.github.goose_game.mapgen.TileType;
@@ -33,8 +35,6 @@ import io.github.goose_game.utils.DefaultSkin;
 import io.github.goose_game.utils.Node;
 import java.util.ArrayList;
 import java.util.Iterator;
-import io.github.goose_game.game.items.ForceFieldItem;
-import io.github.goose_game.game.items.TeleportItem;
 
 /**
  * Main gameplay screen, which owns the scene graph (player, enemies, weapons), the world camera,
@@ -206,10 +206,7 @@ public class GameScreen extends ScreenAdapter {
     attackTable.add(attackTitle).width(500).padLeft(12).padRight(12).padBottom(16).row();
     attackTable.add(attackLabel).width(500).padLeft(12).padRight(12).row();
     hudStage.addActor(attackTable);
-        lectureLabel = new Label(
-        "",
-        new Label.LabelStyle(
-            skin.getFont("default"), Color.WHITE));
+    lectureLabel = new Label("", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
 
     lectureLabel.setAlignment(Align.center);
     lectureLabel.setWrap(true);
@@ -219,9 +216,7 @@ public class GameScreen extends ScreenAdapter {
     lectureTable.setFillParent(true);
     lectureTable.center();
 
-    lectureTable.add(lectureLabel)
-        .width(500)
-        .padBottom(100);
+    lectureTable.add(lectureLabel).width(500).padBottom(100);
 
     hudStage.addActor(lectureTable);
 
@@ -347,8 +342,12 @@ public class GameScreen extends ScreenAdapter {
       case 2 ->
           String.valueOf(
               ((FoghornItem) playerInventory.getPlayerInventory()[2]).getActivationLeft());
-      case 3 -> String.valueOf( ((TeleportItem) playerInventory.getPlayerInventory()[3]).getActivationLeft());
-      case 4 -> String.valueOf(((ForceFieldItem) playerInventory.getPlayerInventory()[4]).getActivationLeft());
+      case 3 ->
+          String.valueOf(
+              ((TeleportItem) playerInventory.getPlayerInventory()[3]).getActivationLeft());
+      case 4 ->
+          String.valueOf(
+              ((ForceFieldItem) playerInventory.getPlayerInventory()[4]).getActivationLeft());
       case 5 -> String.valueOf(enemyManager.getFreezeRayCounter());
       case 6 -> String.valueOf(player.getBoatCounter());
       case 7 -> String.valueOf(player.getKeyCardCounter());
@@ -589,26 +588,25 @@ public class GameScreen extends ScreenAdapter {
       } else {
         /* Only update nodes while game is active */
         root.update(delta);
-       if (player.getKickedOutTimer() > 0) {
+        if (player.getKickedOutTimer() > 0) {
 
-    lectureLabel.setText(
-        "You've been kicked out of the building!");
+          lectureLabel.setText("You've been kicked out of the building!");
 
-    lectureLabel.setVisible(true);
+          lectureLabel.setVisible(true);
 
-} else if (player.getStuckTimer() > 0) {
+        } else if (player.getStuckTimer() > 0) {
 
-    lectureLabel.setText(
-        "You got stopped by a lecture!\n"
-        + "-50 points\n"
-        + (int) Math.ceil(player.getStuckTimer())
-        + " seconds remaining");
+          lectureLabel.setText(
+              "You got stopped by a lecture!\n"
+                  + "-50 points\n"
+                  + (int) Math.ceil(player.getStuckTimer())
+                  + " seconds remaining");
 
-    lectureLabel.setVisible(true);
+          lectureLabel.setVisible(true);
 
-} else {
-    lectureLabel.setVisible(false);
-}
+        } else {
+          lectureLabel.setVisible(false);
+        }
         // Updates the inventory bar displayed with current items
         updateInventoryBar();
         updateSwingLabel();
