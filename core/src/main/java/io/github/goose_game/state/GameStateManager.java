@@ -11,6 +11,7 @@ import io.github.goose_game.menu.CreditsPage;
 import io.github.goose_game.menu.GameGenerationPage;
 import io.github.goose_game.menu.GameLostPage;
 import io.github.goose_game.menu.LeaderboardPage;
+import io.github.goose_game.menu.HowToPlayPage;
 import io.github.goose_game.menu.MainMenu;
 import io.github.goose_game.menu.PauseMenu;
 import io.github.goose_game.menu.VictoryPage;
@@ -233,6 +234,17 @@ public class GameStateManager {
     }
     gameState = GameState.LEADERBOARD;
     game.setScreen(new LeaderboardPage(game, this));
+    currentScreen.dispose();
+    pausedGameGarbageCollector();
+  }
+
+  public void howToPlay(Disposable currentScreen) {
+    if (!GameStateGraph.canTransition(gameState, GameState.HOWTOPLAY)) {
+      throw new IllegalArgumentException(
+          "Illegal transition: GameState.HOWTOPLAY is not currently" + " accessible");
+    }
+    gameState = GameState.HOWTOPLAY;
+    game.setScreen(new HowToPlayPage(game, this));
     currentScreen.dispose();
     pausedGameGarbageCollector();
   }

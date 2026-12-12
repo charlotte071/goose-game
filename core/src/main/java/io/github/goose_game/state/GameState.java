@@ -9,6 +9,9 @@ public enum GameState {
   /** The player is within the credits menu. */
   CREDITS,
 
+  /** The player is within the how to play menu */
+  HOWTOPLAY,
+
   /** The map is currently being generated. */
   GENERATION,
 

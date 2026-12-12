@@ -76,6 +76,9 @@ public class MainMenu extends ScreenAdapter {
     // Play button (Comes after seed here, but is actually placed above it)
     TextButton play = getPlayButton(seed);
 
+    // How to Play button
+    TextButton howToPlay = getHowToPlayButton();
+
     // Leaderboard button
     TextButton leaderboard = getLeaderboardButton();
 
@@ -92,6 +95,7 @@ public class MainMenu extends ScreenAdapter {
     table.add(title).padBottom(25).row();
     table.add(play).width(240).height(60).padBottom(8).row();
     table.add(seed).width(240).height(30).padBottom(12).row();
+    table.add(howToPlay).width(240).height(60).padBottom(12).row();    
     table.add(leaderboard).width(240).height(60).padBottom(12).row();
     table.add(credits).width(240).height(60).padBottom(12).row();
     table.add(quit).width(240).height(60);
@@ -223,6 +227,18 @@ public class MainMenu extends ScreenAdapter {
           }
         });
     return Leaderboard;
+  }
+
+  private TextButton getHowToPlayButton(){
+    TextButton howToPlay = new TextButton("How To Play", skin);
+    howToPlay.addListener(
+        new ChangeListener() {
+          @Override
+          public void changed(ChangeEvent event, Actor actor) {
+            stateManager.howToPlay(MainMenu.this);
+          }
+        });
+    return howToPlay;
   }
 
   private TextButton getCreditsButton() {
