@@ -286,7 +286,7 @@ public class TileMap {
   /**
    * @return the map size in terms of the number of squares in each plane.
    */
-  int getMapSizeInSquares() {
+  public int getMapSizeInSquares() {
     return map.length;
   }
 

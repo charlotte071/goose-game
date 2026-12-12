@@ -3,6 +3,9 @@ package io.github.goose_game.game.items;
 import io.github.goose_game.game.Player;
 
 public class TeleportItem extends Item {
+
+  private int activationLeft = 3;
+
   public TeleportItem(
       String nameOfItem, String filePath, boolean in_Inventory, boolean pickup_Item) {
     super(nameOfItem, filePath, in_Inventory, pickup_Item);
@@ -10,7 +13,18 @@ public class TeleportItem extends Item {
 
   @Override
   public void use(Player player) {
-    player.activateTeleport();
-    inInventory = false;
+    if (activationLeft > 0) {
+
+      player.activateTeleport();
+      activationLeft--;
+
+      if (activationLeft == 0) {
+        inInventory = false;
+      }
+    }
+  }
+
+  public int getActivationLeft() {
+    return activationLeft;
   }
 }

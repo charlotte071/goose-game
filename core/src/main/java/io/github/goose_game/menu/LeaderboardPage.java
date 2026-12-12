@@ -82,15 +82,15 @@ public class LeaderboardPage extends ScreenAdapter {
     Table table = new Table();
 
     table.setFillParent(true);
-    table.add(title).padBottom(16).row();
+    table.add(title).padBottom(40).row();
 
     for (Label label : leaderboardText) {
       label.setWrap(true);
       label.setAlignment(Align.center);
-      table.add(label).width(500).height(30).padBottom(64).row();
+      table.add(label).width(500).height(30).padBottom(10).row();
     }
 
-    table.add(back).width(240).height(60).padTop(20).padBottom(16).row();
+    table.add(back).width(240).height(60).padTop(40).padBottom(16).row();
 
     stage.addActor(table);
 

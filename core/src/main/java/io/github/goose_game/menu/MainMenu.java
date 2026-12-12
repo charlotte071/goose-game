@@ -43,7 +43,7 @@ public class MainMenu extends ScreenAdapter {
   private final GameStateManager stateManager;
   private final Music backgroundMusic;
 
-  private final Stage stage = new Stage(new ExtendViewport(640, 360));
+  private final Stage stage = new Stage(new ExtendViewport(640, 480));
   private final Skin skin;
 
   private final MenuBackground background = new MenuBackground();
@@ -89,11 +89,11 @@ public class MainMenu extends ScreenAdapter {
     Table table = new Table();
 
     table.setFillParent(true);
-    table.add(title).padBottom(40).row();
+    table.add(title).padBottom(25).row();
     table.add(play).width(240).height(60).padBottom(8).row();
-    table.add(seed).width(240).height(30).padBottom(16).row();
-    table.add(leaderboard).width(240).height(60).padBottom(16).row();
-    table.add(credits).width(240).height(60).padBottom(16).row();
+    table.add(seed).width(240).height(30).padBottom(12).row();
+    table.add(leaderboard).width(240).height(60).padBottom(12).row();
+    table.add(credits).width(240).height(60).padBottom(12).row();
     table.add(quit).width(240).height(60);
 
     stage.addActor(table);
@@ -135,8 +135,7 @@ public class MainMenu extends ScreenAdapter {
     Label errorLabel = new Label("", skin);
     errorLabel.setColor(Color.RED);
 
-    Dialog dialog =
-        new Dialog("Enter username", skin) {
+    Dialog dialog = new Dialog("", skin) {
 
           @Override
           protected void result(Object object) {
@@ -155,14 +154,40 @@ public class MainMenu extends ScreenAdapter {
           }
         };
 
-    dialog.getContentTable().add(new Label("Enter your leaderboard username", skin)).pad(10).row();
+        Label heading = new Label(
+        "Enter username",
+        new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
 
-    dialog.getContentTable().add(usernameField).width(220).height(35).pad(10).row();
+    heading.setAlignment(Align.center);
 
-    dialog.getContentTable().add(errorLabel).pad(5).row();
+    dialog.pad(20);
+    dialog.getContentTable().pad(10);
+
+    dialog.getContentTable()
+        .add(heading)
+        .padBottom(15).row();
+
+    dialog.getContentTable()
+        .add(new Label("Choose a name for the leaderboard", skin))
+        .padBottom(15).row();
+
+    dialog.getContentTable()
+        .add(usernameField)
+        .width(260)
+        .height(40)
+        .padBottom(8).row();
+
+    dialog.getContentTable()
+        .add(errorLabel)
+        .height(20).row();
+
+    dialog.getButtonTable().defaults()
+        .width(130)
+        .height(45)
+        .pad(8);
 
     dialog.button("Cancel", false);
-    dialog.button("Start game", true);
+    dialog.button("Play", true);
 
     dialog.show(stage);
     stage.setKeyboardFocus(usernameField);
