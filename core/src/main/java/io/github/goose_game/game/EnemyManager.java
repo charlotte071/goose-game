@@ -293,22 +293,30 @@ public class EnemyManager extends Node {
     ArrayList<Enemy> eligible = new ArrayList<>();
 
     for (Node child : getChildren().values()) {
-      if (child instanceof Enemy enemy
-          && !enemy.isFleeing()
-          && enemy.position.dst(player.position) <= 200f) {
-        eligible.add(enemy);
-      }
+        if (child instanceof Enemy enemy
+            && !enemy.isFleeing()
+            && enemy.position.dst(player.position) <= 200f) {
+
+            eligible.add(enemy);
+        }
     }
 
     Collections.shuffle(eligible, rng);
 
     int count = Math.min(10, eligible.size());
+
     for (int i = 0; i < count; i++) {
-      eligible.get(i).startFleeing();
+        Enemy enemy = eligible.get(i);
+
+        if (enemy.isAngry()) {
+            enemy.temporarilyScare();
+        } else {
+            enemy.startFleeing();
+        }
     }
 
     return count > 0;
-  }
+}
 
   public void freezeGeese(float duration) {
 
