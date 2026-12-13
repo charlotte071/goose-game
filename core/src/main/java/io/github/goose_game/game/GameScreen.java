@@ -78,6 +78,7 @@ public class GameScreen extends ScreenAdapter {
   private final Image[] inventorySlotImages = new Image[INVENTORY_SLOT_COUNT];
   private final Table[] inventorySlots = new Table[INVENTORY_SLOT_COUNT];
   private final Label[] inventoryQuantityLabels = new Label[INVENTORY_SLOT_COUNT];
+  private final Label[] inventoryPositionLabels = new Label[INVENTORY_SLOT_COUNT];
 
   private final ArrayList<ScorePopup> scorePopups = new ArrayList<>();
 
@@ -144,7 +145,7 @@ public class GameScreen extends ScreenAdapter {
         new Label("Baguette Swipes: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     eventsLabel =
         new Label(
-            "Events Encountered: 0/2", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+            "Events Encountered: 0/5", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     freezeLabel =
         new Label(
             "Freeze Rays: 0   (Left to activate, F to use)",
@@ -246,11 +247,32 @@ public class GameScreen extends ScreenAdapter {
 
       inventoryQuantityLabels[i] = quantityLabel;
 
+      Label slotLabel;
+      
+      if (i==9){
+         slotLabel = new Label("0", new Label.LabelStyle(skin.getFont("small"), Color.WHITE));
+      }
+      else {
+        slotLabel = new Label(String.valueOf(i+1), new Label.LabelStyle(skin.getFont("small"), Color.WHITE));
+        slotLabel.setAlignment(Align.center);
+        slotLabel.setVisible(true);
+      }
+
+      inventoryPositionLabels[i] = slotLabel;
+
       emptySlot.add(itemImage).size(34, 34).pad(2);
       emptySlot.row();
       emptySlot.add(quantityLabel).height(14).center().padBottom(2);
+      // Main slot
       slot.add(emptySlot).size(38, 54).pad(2);
-      inventoryBar.add(slot).size(42, 58).pad(2);
+
+      // Container for slot + position label
+      Table slotContainer = new Table();
+      slotContainer.add(slot).size(42, 58).row();
+      slotContainer.add(slotLabel).height(16).center();
+
+      // Add container to inventory bar
+      inventoryBar.add(slotContainer).size(42, 74).pad(2);
     }
 
     inventoryLayout.add(inventoryBar).padBottom(10);
