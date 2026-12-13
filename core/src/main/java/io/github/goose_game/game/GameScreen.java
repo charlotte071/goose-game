@@ -11,6 +11,8 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
@@ -26,6 +28,7 @@ import io.github.goose_game.Main;
 import io.github.goose_game.game.items.FoghornItem;
 import io.github.goose_game.game.items.ForceFieldItem;
 import io.github.goose_game.game.items.TeleportItem;
+import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileMapRenderer;
 import io.github.goose_game.mapgen.TileType;
@@ -35,10 +38,6 @@ import io.github.goose_game.utils.DefaultSkin;
 import io.github.goose_game.utils.Node;
 import java.util.ArrayList;
 import java.util.Iterator;
-import com.badlogic.gdx.math.Vector2;
-import io.github.goose_game.mapgen.MapGenerator;
-import com.badlogic.gdx.math.MathUtils;
-import io.github.goose_game.mapgen.MapGenerator;
 
 /**
  * Main gameplay screen, which owns the scene graph (player, enemies, weapons), the world camera,
@@ -263,12 +262,13 @@ public class GameScreen extends ScreenAdapter {
       inventoryQuantityLabels[i] = quantityLabel;
 
       Label slotLabel;
-      
-      if (i==9){
-         slotLabel = new Label("0", new Label.LabelStyle(skin.getFont("small"), Color.WHITE));
-      }
-      else {
-        slotLabel = new Label(String.valueOf(i+1), new Label.LabelStyle(skin.getFont("small"), Color.WHITE));
+
+      if (i == 9) {
+        slotLabel = new Label("0", new Label.LabelStyle(skin.getFont("small"), Color.WHITE));
+      } else {
+        slotLabel =
+            new Label(
+                String.valueOf(i + 1), new Label.LabelStyle(skin.getFont("small"), Color.WHITE));
         slotLabel.setAlignment(Align.center);
         slotLabel.setVisible(true);
       }
@@ -351,17 +351,11 @@ public class GameScreen extends ScreenAdapter {
 
     float mapSize = MapGenerator.MAP_SIZE;
 
-    camera.position.x = MathUtils.clamp(
-        camera.position.x,
-        halfWidth - border,
-        mapSize - halfWidth + border
-    );
+    camera.position.x =
+        MathUtils.clamp(camera.position.x, halfWidth - border, mapSize - halfWidth + border);
 
-    camera.position.y = MathUtils.clamp(
-        camera.position.y,
-        halfHeight - border,
-        mapSize - halfHeight + border
-    );
+    camera.position.y =
+        MathUtils.clamp(camera.position.y, halfHeight - border, mapSize - halfHeight + border);
 
     viewport.apply();
     batch.setProjectionMatrix(viewport.getCamera().combined);
@@ -482,7 +476,7 @@ public class GameScreen extends ScreenAdapter {
     int points = enemy.getDispersalScore();
     enemyManager.incrementGeeseDispersed();
     score += points;
-    if (points == 50){
+    if (points == 50) {
       updateScoreBoostLabel(points, 2);
     }
     updateScoreLabel();
@@ -501,9 +495,9 @@ public class GameScreen extends ScreenAdapter {
     if (earnedPoints > 0) {
       score += earnedPoints;
       score += player.getBuildingEventScore();
-      if (player.getBuildingEventScore() != 0){
-        if (firstBuilding){
-          eventsEncountered ++;
+      if (player.getBuildingEventScore() != 0) {
+        if (firstBuilding) {
+          eventsEncountered++;
           firstBuilding = false;
         }
         updateScoreBoostLabel(player.getBuildingEventScore(), 3);
@@ -525,37 +519,34 @@ public class GameScreen extends ScreenAdapter {
             + ESCAPE_SCORE); // player knows how many points they need to escape
   }
 
-  private void updateScoreBoostLabel(int score, int event){
-    if (event == 1){
+  private void updateScoreBoostLabel(int score, int event) {
+    if (event == 1) {
       scoreBoostLabel.setText("Snack Stand Defended: +" + score);
     }
 
-    if (event == 2){
+    if (event == 2) {
       scoreBoostLabel.setText("Large Goose Dispersed: +" + score);
     }
 
-    if (event == 3){
-      if (score == 50){
+    if (event == 3) {
+      if (score == 50) {
         scoreBoostLabel.setText("Building entered safely: +" + score);
-      }
-      else {
+      } else {
         scoreBoostLabel.setText("You are stuck:" + score);
       }
     }
 
-    if (event == 4){
+    if (event == 4) {
       scoreBoostLabel.setText("Key Used: +" + score);
       System.out.println("key event");
     }
 
-    if (event == 5){
+    if (event == 5) {
       scoreBoostLabel.setText("Golden Goose Triggered: +" + score);
     }
 
     scoreBoostLabelCounter = 2f;
     isScoreBoostLabel = true;
-
-
   }
 
   /**
@@ -584,17 +575,14 @@ public class GameScreen extends ScreenAdapter {
    */
   private void update(float delta) {
 
-    if (isScoreBoostLabel){
+    if (isScoreBoostLabel) {
       if (scoreBoostLabelCounter > 0) {
         scoreBoostLabelCounter -= delta;
-      }
-      else{
+      } else {
         isScoreBoostLabel = false;
         scoreBoostLabel.setText("");
       }
     }
-
-
 
     Player player = (Player) root.get_child("player");
 
@@ -667,7 +655,7 @@ public class GameScreen extends ScreenAdapter {
         updateScoreLabel();
       }
 
-      if (player.getKeyUsed()){
+      if (player.getKeyUsed()) {
         updateScoreBoostLabel(25, 4);
         score += 25;
         updateScoreLabel();
@@ -683,9 +671,7 @@ public class GameScreen extends ScreenAdapter {
           keyStandVisited = true;
         }
         player.setKeyStand(true);
-      } 
-      
-      else {
+      } else {
         player.setKeyStand(false);
       }
 
@@ -731,13 +717,13 @@ public class GameScreen extends ScreenAdapter {
 
         Vector2 escapePosition = map.getPositionOfPoi(TileType.ESCAPE);
 
-          float halfSize = MapGenerator.TILE_SIZE * 1.5f;
+        float halfSize = MapGenerator.TILE_SIZE * 1.5f;
 
-          boolean atEscapeTile =
-              player.position.x >= escapePosition.x - halfSize
-              && player.position.x < escapePosition.x + halfSize
-              && player.position.y >= escapePosition.y - halfSize
-              && player.position.y < escapePosition.y + halfSize;
+        boolean atEscapeTile =
+            player.position.x >= escapePosition.x - halfSize
+                && player.position.x < escapePosition.x + halfSize
+                && player.position.y >= escapePosition.y - halfSize
+                && player.position.y < escapePosition.y + halfSize;
 
         if (player.getHealth() <= 0) {
           stateManager.lose(this);
@@ -857,7 +843,7 @@ public class GameScreen extends ScreenAdapter {
       score += 50;
       playerAchievements[1] = "Game completed in less than 2 minutes+50";
     }
-    
+
     if (remainingTime < 60 && ((Player) root.get_child("player")).getHealth() > 0) {
       score -= 50;
       playerAchievements[2] = "Game completed in more than 4 minutes -50";
