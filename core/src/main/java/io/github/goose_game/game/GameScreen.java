@@ -35,6 +35,10 @@ import io.github.goose_game.utils.DefaultSkin;
 import io.github.goose_game.utils.Node;
 import java.util.ArrayList;
 import java.util.Iterator;
+import com.badlogic.gdx.math.Vector2;
+import io.github.goose_game.mapgen.MapGenerator;
+import com.badlogic.gdx.math.MathUtils;
+import io.github.goose_game.mapgen.MapGenerator;
 
 /**
  * Main gameplay screen, which owns the scene graph (player, enemies, weapons), the world camera,
@@ -338,6 +342,26 @@ public class GameScreen extends ScreenAdapter {
   public void render(float delta) {
     ScreenUtils.clear(0, 0, 0.1f, 1);
     update(delta);
+
+    // Keep the camera within the map and bush border
+    float border = MapGenerator.TILE_SIZE * 2;
+
+    float halfWidth = camera.viewportWidth / 2;
+    float halfHeight = camera.viewportHeight / 2;
+
+    float mapSize = MapGenerator.MAP_SIZE;
+
+    camera.position.x = MathUtils.clamp(
+        camera.position.x,
+        halfWidth - border,
+        mapSize - halfWidth + border
+    );
+
+    camera.position.y = MathUtils.clamp(
+        camera.position.y,
+        halfHeight - border,
+        mapSize - halfHeight + border
+    );
 
     viewport.apply();
     batch.setProjectionMatrix(viewport.getCamera().combined);
@@ -705,8 +729,15 @@ public class GameScreen extends ScreenAdapter {
         updateSwingLabel();
         updateEventsLabel();
 
-        boolean atEscapeTile =
-            map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.ESCAPE;
+        Vector2 escapePosition = map.getPositionOfPoi(TileType.ESCAPE);
+
+          float halfSize = MapGenerator.TILE_SIZE * 1.5f;
+
+          boolean atEscapeTile =
+              player.position.x >= escapePosition.x - halfSize
+              && player.position.x < escapePosition.x + halfSize
+              && player.position.y >= escapePosition.y - halfSize
+              && player.position.y < escapePosition.y + halfSize;
 
         if (player.getHealth() <= 0) {
           stateManager.lose(this);

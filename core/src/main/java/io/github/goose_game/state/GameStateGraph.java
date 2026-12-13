@@ -18,7 +18,8 @@ public class GameStateGraph {
   static {
     TRANSITIONS.put(
         GameState.MAIN_MENU,
-        EnumSet.of(GameState.GENERATION, GameState.CREDITS, GameState.LEADERBOARD, GameState.HOWTOPLAY));
+        EnumSet.of(
+            GameState.GENERATION, GameState.CREDITS, GameState.LEADERBOARD, GameState.HOWTOPLAY));
     TRANSITIONS.put(GameState.CREDITS, EnumSet.of(GameState.MAIN_MENU));
     TRANSITIONS.put(GameState.GENERATION, EnumSet.of(GameState.GAME));
     TRANSITIONS.put(

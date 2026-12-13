@@ -11,8 +11,6 @@ import com.badlogic.gdx.utils.Array;
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.utils.Node;
-
-import java.util.ArrayList;
 import java.util.function.Consumer;
 
 /**
@@ -128,8 +126,8 @@ public class Enemy extends Node {
     repelFromForceField();
 
     if (scaredTimer > 0) {
-    scaredTimer = Math.max(0, scaredTimer - delta);
-}
+      scaredTimer = Math.max(0, scaredTimer - delta);
+    }
     // While eating, the enemy stands still and skips all other behaviour
     if (movementPauseTimer > 0) {
       movementPauseTimer = Math.max(0, movementPauseTimer - delta);
@@ -152,8 +150,7 @@ public class Enemy extends Node {
     }
 
     // Fleeing enemies ignore seeds
-    SeedProjectile seedTarget =
-    isFleeing() ? null : enemyManager.getClosestSeed(position);
+    SeedProjectile seedTarget = isFleeing() ? null : enemyManager.getClosestSeed(position);
     boolean attractedToSeed = seedTarget != null;
 
     // Attack cooldown
@@ -175,8 +172,8 @@ public class Enemy extends Node {
     }
     Vector2 dir = movementTarget.cpy().sub(position).nor();
     if (scaredTimer > 0 && !fleeing) {
-    dir.scl(-1);
-}
+      dir.scl(-1);
+    }
 
     if (fleeing) { // Run directly away from the player, then de/respawn
       dir.x *= -1;
@@ -235,10 +232,10 @@ public class Enemy extends Node {
     }
 
     // Fleeing or scared enemies run faster
-if (isFleeing()) {
-    velocity.x *= 1.3F;
-    velocity.y *= 1.3F;
-}
+    if (isFleeing()) {
+      velocity.x *= 1.3F;
+      velocity.y *= 1.3F;
+    }
 
     float targetX = position.x + velocity.x * delta;
     float targetY = position.y + velocity.y * delta;
@@ -326,7 +323,8 @@ if (isFleeing()) {
     frame += 2 * Gdx.graphics.getDeltaTime();
 
     // Face the seed being chased, otherwise face the player
-    SeedProjectile seedTarget = isFleeing() ? null : ((EnemyManager) getParent()).getClosestSeed(position);
+    SeedProjectile seedTarget =
+        isFleeing() ? null : ((EnemyManager) getParent()).getClosestSeed(position);
     if (seedTarget != null) {
       updateFacing(seedTarget.position.x - position.x);
     } else if (target.position.x != position.x) {
@@ -341,8 +339,8 @@ if (isFleeing()) {
 
     // Fleeing enemies move away from the player, so their walk animation is mirrored
     if (isFleeing()) {
-    i = facingRight ? 0 : 1;
-}
+      i = facingRight ? 0 : 1;
+    }
 
     Sprite currentFrame = animations.get(i).getKeyFrame(frame);
     currentFrame.setScale(spriteScale);
@@ -409,18 +407,18 @@ if (isFleeing()) {
 
   public boolean isFleeing() {
     return fleeing || scaredTimer > 0;
-}
+  }
 
   public boolean isAngry() {
     return angry;
-}
+  }
 
-public void temporarilyScare() {
+  public void temporarilyScare() {
     scaredTimer = 5f;
     eatingSeed = null;
     seedEatTimeRemaining = 0f;
     velocity.setZero();
-}
+  }
 
   public void startFleeing() {
 

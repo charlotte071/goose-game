@@ -597,11 +597,11 @@ public class Player extends Node {
     }
   }
 
-  public boolean getKeyUsed(){
+  public boolean getKeyUsed() {
     return keyUsed;
   }
 
-  public void setKeyUsed(boolean value){
+  public void setKeyUsed(boolean value) {
     keyUsed = value;
   }
 

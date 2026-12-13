@@ -46,6 +46,8 @@ public class TileMapRenderer implements Disposable {
   private final GameStateManager stateManager;
 
   private final TextureAtlas atlas = new TextureAtlas("floorspritesheet/floorspritesheet.atlas");
+  private final Sprite borderBush = atlas.createSprite("floor", 19);
+  private final Sprite borderGrass = atlas.createSprite("floor", 9);
   private final Sprite snackstand = new Sprite(new Texture(Gdx.files.internal("snackstand.png")));
   private final Sprite keyStand = new Sprite(new Texture(Gdx.files.internal("keystand.png")));
   private final Sprite pickupItem1Sprite =
@@ -137,18 +139,28 @@ public class TileMapRenderer implements Disposable {
     int mapSize = map.getMapSizeInSquares();
     int tileSize = MapGenerator.TILE_SIZE;
 
-    int minTileX = Math.max(0, minX / tileSize);
-    int maxTileX = Math.min(mapSize - 1, maxX / tileSize);
-    int minTileY = Math.max(0, minY / tileSize);
-    int maxTileY = Math.min(mapSize - 1, maxY / tileSize);
+    int minTileX = Math.floorDiv(minX, tileSize);
+    int maxTileX = Math.floorDiv(maxX, tileSize);
+    int minTileY = Math.floorDiv(minY, tileSize);
+    int maxTileY = Math.floorDiv(maxY, tileSize);
 
-    if (minTileX > mapSize - 1 || minTileY > mapSize - 1 || maxTileX < 0 || maxTileY < 0) {
-      return; // Camera is entirely off map, so draw nothing. Should never happen in production.
-    }
-
+    // Draw all tiles in view
     // Draw all tiles in view
     for (int x = minTileX; x <= maxTileX; x++) {
       for (int y = minTileY; y <= maxTileY; y++) {
+
+        // Draw bushes outside the playable map
+        if (x < 0 || y < 0 || x >= mapSize || y >= mapSize) {
+
+          borderGrass.setPosition(x * tileSize, y * tileSize);
+          borderGrass.draw(batch);
+
+          borderBush.setPosition(x * tileSize, y * tileSize);
+          borderBush.draw(batch);
+
+          continue;
+        }
+
         switch (map.getTileAtSquare(x, y)) {
           case BUILDING -> {
             drawGrass(batch, x, y, mapSize);
@@ -167,9 +179,6 @@ public class TileMapRenderer implements Disposable {
           }
           case ESCAPE -> {
             drawGrass(batch, x, y, mapSize);
-            busStop.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
-            busStop.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);
-            busStop.draw(batch);
           }
           case DEFENCE_EVENT_TILE -> {
             drawGrass(batch, x, y, mapSize);
@@ -212,6 +221,13 @@ public class TileMapRenderer implements Disposable {
     }
 
     drawLargeBuildings(batch);
+    // Draw a bigger bus stop across a 3x3 tile area
+    TilePosition escape = map.getPoiTile(TileType.ESCAPE);
+
+    busStop.setPosition((escape.x() - 1) * tileSize, (escape.y() - 1) * tileSize);
+
+    busStop.setSize(tileSize * 3, tileSize * 3);
+    busStop.draw(batch);
   }
 
   // Need to check if all tiles in a building block are of type BUILDING, if so then draw the

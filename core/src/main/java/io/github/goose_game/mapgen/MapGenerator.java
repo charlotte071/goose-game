@@ -86,8 +86,9 @@ public class MapGenerator {
         int y;
         do {
           if (poi == TileType.ESCAPE) {
-            x = rng.nextBoolean() ? 0 : escapeTile;
-            y = rng.nextBoolean() ? 0 : escapeTile;
+            x = rng.nextBoolean() ? 1 : escapeTile - 1;
+            y = rng.nextBoolean() ? 1 : escapeTile - 1;
+
           } else { // if not escape tile
             x = 1 + rng.nextInt(escapeTile - 1);
             y = 1 + rng.nextInt(escapeTile - 1);

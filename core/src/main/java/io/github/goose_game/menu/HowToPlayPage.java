@@ -34,30 +34,29 @@ public class HowToPlayPage extends ScreenAdapter {
     this.stateManager = stateManager;
     this.skin = DefaultSkin.getSkin();
 
-
     // Page title
     Label title =
         new Label("How To Play", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
 
     // leaderboard
     Label[] leaderboardText = {
-      new Label("Movement: To move the character you can " +
-               "either use WASD OR Arrow Keys.", skin),
-      
-      new Label("Items: You begin with 5 items, and can obtain more " +
-               "items by dispersing geese with the baguette item. " + 
-               "To select an item press its corresponding number. " +
-               "To use the currently selected item left click on the keypad."
-               , skin),         
-
-      new Label("Key Item: The key item is only useable when the character " +
-               "is on top of the red keystand.", skin),
-
-      new Label("Winning: To win the game, first a score of 500 must be obtained. " +
-               "Once this score is surpassed, the escape bus stop must be found. " +
-               "This is located in one of the 4 corners of the map."
-               , skin)
-
+      new Label(
+          "Movement: To move the character you can " + "either use WASD OR Arrow Keys.", skin),
+      new Label(
+          "Items: You begin with 5 items, and can obtain more "
+              + "items by dispersing geese with the baguette item. "
+              + "To select an item press its corresponding number. "
+              + "To use the currently selected item left click on the keypad.",
+          skin),
+      new Label(
+          "Key Item: The key item is only useable when the character "
+              + "is on top of the red keystand.",
+          skin),
+      new Label(
+          "Winning: To win the game, first a score of 500 must be obtained. "
+              + "Once this score is surpassed, the escape bus stop must be found. "
+              + "This is located in one of the 4 corners of the map.",
+          skin)
     };
 
     // Back button
@@ -121,6 +120,4 @@ public class HowToPlayPage extends ScreenAdapter {
     stage.dispose();
     skin.dispose();
   }
-
-
 }
