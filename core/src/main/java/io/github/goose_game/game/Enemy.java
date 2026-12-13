@@ -11,6 +11,8 @@ import com.badlogic.gdx.utils.Array;
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.utils.Node;
+
+import java.util.ArrayList;
 import java.util.function.Consumer;
 
 /**

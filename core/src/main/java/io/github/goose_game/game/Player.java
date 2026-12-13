@@ -52,6 +52,7 @@ public class Player extends Node {
   private float buildingTimer = 0f;
   private float kickedOutTimer = 0f;
   private final Vector2 buildingEntrance = new Vector2();
+  private boolean keyUsed = false;
 
   private boolean activateStick = false;
   private int buildingEventScore = 0;
@@ -589,10 +590,19 @@ public class Player extends Node {
       inventory.getPlayerInventory()[itemSlot].collect(this);
     }
     keysCounter--;
+    keyUsed = true;
 
     if (keysCounter == 0) {
       inventory.getPlayerInventory()[9].setInventoryState();
     }
+  }
+
+  public boolean getKeyUsed(){
+    return keyUsed;
+  }
+
+  public void setKeyUsed(boolean value){
+    keyUsed = value;
   }
 
   public void setKeyCardCounter(int value) {

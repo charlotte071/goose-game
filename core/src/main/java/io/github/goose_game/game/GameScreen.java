@@ -67,6 +67,7 @@ public class GameScreen extends ScreenAdapter {
   private final Stage hudStage = new Stage(new ScreenViewport());
 
   private final Label timerLabel;
+  private final Label scoreBoostLabel;
   private final Label scoreLabel;
   private final Label seedsLabel;
   private final Label swingLabel;
@@ -79,6 +80,9 @@ public class GameScreen extends ScreenAdapter {
   private final Table[] inventorySlots = new Table[INVENTORY_SLOT_COUNT];
   private final Label[] inventoryQuantityLabels = new Label[INVENTORY_SLOT_COUNT];
   private final Label[] inventoryPositionLabels = new Label[INVENTORY_SLOT_COUNT];
+  private float scoreBoostLabelCounter = 0f;
+  private boolean isScoreBoostLabel = false;
+  private boolean firstBuilding = true;
 
   private final ArrayList<ScorePopup> scorePopups = new ArrayList<>();
 
@@ -136,6 +140,7 @@ public class GameScreen extends ScreenAdapter {
 
     // Initialise HUD elements
     timerLabel = new Label("", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
+    scoreBoostLabel = new Label("", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     scoreLabel =
         new Label(
             "Score: 0/" + ESCAPE_SCORE, new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
@@ -170,6 +175,12 @@ public class GameScreen extends ScreenAdapter {
     timerTable.top();
     timerTable.add(timerLabel).padTop(12);
     hudStage.addActor(timerTable);
+
+    Table scoreBoostTable = new Table();
+    scoreBoostTable.setFillParent(true);
+    scoreBoostTable.top();
+    scoreBoostTable.add(scoreBoostLabel).padTop(100);
+    hudStage.addActor(scoreBoostTable);
 
     Table scoreTable = new Table();
     scoreTable.setFillParent(true);
@@ -447,6 +458,9 @@ public class GameScreen extends ScreenAdapter {
     int points = enemy.getDispersalScore();
     enemyManager.incrementGeeseDispersed();
     score += points;
+    if (points == 50){
+      updateScoreBoostLabel(points, 2);
+    }
     updateScoreLabel();
     scorePopups.add(new ScorePopup("+" + points, enemy.position.x, enemy.position.y));
   }
@@ -463,6 +477,13 @@ public class GameScreen extends ScreenAdapter {
     if (earnedPoints > 0) {
       score += earnedPoints;
       score += player.getBuildingEventScore();
+      if (player.getBuildingEventScore() != 0){
+        if (firstBuilding){
+          eventsEncountered ++;
+          firstBuilding = false;
+        }
+        updateScoreBoostLabel(player.getBuildingEventScore(), 3);
+      }
       score = Math.max(score, 0);
       player.setBuildingEventScore(0);
       updateScoreLabel();
@@ -478,6 +499,39 @@ public class GameScreen extends ScreenAdapter {
             + score
             + " / "
             + ESCAPE_SCORE); // player knows how many points they need to escape
+  }
+
+  private void updateScoreBoostLabel(int score, int event){
+    if (event == 1){
+      scoreBoostLabel.setText("Snack Stand Defended: +" + score);
+    }
+
+    if (event == 2){
+      scoreBoostLabel.setText("Large Goose Dispersed: +" + score);
+    }
+
+    if (event == 3){
+      if (score == 50){
+        scoreBoostLabel.setText("Building entered safely: +" + score);
+      }
+      else {
+        scoreBoostLabel.setText("You are stuck:" + score);
+      }
+    }
+
+    if (event == 4){
+      scoreBoostLabel.setText("Key Used: +" + score);
+      System.out.println("key event");
+    }
+
+    if (event == 5){
+      scoreBoostLabel.setText("Golden Goose Triggered: +" + score);
+    }
+
+    scoreBoostLabelCounter = 2f;
+    isScoreBoostLabel = true;
+
+
   }
 
   /**
@@ -505,6 +559,18 @@ public class GameScreen extends ScreenAdapter {
    * @param delta time elapsed since the last frame, in seconds
    */
   private void update(float delta) {
+
+    if (isScoreBoostLabel){
+      if (scoreBoostLabelCounter > 0) {
+        scoreBoostLabelCounter -= delta;
+      }
+      else{
+        isScoreBoostLabel = false;
+        scoreBoostLabel.setText("");
+      }
+    }
+
+
 
     Player player = (Player) root.get_child("player");
 
@@ -559,12 +625,7 @@ public class GameScreen extends ScreenAdapter {
       if (towerDefenceEventSpawned
           && !towerDefenceXpAwarded
           && enemyManager.numAngryGeesePresent == 0) {
-        attackMessageTime = ATTACK_MESSAGE_DURATION_SECONDS;
-        attackTitle.setText("Snack stand defended!");
-        attackLabel.setText("+50 bonus xp");
-        attackTitle.setVisible(true);
-        attackLabel.setVisible(true);
-        showAttackLabel = true;
+        updateScoreBoostLabel(50, 1);
 
         score += 50;
         towerDefenceXpAwarded = true;
@@ -577,6 +638,16 @@ public class GameScreen extends ScreenAdapter {
         eventsEncountered++;
         map.setTileAtPixel((int) player.position.x, (int) player.position.y, TileType.GRASS);
         enemyManager.spawnGoldenGoose();
+        updateScoreBoostLabel(25, 5);
+        score += 25;
+        updateScoreLabel();
+      }
+
+      if (player.getKeyUsed()){
+        updateScoreBoostLabel(25, 4);
+        score += 25;
+        updateScoreLabel();
+        player.setKeyUsed(false);
       }
 
       boolean atEvent4 =
@@ -588,8 +659,9 @@ public class GameScreen extends ScreenAdapter {
           keyStandVisited = true;
         }
         player.setKeyStand(true);
-        // Code for event 4 action
-      } else {
+      } 
+      
+      else {
         player.setKeyStand(false);
       }
 
@@ -620,7 +692,6 @@ public class GameScreen extends ScreenAdapter {
 
           lectureLabel.setText(
               "You got stopped by a lecture!\n"
-                  + "-50 points\n"
                   + (int) Math.ceil(player.getStuckTimer())
                   + " seconds remaining");
 
@@ -703,7 +774,7 @@ public class GameScreen extends ScreenAdapter {
   private void updateEventsLabel() {
     if (eventsEncountered != displayedEventsEncountered) {
       displayedEventsEncountered = eventsEncountered;
-      eventsLabel.setText("Events Encountered: " + eventsEncountered + "/2");
+      eventsLabel.setText("Events Encountered: " + eventsEncountered + "/5");
     }
   }
 
@@ -755,8 +826,8 @@ public class GameScreen extends ScreenAdapter {
       score += 50;
       playerAchievements[1] = "Game completed in less than 2 minutes+50";
     }
-
-    if (remainingTime < 60 && player.getHealth() > 0) {
+    
+    if (remainingTime < 60 && ((Player) root.get_child("player")).getHealth() > 0) {
       score -= 50;
       playerAchievements[2] = "Game completed in more than 4 minutes -50";
     }
