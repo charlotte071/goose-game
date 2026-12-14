@@ -9,7 +9,6 @@ import io.github.goose_game.utils.Node;
 /** Represents an item which can be picked up by the player. */
 public abstract class Pickup extends Node {
   protected final Player player;
-  private float elapsed;
 
   /**
    * Constructs a new {@code Pickup} instance.
@@ -38,7 +37,6 @@ public abstract class Pickup extends Node {
 
   @Override
   public void update(float deltaTime) {
-    elapsed += deltaTime;
     position.y = (float) Math.sin(Gdx.graphics.getFrameId() * 0.01f) * 0.01f + position.y;
 
     super.update(deltaTime);

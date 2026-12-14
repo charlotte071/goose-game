@@ -4,7 +4,6 @@ public abstract class Achievement {
   String achievementName;
   int points;
   boolean playerCollected;
-  ;
 
   public Achievement(String achievementName, int points) {
     this.achievementName = achievementName;
