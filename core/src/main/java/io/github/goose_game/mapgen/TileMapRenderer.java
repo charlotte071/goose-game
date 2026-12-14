@@ -5,9 +5,11 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Disposable;
 import io.github.goose_game.state.GameStateManager;
 import java.util.Arrays;
@@ -63,6 +65,12 @@ public class TileMapRenderer implements Disposable {
   private final Texture busStopTexture = new Texture(Gdx.files.internal("Busstop.png"));
   private final Sprite busStop = new Sprite(busStopTexture);
 
+  // Animated water
+  private final Texture waterTexture = new Texture(Gdx.files.internal("water-sheet.png"));
+  private final Animation<TextureRegion> waterAnimation;
+  private float waterTime = 0f;
+  private final Sprite waterBase = atlas.createSprite("floor", 3);
+
   // buildingChoices is a 2D array that stores the index of the building texture to use for each
   // building block
   private static final int BUILDING_COUNT = 8;
@@ -98,6 +106,27 @@ public class TileMapRenderer implements Disposable {
     }
     assignBuildingChoices();
 
+    waterTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+
+    // Split the sprite sheet into 32x32 frames
+    TextureRegion[][] waterSheet = TextureRegion.split(waterTexture, 32, 32);
+
+    // Store all 32 frames
+    TextureRegion[] waterFrames = new TextureRegion[32];
+
+    int frameIndex = 0;
+
+    for (int row = 0; row < 4; row++) {
+      for (int col = 0; col < 8; col++) {
+        waterFrames[frameIndex] = waterSheet[row][col];
+        frameIndex++;
+      }
+    }
+
+    // loop animation for water, with a frame duration of 0.08 seconds
+    waterAnimation = new Animation<>(0.08f, waterFrames);
+    waterAnimation.setPlayMode(Animation.PlayMode.LOOP);
+
     atlas
         .getTextures()
         .forEach(
@@ -122,6 +151,8 @@ public class TileMapRenderer implements Disposable {
    * @param camera the camera whose view determines which tiles are drawn
    */
   public void render(Batch batch, OrthographicCamera camera) {
+    // Update water animation timer
+    waterTime += Gdx.graphics.getDeltaTime();
     // Calculate which tiles are in view to avoid drawing ones that are off screen
     float camX = camera.position.x;
     float camY = camera.position.y;
@@ -335,10 +366,16 @@ public class TileMapRenderer implements Disposable {
   }
 
   public void drawWater(Batch batch, int x, int y, int mapSize) {
-    int index = 3;
-    Sprite water = atlas.createSprite("floor", index);
-    water.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);
-    water.draw(batch);
+
+    int tileSize = MapGenerator.TILE_SIZE;
+    waterBase.setPosition(x * tileSize, y * tileSize);
+    waterBase.draw(batch);
+
+    // Get the current animation frame
+    TextureRegion currentFrame = waterAnimation.getKeyFrame(waterTime);
+
+    // Draw animated ripples
+    batch.draw(currentFrame, x * tileSize, y * tileSize, tileSize, tileSize);
   }
 
   /** Disposes the texture used to draw tiles. The renderer must not be used afterwards. */
@@ -346,6 +383,7 @@ public class TileMapRenderer implements Disposable {
   public void dispose() {
     pixel.dispose();
     busStopTexture.dispose();
+    waterTexture.dispose();
     for (Texture texture : buildingTextures) {
       texture.dispose();
     }

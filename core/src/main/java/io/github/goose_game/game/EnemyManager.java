@@ -1,6 +1,11 @@
 package io.github.goose_game.game;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import io.github.goose_game.game.items.FreezeItem;
 import io.github.goose_game.mapgen.MapGenerator;
@@ -21,6 +26,10 @@ import java.util.function.Consumer;
 public class EnemyManager extends Node {
 
   private final TextureAtlas atlas;
+  //  flying animation for geese
+  private final Texture flyingTexture = new Texture(Gdx.files.internal("GooseFlyLeft.png"));
+
+  private final Animation<Sprite> flyingAnimation;
   private final Player player;
   private final TileMap map;
   private final Random rng;
@@ -64,6 +73,19 @@ public class EnemyManager extends Node {
   public EnemyManager(
       TextureAtlas atlas, Player player, TileMap map, Consumer<Enemy> onEnemyDispersed) {
     this.atlas = atlas;
+    flyingTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+
+    TextureRegion[][] flyingSheet = TextureRegion.split(flyingTexture, 32, 32);
+
+    Sprite[] flyingFrames = new Sprite[8];
+
+    for (int i = 0; i < 8; i++) {
+      flyingFrames[i] = new Sprite(flyingSheet[0][i]);
+    }
+
+    // Create looping flying animation
+    flyingAnimation = new Animation<>(0.08f, flyingFrames);
+    flyingAnimation.setPlayMode(Animation.PlayMode.LOOP);
     this.player = player;
     this.map = map;
     this.rng = new Random(map.seed);
@@ -400,5 +422,13 @@ public class EnemyManager extends Node {
     }
     pendingPickups.clear();
     super.update(delta);
+  }
+
+  public Sprite getFlyingFrame(float time) {
+    return flyingAnimation.getKeyFrame(time);
+  }
+
+  public void disposeFlyingTexture() {
+    flyingTexture.dispose();
   }
 }

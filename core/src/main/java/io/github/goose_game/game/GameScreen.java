@@ -801,6 +801,7 @@ public class GameScreen extends ScreenAdapter {
     seedTexture.dispose();
     hudStage.dispose();
     renderer.dispose();
+    enemyManager.disposeFlyingTexture();
 
     ((Player) root.get_child("player")).disposeForceFieldTexture();
     ((FoghornItem) playerInventory.getPlayerInventory()[2]).dispose();

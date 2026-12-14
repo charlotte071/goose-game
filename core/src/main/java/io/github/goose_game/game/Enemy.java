@@ -10,6 +10,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
+import io.github.goose_game.mapgen.TileType;
 import io.github.goose_game.utils.Node;
 import java.util.function.Consumer;
 
@@ -36,6 +37,7 @@ public class Enemy extends Node {
 
   private Array<Animation<Sprite>> animations;
   private float frame;
+  private float flyingTime = 0f;
 
   float damage;
   int attackCounter;
@@ -325,30 +327,70 @@ public class Enemy extends Node {
     // Face the seed being chased, otherwise face the player
     SeedProjectile seedTarget =
         isFleeing() ? null : ((EnemyManager) getParent()).getClosestSeed(position);
+
     if (seedTarget != null) {
       updateFacing(seedTarget.position.x - position.x);
     } else if (target.position.x != position.x) {
       facingRight = target.position.x > position.x;
     }
 
-    // Pick the correct animation
-    i = facingRight ? 1 : 0;
-    if (!isFleeing() && attackCounter != 0) {
-      i += 2;
+    // Check whether the goose is over water
+    boolean overWater =
+        position.x >= 0
+            && position.x < MapGenerator.MAP_SIZE
+            && position.y >= 0
+            && position.y < MapGenerator.MAP_SIZE
+            && map.getTileAtPixel((int) position.x, (int) position.y) == TileType.WATER;
+
+    Sprite currentFrame;
+    float flyingHeight = 0f;
+
+    if (overWater) {
+
+      // Update flying animation
+      flyingTime += Gdx.graphics.getDeltaTime();
+
+      EnemyManager enemyManager = (EnemyManager) getParent();
+
+      currentFrame = enemyManager.getFlyingFrame(flyingTime);
+
+      // Mirror the sprite when flying right
+      boolean flyRight = isFleeing() ? !facingRight : facingRight;
+
+      currentFrame.setFlip(flyRight, false);
+
+      // Raise the goose above the water
+      flyingHeight = 6f;
+
+    } else {
+
+      // Reset flying animation when back on land
+      flyingTime = 0f;
+
+      // Existing walking and attacking animations
+      i = facingRight ? 1 : 0;
+
+      if (!isFleeing() && attackCounter != 0) {
+        i += 2;
+      }
+
+      // Mirror fleeing geese
+      if (isFleeing()) {
+        i = facingRight ? 0 : 1;
+      }
+
+      currentFrame = animations.get(i).getKeyFrame(frame);
     }
 
-    // Fleeing enemies move away from the player, so their walk animation is mirrored
-    if (isFleeing()) {
-      i = facingRight ? 0 : 1;
-    }
-
-    Sprite currentFrame = animations.get(i).getKeyFrame(frame);
     currentFrame.setScale(spriteScale);
+
     currentFrame.setPosition(
         position.x - currentFrame.getWidth() * spriteScale / 2,
-        position.y - currentFrame.getHeight() * spriteScale / 2);
+        position.y - currentFrame.getHeight() * spriteScale / 2 + flyingHeight);
 
+    // Preserve golden and red goose colours
     currentFrame.setColor(golden ? Color.GOLD : angry ? Color.RED : Color.WHITE);
+
     currentFrame.draw(batch);
 
     for (Node child : children.values()) {
