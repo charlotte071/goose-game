@@ -186,7 +186,7 @@ public class Enemy extends Node {
           || position.y - target.position.y > 320
           || position.y - target.position.y < -320) {
         if (despawnOnDefeat) {
-          delete_self();
+          unlink();
           return;
         }
         fleeing = false;

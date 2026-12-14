@@ -46,7 +46,7 @@ public class Effect extends Node {
   public void update(float delta) {
     stateTime += delta;
     if (animation.isAnimationFinished(stateTime)) {
-      delete_self();
+      unlink();
       return;
     }
     super.update(delta);
