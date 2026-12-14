@@ -40,16 +40,11 @@ import java.util.ArrayList;
 import java.util.Iterator;
 
 /**
- * Main gameplay screen, which owns the scene graph (player, enemies, weapons),
- * the world camera,
- * and the HUD (timer, score, attack warning, health bar), and drives the 5
- * minute survival round.
+ * Main gameplay screen, which owns the scene graph (player, enemies, weapons), the world camera,
+ * and the HUD (timer, score, attack warning, health bar), and drives the 5 minute survival round.
  *
- * <p>
- * The round is won by surviving until the timer reaches zero, or lost if the
- * player's health
- * reaches zero. Halfway through the round a large enemy spawns. Win, lose and
- * pause transitions are
+ * <p>The round is won by surviving until the timer reaches zero, or lost if the player's health
+ * reaches zero. Halfway through the round a large enemy spawns. Win, lose and pause transitions are
  * delegated to the {@link GameStateManager}.
  */
 public class GameScreen extends ScreenAdapter {
@@ -128,12 +123,11 @@ public class GameScreen extends ScreenAdapter {
   private final ShapeRenderer debugShapeRenderer = new ShapeRenderer();
 
   /**
-   * Creates the game screen, builds the HUD, and sets up the player, enemy
-   * manager and weapon.
+   * Creates the game screen, builds the HUD, and sets up the player, enemy manager and weapon.
    *
-   * @param game         application instance providing the shared sprite batch
+   * @param game application instance providing the shared sprite batch
    * @param stateManager the current {@link GameStateManager} instance
-   * @param map          the generated map of the game
+   * @param map the generated map of the game
    */
   public GameScreen(Main game, GameStateManager stateManager, TileMap map) {
     this.stateManager = stateManager;
@@ -146,26 +140,32 @@ public class GameScreen extends ScreenAdapter {
     // Initialise HUD elements
     timerLabel = new Label("", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
     scoreBoostLabel = new Label("", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
-    scoreLabel = new Label(
-        "Score: 0/" + ESCAPE_SCORE, new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    scoreLabel =
+        new Label(
+            "Score: 0/" + ESCAPE_SCORE, new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     seedsLabel = new Label("Seeds: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     seedsLabel.setVisible(false);
-    swingLabel = new Label("Baguette Swipes: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
-    eventsLabel = new Label(
-        "Events Encountered: 0/5", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
-    freezeLabel = new Label(
-        "Freeze Rays: 0   (Left to activate, F to use)",
-        new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    swingLabel =
+        new Label("Baguette Swipes: 0", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    eventsLabel =
+        new Label(
+            "Events Encountered: 0/5", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    freezeLabel =
+        new Label(
+            "Freeze Rays: 0   (Left to activate, F to use)",
+            new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     freezeLabel.setVisible(false);
-    attackTitle = new Label(
-        "Escape the university campus!",
-        new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
+    attackTitle =
+        new Label(
+            "Escape the university campus!",
+            new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
     attackTitle.setAlignment(Align.center);
-    attackLabel = new Label(
-        "Press 1 to equip your baguette or 2 to equip seeds. "
-            + "press left click to use your equipped item!"
-            + "Earn enough points and reach the bus stop to escape!",
-        new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
+    attackLabel =
+        new Label(
+            "Press 1 to equip your baguette or 2 to equip seeds. "
+                + "press left click to use your equipped item!"
+                + "Earn enough points and reach the bus stop to escape!",
+            new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     attackLabel.setWrap(true);
     attackLabel.setAlignment(Align.center);
 
@@ -262,8 +262,9 @@ public class GameScreen extends ScreenAdapter {
       if (i == 9) {
         slotLabel = new Label("0", new Label.LabelStyle(skin.getFont("small"), Color.WHITE));
       } else {
-        slotLabel = new Label(
-            String.valueOf(i + 1), new Label.LabelStyle(skin.getFont("small"), Color.WHITE));
+        slotLabel =
+            new Label(
+                String.valueOf(i + 1), new Label.LabelStyle(skin.getFont("small"), Color.WHITE));
         slotLabel.setAlignment(Align.center);
         slotLabel.setVisible(true);
       }
@@ -296,8 +297,8 @@ public class GameScreen extends ScreenAdapter {
       texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
     }
 
-    this.stickAttackTexture = new Animation<>(1, atlas.createSprites("sheet_6_katana_slash"),
-        Animation.PlayMode.NORMAL);
+    this.stickAttackTexture =
+        new Animation<>(1, atlas.createSprites("sheet_6_katana_slash"), Animation.PlayMode.NORMAL);
 
     float spawnX = map.getSpawnPosition().x;
     float spawnY = map.getSpawnPosition().y;
@@ -314,8 +315,9 @@ public class GameScreen extends ScreenAdapter {
     this.root.get_child("player").add_child("seed_weapon", seedWeapon);
 
     // Spawn enemies
-    enemyManager = new EnemyManager(
-        atlas, (Player) this.root.get_child("player"), map, this::onEnemyDispersed);
+    enemyManager =
+        new EnemyManager(
+            atlas, (Player) this.root.get_child("player"), map, this::onEnemyDispersed);
     this.root.add_child("enemyManager", enemyManager);
 
     // Initialise camera
@@ -342,9 +344,11 @@ public class GameScreen extends ScreenAdapter {
 
     float mapSize = MapGenerator.MAP_SIZE;
 
-    camera.position.x = MathUtils.clamp(camera.position.x, halfWidth - border, mapSize - halfWidth + border);
+    camera.position.x =
+        MathUtils.clamp(camera.position.x, halfWidth - border, mapSize - halfWidth + border);
 
-    camera.position.y = MathUtils.clamp(camera.position.y, halfHeight - border, mapSize - halfHeight + border);
+    camera.position.y =
+        MathUtils.clamp(camera.position.y, halfHeight - border, mapSize - halfHeight + border);
 
     viewport.apply();
     batch.setProjectionMatrix(viewport.getCamera().combined);
@@ -380,14 +384,14 @@ public class GameScreen extends ScreenAdapter {
       case 0 -> "-";
       case 1 -> String.valueOf(seedWeapon.getAmmo());
       case 2 ->
-        String.valueOf(
-            ((FoghornItem) playerInventory.getPlayerInventory()[2]).getActivationLeft());
+          String.valueOf(
+              ((FoghornItem) playerInventory.getPlayerInventory()[2]).getActivationLeft());
       case 3 ->
-        String.valueOf(
-            ((TeleportItem) playerInventory.getPlayerInventory()[3]).getActivationLeft());
+          String.valueOf(
+              ((TeleportItem) playerInventory.getPlayerInventory()[3]).getActivationLeft());
       case 4 ->
-        String.valueOf(
-            ((ForceFieldItem) playerInventory.getPlayerInventory()[4]).getActivationLeft());
+          String.valueOf(
+              ((ForceFieldItem) playerInventory.getPlayerInventory()[4]).getActivationLeft());
       case 5 -> String.valueOf(enemyManager.getFreezeRayCounter());
       case 6 -> String.valueOf(player.getBoatCounter());
       case 7 -> String.valueOf(player.getKeyCardCounter());
@@ -558,9 +562,7 @@ public class GameScreen extends ScreenAdapter {
   /**
    * Advances the game by one frame
    *
-   * <p>
-   * Handles the debug toggle and pause key, updates the timer, score, the large
-   * enemy event,
+   * <p>Handles the debug toggle and pause key, updates the timer, score, the large enemy event,
    * scene nodes, win/lose checks and the camera.
    *
    * @param delta time elapsed since the last frame, in seconds
@@ -637,7 +639,8 @@ public class GameScreen extends ScreenAdapter {
       }
 
       // Check if a hidden event should be activated
-      boolean atEvent3 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT3;
+      boolean atEvent3 =
+          map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT3;
       if (atEvent3) {
         eventsEncountered++;
         map.setTileAtPixel((int) player.position.x, (int) player.position.y, TileType.GRASS);
@@ -654,8 +657,9 @@ public class GameScreen extends ScreenAdapter {
         player.setKeyUsed(false);
       }
 
-      boolean atEvent4 = map.getTileAtPixel((int) player.position.x,
-          (int) player.position.y) == TileType.KEY_CHECKPOINT_EVENT;
+      boolean atEvent4 =
+          map.getTileAtPixel((int) player.position.x, (int) player.position.y)
+              == TileType.KEY_CHECKPOINT_EVENT;
       if (atEvent4) {
         if (!keyStandVisited) {
           eventsEncountered++;
@@ -666,7 +670,8 @@ public class GameScreen extends ScreenAdapter {
         player.setKeyStand(false);
       }
 
-      boolean atEvent5 = map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT5;
+      boolean atEvent5 =
+          map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT5;
       if (atEvent5) {
         eventsEncountered++;
         map.setTileAtPixel((int) player.position.x, (int) player.position.y, TileType.GRASS);
@@ -710,10 +715,11 @@ public class GameScreen extends ScreenAdapter {
 
         float halfSize = MapGenerator.TILE_SIZE * 1.5f;
 
-        boolean atEscapeTile = player.position.x >= escapePosition.x - halfSize
-            && player.position.x < escapePosition.x + halfSize
-            && player.position.y >= escapePosition.y - halfSize
-            && player.position.y < escapePosition.y + halfSize;
+        boolean atEscapeTile =
+            player.position.x >= escapePosition.x - halfSize
+                && player.position.x < escapePosition.x + halfSize
+                && player.position.y >= escapePosition.y - halfSize
+                && player.position.y < escapePosition.y + halfSize;
 
         if (player.getHealth() <= 0) {
           stateManager.lose(this);
@@ -728,16 +734,16 @@ public class GameScreen extends ScreenAdapter {
 
   private void updateSelectedSlot() {
     int[] numberKeys = {
-        Input.Keys.NUM_1,
-        Input.Keys.NUM_2,
-        Input.Keys.NUM_3,
-        Input.Keys.NUM_4,
-        Input.Keys.NUM_5,
-        Input.Keys.NUM_6,
-        Input.Keys.NUM_7,
-        Input.Keys.NUM_8,
-        Input.Keys.NUM_9,
-        Input.Keys.NUM_0
+      Input.Keys.NUM_1,
+      Input.Keys.NUM_2,
+      Input.Keys.NUM_3,
+      Input.Keys.NUM_4,
+      Input.Keys.NUM_5,
+      Input.Keys.NUM_6,
+      Input.Keys.NUM_7,
+      Input.Keys.NUM_8,
+      Input.Keys.NUM_9,
+      Input.Keys.NUM_0
     };
     for (int i = 0; i < numberKeys.length; i++) {
       if (Gdx.input.isKeyJustPressed(numberKeys[i])) {

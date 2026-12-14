@@ -16,29 +16,21 @@ import java.util.Arrays;
 import java.util.Random;
 
 /**
- * Draws a {@link TileMap} as flat coloured squares, one per tile, as a
- * placeholder until real tile
+ * Draws a {@link TileMap} as flat coloured squares, one per tile, as a placeholder until real tile
  * artwork exists.
  *
- * <p>
- * Only the tiles inside the camera's view are drawn each frame, so the cost
- * depends on the size
+ * <p>Only the tiles inside the camera's view are drawn each frame, so the cost depends on the size
  * of the window and not on the size of the map.
  *
- * <p>
- * This renderer owns a native {@link Texture}, so {@link #dispose()} must be
- * called when it is
- * no longer needed. The {@link Batch} it draws with belongs to the caller and
- * is not disposed here.
+ * <p>This renderer owns a native {@link Texture}, so {@link #dispose()} must be called when it is
+ * no longer needed. The {@link Batch} it draws with belongs to the caller and is not disposed here.
  */
 public class TileMapRenderer implements Disposable {
 
   /** The map to draw. */
   private final TileMap map;
 
-  /**
-   * The game's state manager instance, used to trigger the tower defence event.
-   */
+  /** The game's state manager instance, used to trigger the tower defence event. */
   private final GameStateManager stateManager;
 
   private final TextureAtlas atlas = new TextureAtlas("floorspritesheet/floorspritesheet.atlas");
@@ -46,10 +38,13 @@ public class TileMapRenderer implements Disposable {
   private final Sprite borderGrass = atlas.createSprite("floor", 9);
   private final Sprite snackstand = new Sprite(new Texture(Gdx.files.internal("snackstand.png")));
   private final Sprite keyStand = new Sprite(new Texture(Gdx.files.internal("keystand.png")));
-  private final Sprite pickupItem1Sprite = new Sprite(new Texture(Gdx.files.internal("FreezeRay.png")));
+  private final Sprite pickupItem1Sprite =
+      new Sprite(new Texture(Gdx.files.internal("FreezeRay.png")));
   private final Sprite pickupItem2Sprite = new Sprite(new Texture(Gdx.files.internal("Boat.png")));
-  private final Sprite pickupItem3Sprite = new Sprite(new Texture(Gdx.files.internal("keycard.png")));
-  private final Sprite pickupItem4Sprite = new Sprite(new Texture(Gdx.files.internal("coffee.png")));
+  private final Sprite pickupItem3Sprite =
+      new Sprite(new Texture(Gdx.files.internal("keycard.png")));
+  private final Sprite pickupItem4Sprite =
+      new Sprite(new Texture(Gdx.files.internal("coffee.png")));
   private final Sprite pickupItem5Sprite = new Sprite(new Texture(Gdx.files.internal("keys.png")));
 
   // Draws the bus stop sprite for the escape tile
@@ -69,19 +64,15 @@ public class TileMapRenderer implements Disposable {
   private final Sprite[] buildingSprites = new Sprite[BUILDING_COUNT];
   private int[][] buildingChoices;
 
-  /**
-   * A 1x1 white texture, which is tinted and stretched to draw each tile as a
-   * solid square.
-   */
+  /** A 1x1 white texture, which is tinted and stretched to draw each tile as a solid square. */
   private final Texture pixel;
 
   /**
    * Creates a renderer for the given map.
    *
-   * <p>
-   * Must be called after libGDX has started, as it creates a texture.
+   * <p>Must be called after libGDX has started, as it creates a texture.
    *
-   * @param map          the map to draw
+   * @param map the map to draw
    * @param stateManager the current {@link GameStateManager} instance
    */
   public TileMapRenderer(TileMap map, GameStateManager stateManager) {
@@ -125,7 +116,8 @@ public class TileMapRenderer implements Disposable {
     atlas
         .getTextures()
         .forEach(
-            texture -> texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest));
+            texture ->
+                texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest));
 
     Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
     pm.setColor(Color.WHITE);
@@ -137,15 +129,11 @@ public class TileMapRenderer implements Disposable {
   /**
    * Draws every tile that is inside the camera's view.
    *
-   * <p>
-   * Must be called between {@link Batch#begin()} and {@link Batch#end()}, and
-   * with the batch's
-   * projection matrix already set to the camera's, so that tile positions are
-   * interpreted as world
-   * coordinates. Call it before drawing entities so that they appear on top of
-   * the tiles.
+   * <p>Must be called between {@link Batch#begin()} and {@link Batch#end()}, and with the batch's
+   * projection matrix already set to the camera's, so that tile positions are interpreted as world
+   * coordinates. Call it before drawing entities so that they appear on top of the tiles.
    *
-   * @param batch  the batch to draw with
+   * @param batch the batch to draw with
    * @param camera the camera whose view determines which tiles are drawn
    */
   public void render(Batch batch, OrthographicCamera camera) {
@@ -286,7 +274,9 @@ public class TileMapRenderer implements Disposable {
     Random random = new Random();
     int tilesPerBlock = MapGenerator.BLOCK_SIZE / MapGenerator.TILE_SIZE;
     int blocksPerSide = map.getMapSizeInSquares() / tilesPerBlock;
-    buildingChoices = new int[blocksPerSide][blocksPerSide]; // maps building block coords to index of building tetxure
+    buildingChoices =
+        new int[blocksPerSide]
+            [blocksPerSide]; // maps building block coords to index of building tetxure
 
     for (int[] row : buildingChoices) {
       Arrays.fill(
@@ -378,10 +368,7 @@ public class TileMapRenderer implements Disposable {
     batch.draw(currentFrame, x * tileSize, y * tileSize, tileSize, tileSize);
   }
 
-  /**
-   * Disposes the texture used to draw tiles. The renderer must not be used
-   * afterwards.
-   */
+  /** Disposes the texture used to draw tiles. The renderer must not be used afterwards. */
   @Override
   public void dispose() {
     pixel.dispose();
