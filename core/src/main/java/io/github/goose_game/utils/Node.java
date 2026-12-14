@@ -77,7 +77,8 @@ public class Node {
     children.put(id, entity);
   }
 
-  public void delete_self() {
+  /** Removes this child from its parent's children. */
+  public void unlink() {
     getParent().children.remove(key, this);
   }
 

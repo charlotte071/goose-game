@@ -62,7 +62,7 @@ public class SeedProjectile extends Node {
   public void consume() {
     if (!consumed) {
       consumed = true;
-      delete_self();
+      unlink();
     }
   }
 }

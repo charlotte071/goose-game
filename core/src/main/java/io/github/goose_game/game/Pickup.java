@@ -42,7 +42,7 @@ public abstract class Pickup extends Node {
     super.update(deltaTime);
 
     if (overlaps(player) && collect()) {
-      delete_self();
+      unlink();
     }
   }
 
