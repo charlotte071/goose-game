@@ -43,7 +43,6 @@ public class Enemy extends Node {
   int attackCounter;
   int attackDelay;
   boolean fleeing = false;
-  private int i = 0;
   private boolean facingRight = true;
   private SeedProjectile eatingSeed;
   private float seedEatTimeRemaining;
@@ -363,12 +362,11 @@ public class Enemy extends Node {
       flyingHeight = 6f;
 
     } else {
-
       // Reset flying animation when back on land
       flyingTime = 0f;
 
       // Existing walking and attacking animations
-      i = facingRight ? 1 : 0;
+      int i = facingRight ? 1 : 0;
 
       if (!isFleeing() && attackCounter != 0) {
         i += 2;

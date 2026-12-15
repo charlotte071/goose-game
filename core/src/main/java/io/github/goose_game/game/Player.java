@@ -33,7 +33,7 @@ public class Player extends Node {
   private Array<Animation<Sprite>> running;
   private Array<Animation<Sprite>> idle;
   private float frame;
-  int i = 0;
+  int facingIndex = 0;
   Camera camera;
   private boolean boatActive = false;
   private boolean canFreeze = false;
@@ -441,22 +441,22 @@ public class Player extends Node {
 
     frame += 2 * Gdx.graphics.getDeltaTime();
     if (velocity.x > 0.02f) {
-      i = 1;
+      facingIndex = 1;
     } else if (velocity.x < -0.02f) {
-      i = 0;
+      facingIndex = 0;
     } else if (velocity.y > 0.02f) {
-      i = 2;
+      facingIndex = 2;
     } else if (velocity.y < -0.02f) {
-      i = 3;
+      facingIndex = 3;
     }
 
     if (velocity.len() <= 0.02f) {
-      Sprite currentFrame = idle.get(i).getKeyFrame(frame);
+      Sprite currentFrame = idle.get(facingIndex).getKeyFrame(frame);
       currentFrame.setPosition(
           position.x - currentFrame.getWidth() / 2, position.y - currentFrame.getHeight() / 2);
       currentFrame.draw(batch);
     } else {
-      Sprite currentFrame = running.get(i).getKeyFrame(frame);
+      Sprite currentFrame = running.get(facingIndex).getKeyFrame(frame);
       currentFrame.setPosition(
           position.x - currentFrame.getWidth() / 2, position.y - currentFrame.getHeight() / 2);
       currentFrame.draw(batch);
