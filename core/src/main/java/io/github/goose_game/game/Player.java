@@ -18,6 +18,7 @@ import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileType;
 import io.github.goose_game.utils.Node;
 
+/** This class represents the player's in-game character. */
 public class Player extends Node {
   private final TileMap map;
   private float speed;
@@ -93,7 +94,8 @@ public class Player extends Node {
     }
   }
 
-  // Generates a force field texture to be used when the player is invincible using libgdx pixmap
+  // Generates a force field texture to be used when the player is invincible
+  // using libgdx pixmap
   // class
   private Texture createForceFieldTexture() {
 
@@ -147,23 +149,24 @@ public class Player extends Node {
 
   @Override
   public void update(float delta) {
-    Vector2 direction = get_input();
+    Vector2 direction = getInput();
     velocity.x += direction.x * speed;
     velocity.y += direction.y * speed;
 
     velocity.scl(0.65f);
 
-    float targetX = position.x + velocity.x * delta;
-    float targetY = position.y + velocity.y * delta;
-
     /*
      * Validate that each direction is within bounds.
      *
-     * Dev note: this is done seperately so that, for example, if the player holds D and S when
-     * there is a wall on their right hand side, they still move downwards, rather than not at all.
+     * Dev note: this is done seperately so that, for example, if the player holds D
+     * and S when
+     * there is a wall on their right hand side, they still move downwards, rather
+     * than not at all.
      *
-     * When a player collides with a wall, reset velocity in that direction to prevent a 'sticky
-     * wall' effect, where the player cannot move as their velocity is still positive in the
+     * When a player collides with a wall, reset velocity in that direction to
+     * prevent a 'sticky
+     * wall' effect, where the player cannot move as their velocity is still
+     * positive in the
      * direction of the wall.
      */
 
@@ -184,6 +187,9 @@ public class Player extends Node {
     if (keyCardActivate && !hasEnteredTile(TileType.BUILDING, position.x, position.y)) {
       buildingEntrance.set(position);
     }
+
+    float targetX = position.x + velocity.x * delta;
+    float targetY = position.y + velocity.y * delta;
 
     if (keyCardActive) {
 
@@ -294,7 +300,8 @@ public class Player extends Node {
     super.update(delta);
   }
 
-  // checks whether the player can move to the specified position without colliding with a solid
+  // checks whether the player can move to the specified position without
+  // colliding with a solid
   // obstacle or out of the map
   private boolean canMoveTo(float x, float y) {
     float halfWidth = 8f;
@@ -304,7 +311,8 @@ public class Player extends Node {
     float right = x + halfWidth;
     float bottom = y - halfHeight;
     float top = y + halfHeight;
-    // check players bounds are within the map bounds, preventing the player from moving out of the
+    // check players bounds are within the map bounds, preventing the player from
+    // moving out of the
     // map
     if (!map.isTargetPosInBounds(left)
         || !map.isTargetPosInBounds(right)
@@ -319,6 +327,7 @@ public class Player extends Node {
         && !map.isPixelSolidForPlayer((int) right, (int) top);
   }
 
+  /** Determine if a player at x, y would not be on a certain tile. */
   public boolean hasLeftTile(TileType tile, float x, float y) {
     float halfWidth = 8f;
     float halfHeight = 10f;
@@ -341,6 +350,7 @@ public class Player extends Node {
         && map.isPlayerOnTile(tile, (int) right, (int) top);
   }
 
+  /** Determine if a player at x, y would be on a certain tile. */
   public boolean hasEnteredTile(TileType tile, float x, float y) {
     float halfWidth = 8f;
     float halfHeight = 10f;
@@ -363,7 +373,7 @@ public class Player extends Node {
         || map.isPlayerOnTile(tile, (int) right, (int) top);
   }
 
-  private Vector2 get_input() {
+  private Vector2 getInput() {
     Vector2 dir = new Vector2();
     if (!activateStick) {
       if (Gdx.input.isKeyPressed(Input.Keys.A) || (Gdx.input.isKeyPressed(Input.Keys.LEFT))) {
@@ -381,7 +391,8 @@ public class Player extends Node {
     }
     // boolean toggle for boat (press "B")
 
-    // Changed so that all items are just used with left click (no more right click for seeds)
+    // Changed so that all items are just used with left click (no more right click
+    // for seeds)
     if (!activateStick && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
       var selectedItem = inventory.getSelectedItem();
       if (selectedItem != null && selectedItem.getInventoryState()) {
