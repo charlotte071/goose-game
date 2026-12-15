@@ -102,7 +102,7 @@ public class Weapon extends Node {
             Enemy enemy = (Enemy) child;
             enemy.damage(damage);
             effectCounter += 1;
-            enemy.add_child(
+            enemy.addChild(
                 "hit_effect_" + effectCounter,
                 new Effect(enemy.position.x, enemy.position.y, atlas, "hit_effect", 4, 0.06f));
             enemy.velocity.y = -enemy.velocity.y * knockback;

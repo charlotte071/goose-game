@@ -71,19 +71,25 @@ public class Node {
     return this.bounds.overlaps(node.bounds);
   }
 
-  public void add_child(String id, Node entity) {
+  /**
+   * Adds a child and marks this node as its parent.
+   *
+   * @param id the id with which to refer to the child
+   * @param entity the node to add to this node
+   */
+  public void addChild(String id, Node entity) {
     entity.parent = this;
     entity.key = id;
     children.put(id, entity);
   }
 
+  public Node get_child(String id) {
+    return children.get(id);
+  }
+
   /** Removes this child from its parent's children. */
   public void unlink() {
     getParent().children.remove(key, this);
-  }
-
-  public Node get_child(String id) {
-    return children.get(id);
   }
 
   public Vector2 getPosition() {
