@@ -2,12 +2,13 @@ package io.github.goose_game;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import org.junit.jupiter.api.Test;
 
 import com.badlogic.gdx.math.Vector2;
+
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileType;
-import org.junit.jupiter.api.Test;
 
 public class MapGenTests {
 
@@ -80,6 +81,7 @@ public class MapGenTests {
             && (escapeLocation.y == 48 || escapeLocation.y == 2000));
   }
 
+  //Tests if a map that's been changed to not meet the requirements is allowed
   @Test
   public void test5() {
     TileMap map = new TileMap(MapGenerator.MAP_SIZE, 0L);
