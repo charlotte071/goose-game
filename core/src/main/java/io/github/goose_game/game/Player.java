@@ -26,8 +26,7 @@ public class Player extends Node {
 
   private Vector2 velocity;
   private float health;
-  private final float MAX_HEALTH;
-  private final float MIN_SPEED;
+  private final float minSpeed;
   private float coffeeItemTimer = 0f;
 
   private Array<Animation<Sprite>> running;
@@ -72,8 +71,7 @@ public class Player extends Node {
     this.speed = speed;
     this.maxHealth = health;
     this.health = health;
-    this.MAX_HEALTH = health;
-    this.MIN_SPEED = speed;
+    this.minSpeed = speed;
     this.coffeeItemTimer = 0;
     this.velocity = new Vector2();
     this.camera = camera;
@@ -285,7 +283,7 @@ public class Player extends Node {
 
       // Restore normal movement speed when the boost expires
       if (coffeeItemTimer == 0) {
-        this.speed = MIN_SPEED;
+        this.speed = minSpeed;
       }
     }
 
@@ -492,8 +490,8 @@ public class Player extends Node {
   }
 
   public boolean heal() {
-    if (health < MAX_HEALTH) {
-      health = Math.min(health + MAX_HEALTH / 10f, MAX_HEALTH);
+    if (health < maxHealth) {
+      health = Math.min(health + maxHealth / 10f, maxHealth);
       return true;
     }
     return false;
