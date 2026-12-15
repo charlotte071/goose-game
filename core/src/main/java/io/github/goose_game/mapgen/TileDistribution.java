@@ -145,4 +145,8 @@ public final class TileDistribution {
     // Impossible to reach this bit of code
     throw new IllegalStateException("Random number was outside of the given distribution.");
   }
+
+  public TileType[] getValues() {
+    return VALUES;
+  }
 }
