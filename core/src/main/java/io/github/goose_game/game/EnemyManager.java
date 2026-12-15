@@ -150,7 +150,7 @@ public class EnemyManager extends Node {
     teleportEnemyNearPlayer(enemy);
 
     enemyCounter += 1;
-    add_child(String.valueOf(enemyCounter), enemy);
+    addChild(String.valueOf(enemyCounter), enemy);
 
     if (angry) { // Keep track of the number of angry geese on the map
       numAngryGeesePresent += 1;
@@ -197,7 +197,7 @@ public class EnemyManager extends Node {
     teleportEnemyNearPlayer(enemy);
 
     enemyCounter += 1;
-    add_child(String.valueOf(enemyCounter), enemy);
+    addChild(String.valueOf(enemyCounter), enemy);
   }
 
   /** Spawn a wave of angry geese around the player. */
@@ -232,7 +232,7 @@ public class EnemyManager extends Node {
     this.goldenGooseActive = true;
 
     enemyCounter += 1;
-    add_child(String.valueOf(enemyCounter), goldenGoose);
+    addChild(String.valueOf(enemyCounter), goldenGoose);
   }
 
   /**
@@ -397,11 +397,11 @@ public class EnemyManager extends Node {
       double dropChance = Math.random();
 
       if (dropChance < 0.25) {
-        add_child(
+        addChild(
             "pickup_" + PickupCounter++, new HeartPickup(position.x, position.y, 16, 16, player));
 
       } else if (dropChance < 0.50) {
-        add_child(
+        addChild(
             "pickup_" + PickupCounter++, new SeedPickup(position.x, position.y, 16, 16, player));
 
       } else if (dropChance < 0.60) {

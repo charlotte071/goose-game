@@ -64,7 +64,7 @@ public class SeedWeapon extends Node {
       ammo--;
       SeedProjectile seed = new SeedProjectile(targetPosition, new Sprite(seedSprite));
       seed.position.set(player.position);
-      add_child(String.valueOf(projectileCounter), seed);
+      addChild(String.valueOf(projectileCounter), seed);
     }
   }
 

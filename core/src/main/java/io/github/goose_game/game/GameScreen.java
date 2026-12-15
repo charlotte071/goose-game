@@ -303,22 +303,22 @@ public class GameScreen extends ScreenAdapter {
     float spawnX = map.getSpawnPosition().x;
     float spawnY = map.getSpawnPosition().y;
 
-    this.root.add_child(
+    this.root.addChild(
         "player", new Player(spawnX, spawnY, 16, 20, atlas, map, 64, 200, camera, playerInventory));
 
     this.root
         .get_child("player")
-        .add_child(
+        .addChild(
             "weapon_test", new Weapon(0, 0, 32, 32, stickAttackTexture, atlas, 1, 20, 5, 120));
 
     this.seedWeapon = new SeedWeapon(new Sprite(seedTexture), map);
-    this.root.get_child("player").add_child("seed_weapon", seedWeapon);
+    this.root.get_child("player").addChild("seed_weapon", seedWeapon);
 
     // Spawn enemies
     enemyManager =
         new EnemyManager(
             atlas, (Player) this.root.get_child("player"), map, this::onEnemyDispersed);
-    this.root.add_child("enemyManager", enemyManager);
+    this.root.addChild("enemyManager", enemyManager);
 
     // Initialise camera
     viewport.setCamera(camera);
