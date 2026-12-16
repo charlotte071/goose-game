@@ -1,10 +1,9 @@
 package io.github.goose_game;
 
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-
 import io.github.goose_game.state.GameState;
 import io.github.goose_game.state.GameStateGraph;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 // Test class for the Calculator
 public class ScreenTransitionTests {
@@ -21,7 +20,8 @@ public class ScreenTransitionTests {
     Assertions.assertEquals(true, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.LOST)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.PAUSED)));
-    Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
+    Assertions.assertEquals(
+        false, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.VICTORY)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.MAIN_MENU)));
   }
@@ -35,10 +35,12 @@ public class ScreenTransitionTests {
     Assertions.assertEquals(true, (GameStateGraph.canTransition(gameState, GameState.GAME)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.GENERATION)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.HOWTOPLAY)));
-    Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
+    Assertions.assertEquals(
+        false, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.LOST)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.PAUSED)));
-    Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
+    Assertions.assertEquals(
+        false, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.VICTORY)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.MAIN_MENU)));
   }
@@ -52,10 +54,12 @@ public class ScreenTransitionTests {
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.GAME)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.GENERATION)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.HOWTOPLAY)));
-    Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
+    Assertions.assertEquals(
+        false, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.LOST)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.PAUSED)));
-    Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
+    Assertions.assertEquals(
+        false, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.VICTORY)));
     Assertions.assertEquals(true, (GameStateGraph.canTransition(gameState, GameState.MAIN_MENU)));
   }
@@ -69,10 +73,12 @@ public class ScreenTransitionTests {
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.GAME)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.GENERATION)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.HOWTOPLAY)));
-    Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
+    Assertions.assertEquals(
+        false, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.LOST)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.PAUSED)));
-    Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
+    Assertions.assertEquals(
+        false, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.VICTORY)));
     Assertions.assertEquals(true, (GameStateGraph.canTransition(gameState, GameState.MAIN_MENU)));
   }
@@ -86,10 +92,12 @@ public class ScreenTransitionTests {
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.GAME)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.GENERATION)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.HOWTOPLAY)));
-    Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
+    Assertions.assertEquals(
+        false, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.LOST)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.PAUSED)));
-    Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
+    Assertions.assertEquals(
+        false, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.VICTORY)));
     Assertions.assertEquals(true, (GameStateGraph.canTransition(gameState, GameState.MAIN_MENU)));
   }
@@ -103,10 +111,12 @@ public class ScreenTransitionTests {
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.GAME)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.GENERATION)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.HOWTOPLAY)));
-    Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
+    Assertions.assertEquals(
+        false, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.LOST)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.PAUSED)));
-    Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
+    Assertions.assertEquals(
+        false, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.VICTORY)));
     Assertions.assertEquals(true, (GameStateGraph.canTransition(gameState, GameState.MAIN_MENU)));
   }
@@ -120,10 +130,12 @@ public class ScreenTransitionTests {
     Assertions.assertEquals(true, (GameStateGraph.canTransition(gameState, GameState.GAME)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.GENERATION)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.HOWTOPLAY)));
-    Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
+    Assertions.assertEquals(
+        false, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.LOST)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.PAUSED)));
-    Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
+    Assertions.assertEquals(
+        false, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.VICTORY)));
     Assertions.assertEquals(true, (GameStateGraph.canTransition(gameState, GameState.MAIN_MENU)));
   }
@@ -137,10 +149,12 @@ public class ScreenTransitionTests {
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.GAME)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.GENERATION)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.HOWTOPLAY)));
-    Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
+    Assertions.assertEquals(
+        false, (GameStateGraph.canTransition(gameState, GameState.LEADERBOARD)));
     Assertions.assertEquals(true, (GameStateGraph.canTransition(gameState, GameState.LOST)));
     Assertions.assertEquals(true, (GameStateGraph.canTransition(gameState, GameState.PAUSED)));
-    Assertions.assertEquals(true, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
+    Assertions.assertEquals(
+        true, (GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)));
     Assertions.assertEquals(true, (GameStateGraph.canTransition(gameState, GameState.VICTORY)));
     Assertions.assertEquals(false, (GameStateGraph.canTransition(gameState, GameState.MAIN_MENU)));
   }
