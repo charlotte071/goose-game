@@ -15,6 +15,9 @@ import io.github.goose_game.menu.LeaderboardPage;
 import io.github.goose_game.menu.MainMenu;
 import io.github.goose_game.menu.PauseMenu;
 import io.github.goose_game.menu.VictoryPage;
+import io.github.goose_game.menu.itemsPage;
+import io.github.goose_game.menu.eventsPage;
+import io.github.goose_game.menu.basicsPage;
 import java.util.Random;
 
 /**
@@ -245,6 +248,39 @@ public class GameStateManager {
     }
     gameState = GameState.HOWTOPLAY;
     game.setScreen(new HowToPlayPage(game, this));
+    currentScreen.dispose();
+    pausedGameGarbageCollector();
+  }
+
+  public void basics(Disposable currentScreen) {
+    if (!GameStateGraph.canTransition(gameState, GameState.BASICS)) {
+      throw new IllegalArgumentException(
+          "Illegal transition: GameState.BASICS is not currently" + " accessible");
+    }
+    gameState = GameState.BASICS;
+    game.setScreen(new basicsPage());
+    currentScreen.dispose();
+    pausedGameGarbageCollector();
+  }
+
+  public void items(Disposable currentScreen) {
+    if (!GameStateGraph.canTransition(gameState, GameState.ITEMS)) {
+      throw new IllegalArgumentException(
+          "Illegal transition: GameState.ITEMS is not currently" + " accessible");
+    }
+    gameState = GameState.ITEMS;
+    game.setScreen(new itemsPage(game, this));
+    currentScreen.dispose();
+    pausedGameGarbageCollector();
+  }
+
+  public void events(Disposable currentScreen) {
+    if (!GameStateGraph.canTransition(gameState, GameState.EVENTS)) {
+      throw new IllegalArgumentException(
+          "Illegal transition: GameState.EVENTS is not currently" + " accessible");
+    }
+    gameState = GameState.EVENTS;
+    game.setScreen(new eventsPage());
     currentScreen.dispose();
     pausedGameGarbageCollector();
   }

@@ -12,6 +12,12 @@ public enum GameState {
   /** The player is within the how to play menu */
   HOWTOPLAY,
 
+  BASICS,
+
+  EVENTS,
+
+  ITEMS,
+
   /** The map is currently being generated. */
   GENERATION,
 
