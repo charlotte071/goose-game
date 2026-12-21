@@ -53,7 +53,8 @@ public class EventsPage extends ScreenAdapter {
               + "a large goose will spawn in to try and help its fellow geese.",
           skin),
       new Label(
-          "Golden Goose:", skin),
+          "Golden Goose: At a random point in the map a golden goose "
+              + "will spawn in and help flee some geese", skin),
       new Label(
           "Once obtaining a keycard you may enter a building, "
               + "but use this at your own risk as there may be an "

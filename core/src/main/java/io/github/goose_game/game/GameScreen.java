@@ -242,6 +242,8 @@ public class GameScreen extends ScreenAdapter {
     inventoryBar.setBackground(skin.newDrawable("white", new Color(0f, 0f, 0f, 0.8f)));
     inventoryBar.pad(6);
 
+    // Set up the template of the inventory bar.
+
     for (int i = 0; i < INVENTORY_SLOT_COUNT; i++) {
       Table slot = new Table();
       slot.setBackground(skin.newDrawable("white", Color.GRAY));
@@ -260,6 +262,8 @@ public class GameScreen extends ScreenAdapter {
       inventoryQuantityLabels[i] = quantityLabel;
 
       Label slotLabel;
+
+      // Add corresponding number to the inventory slot.
 
       if (i == 9) {
         slotLabel = new Label("0", new Label.LabelStyle(skin.getFont("small"), Color.WHITE));
@@ -295,9 +299,14 @@ public class GameScreen extends ScreenAdapter {
     this.map = map;
     this.renderer = new TileMapRenderer(this.map, stateManager);
 
+    
+    //styling 2d image textures to look sharp and not blurry. 
+
     for (Texture texture : atlas.getTextures()) {
       texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
     }
+    
+    //creates the animation texture for the baguette swipe.
 
     this.stickAttackTexture =
         new Animation<>(1, atlas.createSprites("sheet_6_katana_slash"), Animation.PlayMode.NORMAL);
@@ -305,9 +314,13 @@ public class GameScreen extends ScreenAdapter {
     float spawnX = map.getSpawnPosition().x;
     float spawnY = map.getSpawnPosition().y;
 
+    //creates the player object and spawns it.
+
     this.root.addChild(
         "player", new Player(spawnX, spawnY, 16, 20, atlas, map, 64, 200, camera, playerInventory));
 
+    //adds the baguette swipe animation to the player.
+    
     this.root
         .get_child("player")
         .addChild(
@@ -379,6 +392,13 @@ public class GameScreen extends ScreenAdapter {
     hudStage.draw();
   }
 
+  /**
+   * Retrieves the counter/quantity left for a given item.
+   * 
+   * @param slot the item to retrieve the quantity of.
+   * @return a string representation of the quantity to display in the item's slot.
+   */
+
   private String getInventoryQuantity(int slot) {
     Player player = (Player) root.get_child("player");
 
@@ -403,9 +423,11 @@ public class GameScreen extends ScreenAdapter {
     };
   }
 
-  // Updated so that number key allocation is used instead.
-  // displays correct image in each inventory slot
-  // selected items has a gold border
+  /** 
+   * Updates the inventory bar to show which items are currently in the inventory,
+   * and the quantity of each item in the inventory.
+   */
+
   void updateInventoryBar() {
     var items = playerInventory.getPlayerInventory();
 
@@ -466,7 +488,7 @@ public class GameScreen extends ScreenAdapter {
   }
 
   /**
-   * Awards the enemy's dispersal score and spawns a score popup at its position.
+   * Awards the enemies dispersal score and spawns a score popup at its position.
    *
    * @param enemy the enemy that was dispersed
    */
@@ -492,14 +514,22 @@ public class GameScreen extends ScreenAdapter {
     Player player = (Player) root.get_child("player");
     if (earnedPoints > 0) {
       score += earnedPoints;
+
+      //If there is a pending score from the building event add this to the main score.
       score += player.getBuildingEventScore();
       if (player.getBuildingEventScore() != 0) {
+
+        //Ensure eventsEncountered only increases once for the building event.
         if (firstBuilding) {
           eventsEncountered++;
           firstBuilding = false;
         }
+
+        //Inform the user that their score has been changed due to the event.
         updateScoreBoostLabel(player.getBuildingEventScore(), 3);
       }
+
+      //Ensure the minus score doesn't take the players score below 0.
       score = Math.max(score, 0);
       player.setBuildingEventScore(0);
       updateScoreLabel();
@@ -516,6 +546,13 @@ public class GameScreen extends ScreenAdapter {
             + " / "
             + ESCAPE_SCORE); // player knows how many points they need to escape
   }
+
+  /**
+   * Inform the user of a change in their score based on the given event.
+   * 
+   * @param score the change in score caused by the event.
+   * @param event a number to identify which event has been triggered.
+   */
 
   private void updateScoreBoostLabel(int score, int event) {
     if (event == 1) {
@@ -543,6 +580,7 @@ public class GameScreen extends ScreenAdapter {
       scoreBoostLabel.setText("Golden Goose Triggered: +" + score);
     }
 
+    //trigger the score boost label to be shown for 2 seconds.
     scoreBoostLabelCounter = 2f;
     isScoreBoostLabel = true;
   }
@@ -573,6 +611,8 @@ public class GameScreen extends ScreenAdapter {
    */
   private void update(float delta) {
 
+
+    //if there is a score boost being displayed, tick down the counter each frame.
     if (isScoreBoostLabel) {
       if (scoreBoostLabelCounter > 0) {
         scoreBoostLabelCounter -= delta;
@@ -591,8 +631,7 @@ public class GameScreen extends ScreenAdapter {
     // For each number key 1 - 0, when it's pressed activate the relevant item
 
     // Updates which should only take place while game is in action should be placed
-    // within this
-    // if statement:
+    // within this if statement:
     if (stateManager.getGameState() == GameState.GAME
         || stateManager.getGameState() == GameState.TOWER_DEFENCE) {
       freezeLabel.setText("Freeze Rays: " + enemyManager.getFreezeRayCounter());
@@ -642,11 +681,14 @@ public class GameScreen extends ScreenAdapter {
         towerDefenceXpAwarded = true;
       }
 
-      // Check if a hidden event should be activated
-      boolean atEvent3 =
+
+      //check if the golden goose event should be triggered, and action it if it should.
+      boolean atGoldenGoose =
           map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT3;
-      if (atEvent3) {
+      if (atGoldenGoose) {
         eventsEncountered++;
+
+        //change golden goose event tile back to grass.
         map.setTileAtPixel((int) player.position.x, (int) player.position.y, TileType.GRASS);
         enemyManager.spawnGoldenGoose();
         updateScoreBoostLabel(25, 5);
@@ -654,6 +696,7 @@ public class GameScreen extends ScreenAdapter {
         updateScoreLabel();
       }
 
+      //check if a key has been used in the last frame, and update score if it has.
       if (player.getKeyUsed()) {
         updateScoreBoostLabel(25, 4);
         score += 25;
@@ -661,10 +704,16 @@ public class GameScreen extends ScreenAdapter {
         player.setKeyUsed(false);
       }
 
-      boolean atEvent4 =
+      /** 
+       * Check if the player is currently at the keystand and update the keystand 
+       * variable in player accordingly. 
+       * If it is the first time visiting, then update the events encountered counter.
+       */
+
+      boolean atKeyStand =
           map.getTileAtPixel((int) player.position.x, (int) player.position.y)
               == TileType.KEY_CHECKPOINT_EVENT;
-      if (atEvent4) {
+      if (atKeyStand) {
         if (!keyStandVisited) {
           eventsEncountered++;
           keyStandVisited = true;
@@ -674,19 +723,9 @@ public class GameScreen extends ScreenAdapter {
         player.setKeyStand(false);
       }
 
-      boolean atEvent5 =
-          map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT5;
-      if (atEvent5) {
-        eventsEncountered++;
-        map.setTileAtPixel((int) player.position.x, (int) player.position.y, TileType.GRASS);
-        // Code for event 5 action
-      }
-
       // For each item in the player's inventory but in it's texture region
-
       // Win condition: If the player has reached the escape score, and are at the bus
-      // stop, they
-      // have escaped and won the game
+      // stop, they have escaped and won the game
       /* Only update nodes while game is active */
       root.update(delta);
       if (player.getKickedOutTimer() > 0) {
@@ -716,6 +755,9 @@ public class GameScreen extends ScreenAdapter {
 
       float halfSize = MapGenerator.TILE_SIZE * 1.5f;
 
+
+      //check if the player has won or lost the game.
+
       boolean atEscapeTile =
           player.position.x >= escapePosition.x - halfSize
               && player.position.x < escapePosition.x + halfSize
@@ -726,11 +768,14 @@ public class GameScreen extends ScreenAdapter {
 
       checkWinConditions(atEscapeTile, stateManager, this, score);
 
-      // If neither win or loose, the camera is updated
+      // If neither win or lose, the camera is updated
       camera.position.lerp(new Vector3(player.position.x, player.position.y, 0), 0.02f);
     }
   }
 
+  /**
+   * Moves the current slot to the new selected slot.
+   */
   private void updateSelectedSlot() {
     int[] numberKeys = {
       Input.Keys.NUM_1,

@@ -126,15 +126,17 @@ public class Enemy extends Node {
     EnemyManager enemyManager = (EnemyManager) getParent();
     repelFromForceField();
 
+    //counts down how long angry geese flee from the foghorn before returning.
     if (scaredTimer > 0) {
       scaredTimer = Math.max(0, scaredTimer - delta);
     }
-    // While eating, the enemy stands still and skips all other behaviour
+
+    // While eating, the enemy stands still and skips all other behaviour.
     if (movementPauseTimer > 0) {
       movementPauseTimer = Math.max(0, movementPauseTimer - delta);
     }
     if (eatingSeed != null) {
-      // Another enemy finished the seed first
+      // Another enemy finished the seed first.
       if (eatingSeed.isConsumed()) {
         eatingSeed = null;
         seedEatTimeRemaining = 0;
@@ -162,11 +164,10 @@ public class Enemy extends Node {
       }
     } else if (overlaps(target) && scaredTimer <= 0) {
       target.damage(damage);
-      System.out.println("Quack!");
       this.attackCounter += 1;
     }
 
-    // Head for the nearest seed if there is one, otherwise the player
+    // Head for the nearest seed if there is one, otherwise the player.
     Vector2 movementTarget = attractedToSeed ? seedTarget.position : target.position;
     if (attractedToSeed) {
       updateFacing(movementTarget.x - position.x);
@@ -176,7 +177,7 @@ public class Enemy extends Node {
       dir.scl(-1);
     }
 
-    if (fleeing) { // Run directly away from the player, then de/respawn
+    if (fleeing) { // Run directly away from the player, then de/respawn.
       dir.x *= -1;
       dir.y *= -1;
 
@@ -253,6 +254,7 @@ public class Enemy extends Node {
      * wall' effect, where the goose cannot move as their velocity is still positive in the
      * direction of the wall.
      */
+
     if (fleeing) {
       position.x = targetX;
       position.y = targetY;
@@ -277,6 +279,11 @@ public class Enemy extends Node {
     repelFromForceField();
     super.update(delta);
   }
+
+  /**
+   * Trigger the effect of the forcefield on the geese, preventing any geese
+   * from getting within the players safe bubble.
+   */
 
   private void repelFromForceField() {
 

@@ -21,18 +21,29 @@ import io.github.goose_game.utils.Node;
 /** This class represents the player's in-game character. */
 public class Player extends Node {
   private final TileMap map;
+  
+  //the speed of the player.
   private float speed;
+
+  //the maximum health the player can reach.
   private final float maxHealth;
   private final Inventory inventory;
 
+  //stores the players current velocity.
   private Vector2 velocity;
+
+  //the players current health.
   private float health;
+
+  //the normal speed of the player.
   private final float minSpeed;
   private float coffeeItemTimer = 0f;
 
   private Array<Animation<Sprite>> running;
   private Array<Animation<Sprite>> idle;
   private float frame;
+
+  //the direction the player is currently facing.
   int facingIndex = 0;
   Camera camera;
   private boolean boatActive = false;
@@ -57,6 +68,21 @@ public class Player extends Node {
   private boolean activateStick = false;
   private int buildingEventScore = 0;
 
+
+  /**
+   * Constructs a new {@code Player} instance.
+   * 
+   * @param x the x position of the player.
+   * @param y the y position of the player.
+   * @param width the width of the player.
+   * @param height the height of the player.
+   * @param atlas atlas containing the player animations.
+   * @param map the map used to check different tiles and their limits.
+   * @param speed the players starting speed.
+   * @param health the player's starting health (also the max health).
+   * @param camera the camera following the player around.
+   * @param inventory the player's inventory of items.
+   */
   public Player(
       float x,
       float y,
@@ -96,8 +122,7 @@ public class Player extends Node {
   }
 
   // Generates a force field texture to be used when the player is invincible
-  // using libgdx pixmap
-  // class
+  // using libgdx pixmap class.
   private Texture createForceFieldTexture() {
 
     int size = 128;
@@ -156,47 +181,38 @@ public class Player extends Node {
 
     velocity.scl(0.65f);
 
-    /*
-     * Validate that each direction is within bounds.
-     *
-     * Dev note: this is done seperately so that, for example, if the player holds D
-     * and S when
-     * there is a wall on their right hand side, they still move downwards, rather
-     * than not at all.
-     *
-     * When a player collides with a wall, reset velocity in that direction to
-     * prevent a 'sticky
-     * wall' effect, where the player cannot move as their velocity is still
-     * positive in the
-     * direction of the wall.
-     */
-
+    //checks to see if the player has left the water after entering with the boat.
     if (boatActive) {
-      if (hasLeftTile(TileType.GRASS, position.x, position.y)) {
+      if (hasFullyEnteredTile(TileType.GRASS, position.x, position.y)) {
         boatActive = false;
         map.WATERPASSABLE = false;
       }
     }
 
+    //checks to see if the player has entered water once activating the boat.
     if (boatActivate) {
-      if (hasEnteredTile(TileType.WATER, position.x, position.y)) {
+      if (hasPartiallyEnteredTile(TileType.WATER, position.x, position.y)) {
         boatActive = true;
         boatActivate = false;
       }
     }
 
-    if (keyCardActivate && !hasEnteredTile(TileType.BUILDING, position.x, position.y)) {
+    //if the player has activated the keycard and not entered the building yet,
+    //track the players current position.
+    if (keyCardActivate && !hasPartiallyEnteredTile(TileType.BUILDING, position.x, position.y)) {
       buildingEntrance.set(position);
     }
 
     float targetX = position.x + velocity.x * delta;
     float targetY = position.y + velocity.y * delta;
 
+    //once the player is within the building, give them maximum 15 seconds to leave,
+    //or they are kicked out to their final position before entering.
     if (keyCardActive) {
 
       buildingTimer += delta;
 
-      if (!hasEnteredTile(TileType.BUILDING, position.x, position.y)) {
+      if (!hasPartiallyEnteredTile(TileType.BUILDING, position.x, position.y)) {
         keyCardActive = false;
         map.BUILDINGPASSABLE = false;
         buildingTimer = 0f;
@@ -220,8 +236,10 @@ public class Player extends Node {
       }
     }
 
+    //Generates whether the player gets stuck or not upon entering a building with 
+    //the keycard.
     if (keyCardActivate) {
-      if (hasLeftTile(TileType.BUILDING, position.x, position.y)) {
+      if (hasFullyEnteredTile(TileType.BUILDING, position.x, position.y)) {
 
         keyCardActive = true;
         keyCardActivate = false;
@@ -248,6 +266,7 @@ public class Player extends Node {
       }
     }
 
+    //decreases the force field timer whilst the force field is active.
     if (forceField) {
 
       forceFieldTimer = Math.max(0, forceFieldTimer - delta);
@@ -259,6 +278,7 @@ public class Player extends Node {
       }
     }
 
+    //sticks the player in position if triggered by building event.
     if (activateStick) {
       velocity.setZero();
 
@@ -271,6 +291,21 @@ public class Player extends Node {
         activateStick = false;
       }
     }
+
+    /*
+     * Validate that each direction is within bounds.
+     *
+     * Dev note: this is done seperately so that, for example, if the player holds D
+     * and S when
+     * there is a wall on their right hand side, they still move downwards, rather
+     * than not at all.
+     *
+     * When a player collides with a wall, reset velocity in that direction to
+     * prevent a 'sticky
+     * wall' effect, where the player cannot move as their velocity is still
+     * positive in the
+     * direction of the wall.
+     */
 
     if (canMoveTo(targetX, position.y)) {
       position.x = targetX;
@@ -328,8 +363,8 @@ public class Player extends Node {
         && !map.isPixelSolidForPlayer((int) right, (int) top);
   }
 
-  /** Determine if a player at x, y would not be on a certain tile. */
-  public boolean hasLeftTile(TileType tile, float x, float y) {
+  //checks whether the player is fully on a certain tile.
+  public boolean hasFullyEnteredTile(TileType tile, float x, float y) {
     float halfWidth = 8f;
     float halfHeight = 10f;
     // boundaries of the player
@@ -338,6 +373,8 @@ public class Player extends Node {
     float bottom = y - halfHeight;
     float top = y + halfHeight;
 
+    // check players bounds are within the map bounds, preventing the player from
+    // moving out of the map.
     if (!map.isTargetPosInBounds(left)
         || !map.isTargetPosInBounds(right)
         || !map.isTargetPosInBounds(bottom)
@@ -345,14 +382,15 @@ public class Player extends Node {
       return false;
     }
 
+    // then check all four corners of the player are on the tile.
     return map.isPlayerOnTile(tile, (int) left, (int) bottom)
         && map.isPlayerOnTile(tile, (int) right, (int) bottom)
         && map.isPlayerOnTile(tile, (int) left, (int) top)
         && map.isPlayerOnTile(tile, (int) right, (int) top);
   }
 
-  /** Determine if a player at x, y would be on a certain tile. */
-  public boolean hasEnteredTile(TileType tile, float x, float y) {
+  //determine if part of the player is on a certain tile.
+  public boolean hasPartiallyEnteredTile(TileType tile, float x, float y) {
     float halfWidth = 8f;
     float halfHeight = 10f;
     // boundaries of the player
@@ -361,6 +399,8 @@ public class Player extends Node {
     float bottom = y - halfHeight;
     float top = y + halfHeight;
 
+    // check players bounds are within the map bounds, preventing the player from
+    // moving out of the map.
     if (!map.isTargetPosInBounds(left)
         || !map.isTargetPosInBounds(right)
         || !map.isTargetPosInBounds(bottom)
@@ -368,6 +408,7 @@ public class Player extends Node {
       return false;
     }
 
+    // then check if any of the four corners of the player are on the tile.
     return map.isPlayerOnTile(tile, (int) left, (int) bottom)
         || map.isPlayerOnTile(tile, (int) right, (int) bottom)
         || map.isPlayerOnTile(tile, (int) left, (int) top)
@@ -404,6 +445,7 @@ public class Player extends Node {
 
     return dir;
   }
+
 
   private void drawForceField(Batch batch) {
 
@@ -478,6 +520,11 @@ public class Player extends Node {
     drawForceField(batch);
   }
 
+  /**
+   * Decreases the players health when attacked by a geese.
+   * 
+   * @param damage the amount of damage to inflict on the Player.
+   */
   public void damage(float damage) {
     if (forceField) {
       return;
@@ -513,12 +560,17 @@ public class Player extends Node {
     return false;
   }
 
+  /**
+   * Activates the coffee item when triggered by the user as long
+   * as it's not currently active.
+   *
+   * @return whether the coffee item activated.
+   */
   public boolean coffeeItem() {
     if (coffeeItemTimer == 0) {
       inventory.getPlayerInventory()[8].setInventoryState();
       this.speed = this.speed * 2;
       this.coffeeItemTimer = 10f;
-      System.out.println("SPEED ACTIVE");
       return true;
     } else {
       return false;
@@ -577,6 +629,9 @@ public class Player extends Node {
     }
   }
 
+  /**
+   * Activates the boat item when triggered, making all bodies of water passable.
+   */
   public void activateBoat() {
     if (boatCounter >= 1) {
       map.WATERPASSABLE = true;
@@ -590,7 +645,10 @@ public class Player extends Node {
     keysCounter += value;
   }
 
-  // Generates random item at the market stand, not a key
+  /** 
+   * Generates random item at the key stand, when the user uses a key.
+  */
+
   public void generateItem() {
     if (keysCounter <= 0 || !atKeyStand) {
       return;
@@ -633,6 +691,9 @@ public class Player extends Node {
     buildingEventScore = value;
   }
 
+  /**
+   * Makes all buldings passable when the keycard is used.
+   */
   public void activateKeyCard() {
     if (keyCardCounter > 0 && !keyCardActivate && !keyCardActive) {
 
@@ -641,6 +702,10 @@ public class Player extends Node {
     }
   }
 
+  /**
+   * Moves the player to the center of the building when they get stuck by the 
+   * building event.
+   */
   private void moveToBuildingCentre() {
     int blockSize = MapGenerator.BLOCK_SIZE;
 
@@ -654,6 +719,10 @@ public class Player extends Node {
     velocity.setZero();
   }
 
+  /**
+   * Keeps generating a new tile to teleport to until a valid one is selected, once
+   * the teleport item is used.
+   */
   public void activateTeleport() {
     int mapSize = map.getMapSizeInSquares() * MapGenerator.TILE_SIZE;
 
@@ -664,7 +733,7 @@ public class Player extends Node {
       x = (float) (Math.random() * mapSize);
       y = (float) (Math.random() * mapSize);
 
-    } while (!hasLeftTile(TileType.GRASS, x, y) || !canMoveTo(x, y));
+    } while (!hasFullyEnteredTile(TileType.GRASS, x, y) || !canMoveTo(x, y));
 
     position.set(x, y);
     velocity.setZero();

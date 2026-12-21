@@ -2,6 +2,9 @@ package io.github.goose_game.game.items;
 
 import io.github.goose_game.game.Player;
 
+/** An item that teleports the player to a new random location, 
+ *  starts in the players inventory. */
+
 public class TeleportItem extends Item {
 
   private int activationLeft = 3;

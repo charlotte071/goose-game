@@ -2,6 +2,8 @@ package io.github.goose_game.game.items;
 
 import io.github.goose_game.game.Player;
 
+/** An item that shields the player from any geese damage, starts in the player inventory. */
+
 public class ForceFieldItem extends Item {
 
   private int activationLeft = 5;

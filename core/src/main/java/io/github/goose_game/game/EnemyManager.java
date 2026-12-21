@@ -311,6 +311,14 @@ public class EnemyManager extends Node {
     pendingPickups.add(position.cpy());
   }
 
+  /**
+   * Flees every geese within range of the player when the foghorn is triggered.
+   * Normal geese are fleed normally, whereas angry geese are fleed for 5 seconds
+   * before returning. 
+   * 
+   * @return whether any geese were fleed by the foghorn.
+   */
+
   public boolean foghornFlee() {
     ArrayList<Enemy> eligible = new ArrayList<>();
 
@@ -339,6 +347,12 @@ public class EnemyManager extends Node {
 
     return count > 0;
   }
+
+  /**
+   * Freezes all geese on the map for a set amount of time.
+   * 
+   * @param duration the amount of time to freeze the geese for.
+   */
 
   public void freezeGeese(float duration) {
 
@@ -382,6 +396,11 @@ public class EnemyManager extends Node {
   @Override
   public void update(float delta) {
     goldenGooseTimer = Math.max(0, goldenGooseTimer - delta);
+
+    /**
+     * When the golden goose is active, all geese should start fleeing from the player.
+     */
+
     if (goldenGooseActive) {
       for (Node child : getChildren().values()) {
         if (child instanceof Enemy enemy && !enemy.isGolden() && gooseFreezeTimer != 0) {
@@ -392,6 +411,10 @@ public class EnemyManager extends Node {
         }
       }
     }
+
+    /** 
+     * For each pending pickup, randomly choose which item to drop/give the player.
+     */
 
     for (Vector2 position : pendingPickups) {
       double dropChance = Math.random();
