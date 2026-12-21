@@ -19,7 +19,7 @@ import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
 
 /** Screen listing the leaderboard. */
-public class itemsPage extends ScreenAdapter {
+public class ItemsPage extends ScreenAdapter {
 
   private final GameStateManager stateManager;
   private final Stage stage = new Stage(new ExtendViewport(640, 360));
@@ -30,24 +30,37 @@ public class itemsPage extends ScreenAdapter {
    *
    * @param game the game that owns this screen, used to return to the main menu
    */
-  public itemsPage(Main game, GameStateManager stateManager) {
+  public ItemsPage(Main game, GameStateManager stateManager) {
     this.stateManager = stateManager;
     this.skin = DefaultSkin.getSkin();
 
     // Page title
     Label title = new Label("Items", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
+    title.setFontScale(2.0f);
 
     // leaderboard
-    Label[] leaderboardText = {
+    Label[] itemsText = {
+      new Label("Baguette: This item can be used to disperse geese. "
+              + "When a geese is dispersed with a baguette there is a chance "
+              + "it drops a new item to be used. Don't overuse the baguette "
+              + "too much or there is a chance it may break!!", skin),
+      new Label("Seed: When seeds are dropped, surrounding geese "
+              + "will leave the player to go eat them.", skin),
+      new Label("Foghorn: This item pushes surrounding "
+              + "geese away from the player.", skin),
+      new Label("Teleport: This item teleports the player to a new random "
+              + "part of the map.", skin),
+      new Label("ForceField: This item protects the user from "
+              + "any damage for a short period of time.", skin),
       new Label("Freeze Ray: This item freezes the geeses movement", skin),
-      new Label("Foghorn: This item pushes surrounding geese away from the player", skin),
-      new Label(
-          "Key: The key item is only useable when the character "
+      new Label("Boat: This item allows the player to cross " 
+              + "one body of water.", skin),
+      new Label("KeyCard: This item allows the user access to one building.", skin),
+      new Label("Coffee: This item gives the user a speed "
+              + "boost for a short period of time.", skin),
+      new Label("Key: The key item is only useable when the character "
               + "is on top of the red keystand. "
-              + "This item generates a new item for the player",
-          skin),
-      new Label(
-          "Teleport: This item teleports the player to a new random " + "part of the map", skin)
+              + "This item generates a new item for the player.", skin)
     };
 
     // Back button
@@ -57,7 +70,7 @@ public class itemsPage extends ScreenAdapter {
           @Override
           public void changed(ChangeEvent event, Actor actor) {
             // rewrites the leaderboard.txt to account for any player name changes.
-            itemsPage.this.stateManager.howToPlay(itemsPage.this);
+            ItemsPage.this.stateManager.howToPlay(ItemsPage.this);
           }
         });
 
@@ -65,12 +78,13 @@ public class itemsPage extends ScreenAdapter {
     Table table = new Table();
 
     table.setFillParent(true);
-    table.add(title).padBottom(10).row();
+    table.add(title).padBottom(5).row();
 
-    for (Label label : leaderboardText) {
+    for (Label label : itemsText) {
+      label.setFontScale(0.8f, 0.6f);
       label.setWrap(true);
       label.setAlignment(Align.left);
-      table.add(label).width(500).padBottom(10).left().row();
+      table.add(label).width(600).padBottom(10).left().row();
     }
 
     table.add(back).width(240).height(60).padTop(20).padBottom(16).row();
