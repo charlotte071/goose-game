@@ -1,10 +1,9 @@
 package io.github.goose_game;
 
-import org.junit.jupiter.api.BeforeAll;
-
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.backends.headless.HeadlessApplication;
 import com.badlogic.gdx.backends.headless.HeadlessApplicationConfiguration;
+import org.junit.jupiter.api.BeforeAll;
 
 public abstract class HeadlessGdxTest {
   private static HeadlessApplication application;
@@ -14,8 +13,7 @@ public abstract class HeadlessGdxTest {
     if (application == null) {
       application =
           new HeadlessApplication(
-              new ApplicationAdapter() {},
-              new HeadlessApplicationConfiguration());
+              new ApplicationAdapter() {}, new HeadlessApplicationConfiguration());
     }
   }
 }

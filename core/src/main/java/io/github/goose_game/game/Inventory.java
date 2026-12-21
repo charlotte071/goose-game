@@ -23,7 +23,8 @@ public class Inventory {
     playerInventory[1] = new SeedsItem("seeds", "item_images/Seeds.png", true, false);
     playerInventory[2] = new FoghornItem("foghorn", "item_images/Foghorn.png", true, false);
     playerInventory[3] = new TeleportItem("teleport", "item_images/Teleport.png", true, false);
-    playerInventory[4] = new ForceFieldItem("forceField", "item_images/Forcefield.png", true, false);
+    playerInventory[4] =
+        new ForceFieldItem("forceField", "item_images/Forcefield.png", true, false);
 
     playerInventory[5] = new FreezeItem("freeze", "item_images/FreezeRay.png", false, false);
     playerInventory[6] = new BoatItem("boat", "item_images/Boat.png", false, false);

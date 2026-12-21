@@ -35,25 +35,19 @@ public class itemsPage extends ScreenAdapter {
     this.skin = DefaultSkin.getSkin();
 
     // Page title
-    Label title =
-        new Label("Items", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
+    Label title = new Label("Items", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
 
     // leaderboard
     Label[] leaderboardText = {
-      new Label(
-          "Freeze Ray: This item freezes the geeses movement", skin),
-      new Label(
-          "Foghorn: This item pushes surrounding geese away from the player",
-          skin),
+      new Label("Freeze Ray: This item freezes the geeses movement", skin),
+      new Label("Foghorn: This item pushes surrounding geese away from the player", skin),
       new Label(
           "Key: The key item is only useable when the character "
-              + "is on top of the red keystand. "  
+              + "is on top of the red keystand. "
               + "This item generates a new item for the player",
           skin),
       new Label(
-          "Teleport: This item teleports the player to a new random " 
-          + "part of the map",
-          skin)
+          "Teleport: This item teleports the player to a new random " + "part of the map", skin)
     };
 
     // Back button

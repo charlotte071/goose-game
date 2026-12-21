@@ -2,7 +2,6 @@ package io.github.goose_game;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
@@ -11,9 +10,9 @@ import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileType;
 import io.github.goose_game.state.GameStateManager;
+import org.junit.jupiter.api.Test;
 
-
-public class PlayerTests extends HeadlessGdxTest{
+public class PlayerTests extends HeadlessGdxTest {
 
   // To check if the player is allowed / not allowed in the relevant tile types
   @Test
@@ -33,7 +32,7 @@ public class PlayerTests extends HeadlessGdxTest{
   }
 
   @Test
-  public void endGameTest(){
+  public void endGameTest() {
     GameStateManager testStateManager = mock(GameStateManager.class);
 
     Player testPlayer = mock(Player.class);

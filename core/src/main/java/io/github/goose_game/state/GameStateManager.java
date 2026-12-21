@@ -15,9 +15,9 @@ import io.github.goose_game.menu.LeaderboardPage;
 import io.github.goose_game.menu.MainMenu;
 import io.github.goose_game.menu.PauseMenu;
 import io.github.goose_game.menu.VictoryPage;
-import io.github.goose_game.menu.itemsPage;
-import io.github.goose_game.menu.eventsPage;
 import io.github.goose_game.menu.basicsPage;
+import io.github.goose_game.menu.eventsPage;
+import io.github.goose_game.menu.itemsPage;
 import java.util.Random;
 
 /**

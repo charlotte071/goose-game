@@ -32,7 +32,9 @@ public class GameStateGraph {
     TRANSITIONS.put(GameState.VICTORY, EnumSet.of(GameState.MAIN_MENU));
     TRANSITIONS.put(GameState.LOST, EnumSet.of(GameState.MAIN_MENU));
     TRANSITIONS.put(GameState.LEADERBOARD, EnumSet.of(GameState.MAIN_MENU));
-    TRANSITIONS.put(GameState.HOWTOPLAY, EnumSet.of(GameState.MAIN_MENU, GameState.ITEMS, GameState.EVENTS, GameState.BASICS));
+    TRANSITIONS.put(
+        GameState.HOWTOPLAY,
+        EnumSet.of(GameState.MAIN_MENU, GameState.ITEMS, GameState.EVENTS, GameState.BASICS));
     TRANSITIONS.put(GameState.EVENTS, EnumSet.of(GameState.HOWTOPLAY));
     TRANSITIONS.put(GameState.ITEMS, EnumSet.of(GameState.HOWTOPLAY));
     TRANSITIONS.put(GameState.BASICS, EnumSet.of(GameState.HOWTOPLAY));
