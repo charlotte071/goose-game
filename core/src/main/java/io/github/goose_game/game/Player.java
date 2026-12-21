@@ -78,19 +78,20 @@ public class Player extends Node {
     this.camera = camera;
     this.map = map;
     this.inventory = inventory;
-    this.forceFieldTexture = createForceFieldTexture();
 
     this.running = new Array<>();
     this.idle = new Array<>();
     String[] directions = {"Left", "Right", "Back", "Front"};
 
-    for (int i = 0; i < 4; i++) {
-      this.idle.add(
-          new Animation<>(
-              0.16f, atlas.createSprites(directions[i] + "Idle"), Animation.PlayMode.LOOP));
-      this.running.add(
-          new Animation<>(
-              0.16f, atlas.createSprites(directions[i] + "Run"), Animation.PlayMode.LOOP));
+    if (atlas != null) {
+      for (int i = 0; i < 4; i++) {
+        this.idle.add(
+            new Animation<>(
+                0.16f, atlas.createSprites(directions[i] + "Idle"), Animation.PlayMode.LOOP));
+        this.running.add(
+            new Animation<>(
+                0.16f, atlas.createSprites(directions[i] + "Run"), Animation.PlayMode.LOOP));
+      }
     }
   }
 
@@ -410,6 +411,10 @@ public class Player extends Node {
       return;
     }
 
+    if (forceFieldTexture == null) {
+      createForceFieldTexture();
+    }
+
     float size = 40f + (float) Math.sin(forceFieldAnimationTime * 6f) * 2f;
     float rotation = forceFieldAnimationTime * 90f;
 
@@ -559,7 +564,9 @@ public class Player extends Node {
   }
 
   public void disposeForceFieldTexture() {
-    forceFieldTexture.dispose();
+    if (forceFieldTexture != null) {
+      forceFieldTexture.dispose();
+    }
   }
 
   public void setBoatCounter(int value) {

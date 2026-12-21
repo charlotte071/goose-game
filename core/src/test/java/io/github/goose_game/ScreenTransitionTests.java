@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 public class ScreenTransitionTests {
 
   // Test method to check transitions in main menu
+  // Test 1.1
   @Test
   public void test1() {
     GameState gameState = GameState.MAIN_MENU;
@@ -27,6 +28,7 @@ public class ScreenTransitionTests {
   }
 
   // Test method to check transitions in game generation state
+  // Test 1.2
   @Test
   public void test2() {
     GameState gameState = GameState.GENERATION;
@@ -46,6 +48,7 @@ public class ScreenTransitionTests {
   }
 
   // Test method to check transitions in game lost state
+  // Test 1.3
   @Test
   public void test3() {
     GameState gameState = GameState.LOST;
@@ -65,6 +68,7 @@ public class ScreenTransitionTests {
   }
 
   // Test method to check transitions in game victory state
+  // Test 1.4
   @Test
   public void test4() {
     GameState gameState = GameState.VICTORY;
@@ -84,6 +88,7 @@ public class ScreenTransitionTests {
   }
 
   // Test method to check transitions in the how to play page
+  // Test 1.5
   @Test
   public void test5() {
     GameState gameState = GameState.HOWTOPLAY;
@@ -103,6 +108,7 @@ public class ScreenTransitionTests {
   }
 
   // Test method to check transitions in leaderboard state
+  // Test 1.6
   @Test
   public void test6() {
     GameState gameState = GameState.LEADERBOARD;
@@ -122,6 +128,7 @@ public class ScreenTransitionTests {
   }
 
   // Test method to check transitions in pause menu state
+  // Test 1.7
   @Test
   public void test7() {
     GameState gameState = GameState.PAUSED;
@@ -141,6 +148,7 @@ public class ScreenTransitionTests {
   }
 
   // Test method to check transitions in pause menu state
+  // Test 1.8
   @Test
   public void test8() {
     GameState gameState = GameState.GAME;

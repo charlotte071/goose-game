@@ -11,10 +11,8 @@ import org.junit.jupiter.api.Test;
 
 public class MapGenTests {
 
-  // In order to determine if each generated is map is different, it checks if all POIs are at
-  // different location
-  // The only exception is the ESCAPE tile, as this is generated in one of 4 corners so is allowed
-  // to be in the same location
+  // Checks if 2 randomly generated maps are the same by checking if POI locations are the same
+  // Apart from the escape tile
   // Test 2.1
   @Test
   public void test1() {
@@ -66,7 +64,7 @@ public class MapGenTests {
   }
 
   // Checks if the escape tile is placed in one of the 4 corners on the map
-  // Test 1.4
+  // Test 2.4
   @Test
   public void test4() {
     MapGenerator generator = new MapGenerator();
@@ -81,6 +79,7 @@ public class MapGenTests {
   }
 
   // Tests if a map that's been changed to not meet the requirements is allowed
+  // Test 2.5
   @Test
   public void test5() {
     TileMap map = new TileMap(MapGenerator.MAP_SIZE, 0L);

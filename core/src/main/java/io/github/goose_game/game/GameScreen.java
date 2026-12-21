@@ -687,52 +687,47 @@ public class GameScreen extends ScreenAdapter {
       // Win condition: If the player has reached the escape score, and are at the bus
       // stop, they
       // have escaped and won the game
-      if (remainingTime <= 0) {
-        stateManager.lose(this);
+      /* Only update nodes while game is active */
+      root.update(delta);
+      if (player.getKickedOutTimer() > 0) {
+
+        lectureLabel.setText("You've been kicked out of the building!");
+
+        lectureLabel.setVisible(true);
+
+      } else if (player.getStuckTimer() > 0) {
+
+        lectureLabel.setText(
+            "You got stopped by a lecture!\n"
+                + (int) Math.ceil(player.getStuckTimer())
+                + " seconds remaining");
+
+        lectureLabel.setVisible(true);
+
       } else {
-        /* Only update nodes while game is active */
-        root.update(delta);
-        if (player.getKickedOutTimer() > 0) {
-
-          lectureLabel.setText("You've been kicked out of the building!");
-
-          lectureLabel.setVisible(true);
-
-        } else if (player.getStuckTimer() > 0) {
-
-          lectureLabel.setText(
-              "You got stopped by a lecture!\n"
-                  + (int) Math.ceil(player.getStuckTimer())
-                  + " seconds remaining");
-
-          lectureLabel.setVisible(true);
-
-        } else {
-          lectureLabel.setVisible(false);
-        }
-        // Updates the inventory bar displayed with current items
-        updateInventoryBar();
-        updateSwingLabel();
-        updateEventsLabel();
-
-        Vector2 escapePosition = map.getPositionOfPoi(TileType.ESCAPE);
-
-        float halfSize = MapGenerator.TILE_SIZE * 1.5f;
-
-        boolean atEscapeTile =
-            player.position.x >= escapePosition.x - halfSize
-                && player.position.x < escapePosition.x + halfSize
-                && player.position.y >= escapePosition.y - halfSize
-                && player.position.y < escapePosition.y + halfSize;
-
-        if (player.getHealth() <= 0) {
-          stateManager.lose(this);
-        } else if (atEscapeTile && score >= ESCAPE_SCORE) {
-          stateManager.victory(this);
-        } else { // Update camera to follow player
-          camera.position.lerp(new Vector3(player.position.x, player.position.y, 0), 0.02f);
-        }
+        lectureLabel.setVisible(false);
       }
+      // Updates the inventory bar displayed with current items
+      updateInventoryBar();
+      updateSwingLabel();
+      updateEventsLabel();
+
+      Vector2 escapePosition = map.getPositionOfPoi(TileType.ESCAPE);
+
+      float halfSize = MapGenerator.TILE_SIZE * 1.5f;
+
+      boolean atEscapeTile =
+          player.position.x >= escapePosition.x - halfSize
+              && player.position.x < escapePosition.x + halfSize
+              && player.position.y >= escapePosition.y - halfSize
+              && player.position.y < escapePosition.y + halfSize;
+
+      checkLossCondition(player.getHealth(), stateManager, this, remainingTime);
+
+      checkWinConditions(atEscapeTile, stateManager, this, score);
+
+      // If neither win or loose, the camera is updated
+      camera.position.lerp(new Vector3(player.position.x, player.position.y, 0), 0.02f);
     }
   }
 
@@ -827,6 +822,20 @@ public class GameScreen extends ScreenAdapter {
    */
   public int getPlayerScore() {
     return score;
+  }
+
+  public static void checkLossCondition(
+      float health, GameStateManager manager, GameScreen screen, float remainingTime) {
+    if (health <= 0 || remainingTime <= 0) {
+      manager.lose(screen);
+    }
+  }
+
+  public static void checkWinConditions(
+      boolean atEscapeTile, GameStateManager manager, GameScreen screen, int score) {
+    if (atEscapeTile && score >= ESCAPE_SCORE) {
+      manager.victory(screen);
+    }
   }
 
   /**
