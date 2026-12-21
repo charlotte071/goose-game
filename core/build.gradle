@@ -17,6 +17,11 @@ configurations {
   checkstyleRules
 }
 
+test {
+    useJUnitPlatform()
+    workingDir = rootProject.file("assets")
+}
+
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 eclipse.project.name = appName + '-core'
 
@@ -27,6 +32,11 @@ dependencies {
 	testImplementation "org.junit.jupiter:junit-jupiter-api"
 	testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+
+  testImplementation "com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion"
+  testRuntimeOnly "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+
+  testImplementation "org.mockito:mockito-core:5.25.0"
 
 
   if(enableGraalNative == 'true') {

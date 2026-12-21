@@ -2,13 +2,18 @@ package io.github.goose_game;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
+import io.github.goose_game.game.Player;
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileType;
-import org.junit.jupiter.api.Test;
+import io.github.goose_game.state.GameStateManager;
 
-public class PlayerTests {
+
+public class PlayerTests extends HeadlessGdxTest{
 
   // To check if the player is allowed / not allowed in the relevant tile types
   @Test
@@ -25,5 +30,15 @@ public class PlayerTests {
     assertTrue(mapA.isPixelSolidForPlayer(33, 1));
     assertTrue(mapA.isPixelSolidForPlayer(66, 1));
     assertTrue(mapA.isPixelSolidForPlayer(99, 1));
+  }
+
+  @Test
+  public void endGameTest(){
+    GameStateManager testStateManager = mock(GameStateManager.class);
+
+    Player testPlayer = mock(Player.class);
+    testPlayer.damage(testPlayer.getHealth());
+
+    verify(testStateManager).lose(org.mockito.ArgumentMatchers.any());
   }
 }
