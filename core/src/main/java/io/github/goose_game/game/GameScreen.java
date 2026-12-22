@@ -111,7 +111,7 @@ public class GameScreen extends ScreenAdapter {
   private float remainingTime = GAME_DURATION_SECONDS;
   private float attackMessageTime = ATTACK_MESSAGE_DURATION_SECONDS;
   private float scoreRemainder;
-  private int score;
+  private int score = 0;
   private int displayedSwingCount;
   private int eventsEncountered;
   private int displayedEventsEncountered;
@@ -923,4 +923,30 @@ public class GameScreen extends ScreenAdapter {
 
     return playerAchievements;
   }
+
+  public float testScore(float delta){
+    updateScore(delta);
+    return score;
+  }
+
+  public Node getRoot(){
+    return root;
+  }
+
+  public EnemyManager getEnemyManager(){
+    return enemyManager;
+  }
+
+  public float testAchievements(int events, int items, float remainingTime, boolean hasGameWon){
+    score = 0;
+    this.eventsEncountered = events;
+    this.itemsCollected = items;
+    this.remainingTime = remainingTime;
+
+    checkForAchievements(hasGameWon);
+
+    return score;
+
+  }
+
 }

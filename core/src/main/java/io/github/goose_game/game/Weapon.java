@@ -154,6 +154,10 @@ public class Weapon extends Node {
     return swingCount;
   }
 
+  public void setSwingCount(int value) {
+    swingCount = value;
+  }
+
   public void dispose() {
     whooshSound.dispose();
   }

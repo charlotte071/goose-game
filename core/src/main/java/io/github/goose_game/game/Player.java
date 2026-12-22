@@ -544,6 +544,10 @@ public class Player extends Node {
     return health;
   }
 
+  public void setHealth(float value){
+    health = value;
+  }
+
   public float getMaxHealth() {
     return maxHealth;
   }

@@ -381,6 +381,10 @@ public class EnemyManager extends Node {
     return geeseDispered;
   }
 
+  public void setGeeseDispersed(int value) {
+    geeseDispered = value;
+  }
+
   public int getKeyCardCounter() {
     return keyCardCounter;
   }
