@@ -1,5 +1,7 @@
 package io.github.goose_game.game;
 
+import java.util.function.Consumer;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -8,11 +10,11 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
+
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileType;
 import io.github.goose_game.utils.Node;
-import java.util.function.Consumer;
 
 /**
  * A goose that chases the player and damages them on contact.
@@ -156,16 +158,7 @@ public class Enemy extends Node {
     SeedProjectile seedTarget = isFleeing() ? null : enemyManager.getClosestSeed(position);
     boolean attractedToSeed = seedTarget != null;
 
-    // Attack cooldown
-    if (attackCounter != 0) {
-      attackCounter += 1;
-      if (attackCounter >= attackDelay) {
-        attackCounter = 0;
-      }
-    } else if (overlaps(target) && scaredTimer <= 0) {
-      target.damage(damage);
-      this.attackCounter += 1;
-    }
+    attackCounter += processAttack(target, overlaps(target), damage, attackCounter, attackDelay, scaredTimer);
 
     // Head for the nearest seed if there is one, otherwise the player.
     Vector2 movementTarget = attractedToSeed ? seedTarget.position : target.position;
@@ -479,4 +472,17 @@ public class Enemy extends Node {
   public boolean isGolden() {
     return golden;
   }
+
+  public static int processAttack( Player target, boolean overlapsTarget, float damage, int attackCounter, int attackDelay, float scaredTimer) {
+  if (attackCounter != 0) {
+      attackCounter += 1;
+      if (attackCounter >= attackDelay) {
+        return 0;
+      }
+    } else if (overlapsTarget && scaredTimer <= 0) {
+      target.damage(damage);
+      return 1;
+    }
+  return 0;
+}
 }

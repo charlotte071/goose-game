@@ -1,5 +1,10 @@
 package io.github.goose_game.game;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Random;
+import java.util.function.Consumer;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -7,14 +12,11 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
+
 import io.github.goose_game.game.items.FreezeItem;
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.utils.Node;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Random;
-import java.util.function.Consumer;
 
 /**
  * Node responsible for spawning and tracking {@link Enemy} instances.
@@ -73,25 +75,28 @@ public class EnemyManager extends Node {
   public EnemyManager(
       TextureAtlas atlas, Player player, TileMap map, Consumer<Enemy> onEnemyDispersed) {
     this.atlas = atlas;
-    flyingTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-
-    TextureRegion[][] flyingSheet = TextureRegion.split(flyingTexture, 32, 32);
-
-    Sprite[] flyingFrames = new Sprite[8];
-
-    for (int i = 0; i < 8; i++) {
-      flyingFrames[i] = new Sprite(flyingSheet[0][i]);
-    }
-
-    // Create looping flying animation
-    flyingAnimation = new Animation<>(0.08f, flyingFrames);
-    flyingAnimation.setPlayMode(Animation.PlayMode.LOOP);
+    this.flyingAnimation = createFlyingAnimation();
     this.player = player;
     this.map = map;
     this.rng = new Random(map.seed);
     this.onEnemyDispersed = onEnemyDispersed;
     this.numAngryGeesePresent = 0;
     spawnWave();
+  }
+
+  private Animation<Sprite> createFlyingAnimation() {
+    flyingTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+
+    TextureRegion[][] flyingSheet = TextureRegion.split(flyingTexture, 32, 32);
+    Sprite[] flyingFrames = new Sprite[8];
+
+    for (int i = 0; i < flyingFrames.length; i++) {
+      flyingFrames[i] = new Sprite(flyingSheet[0][i]);
+    }
+
+    Animation<Sprite> animation = new Animation<>(0.08f, flyingFrames);
+    animation.setPlayMode(Animation.PlayMode.LOOP);
+    return animation;
   }
 
   /** Spawns a wave of standard enemies; the wave size is {@code waves + 10}. */
@@ -240,6 +245,7 @@ public class EnemyManager extends Node {
    *
    * @param enemy the enemy to position
    */
+  // Gameplay calls this overload with an Enemy.
   public void teleportEnemyNearPlayer(Enemy enemy) {
     float targetX;
     float targetY;

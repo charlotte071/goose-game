@@ -454,7 +454,7 @@ public class Player extends Node {
     }
 
     if (forceFieldTexture == null) {
-      createForceFieldTexture();
+      forceFieldTexture = createForceFieldTexture();
     }
 
     float size = 40f + (float) Math.sin(forceFieldAnimationTime * 6f) * 2f;

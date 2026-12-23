@@ -1,0 +1,85 @@
+Test: 3.2
+For each number 0-9:
+1. Press the number key
+2. Does the associated item get selected
+
+Test: 3.7
+1. Select the baguette in the inventory
+2. Left click the keypad
+3. Do the geese surrounding you go further away
+4. After a few hits can the geese dissapear
+
+Test: 3.8 
+1. Select the seeds in the inventory
+2. Left click the keypad
+3. Do the geese swarm a different point on the map
+4. Do the geese return normal activity after 1.25s
+
+Test: 3.9
+1. Select the foghorn in the inventory
+2. Left click the keypad
+3. Do up to 10 geese flee for 5s
+
+Test: 3.10
+1. Select the teleport in the inventory
+2. Left click the keypad
+3. Does the player move to a different location on the map
+
+Test: 3.11
+1. Select the forcefield in the inventory
+2. Left click the keypad
+3. Does the forcefield animation appear correctly
+4. Are the geese unable to do damage for 5s
+5. After 5s does the forcefield de-activate
+
+Test: 3.12
+1. Set the boat to start in inventory
+2. Select the boat in the inventory
+3. Move to a body of water
+4. Left click the keypad
+5. Does it allow you to move across the water
+
+Test: 3.13
+1. Set the keycard to start in inventory
+2. Select the keycard in the inventory
+3. Move to a building
+4. Left click the keypad
+5. Does it allow you to move through a building
+
+Test: 3.14
+
+Test: 3.15
+1. Set the coffee to start in inventory
+2. Select the coffee in the inventory
+3. Left click the keypad
+4. Does the player's speed increase for 10s
+5. After 10s does the player's speed return to normal
+
+Test: 3.16
+1. Set the freeze ray to start in inventory
+2. Select the freeze ray in the inventory
+3. Left click the keypad
+4. Is a goose around you frozen in place for 2s
+5. After 2s can the froen goose move normally
+
+Test: 4.2
+1. Move to the snack stand location on the map
+2. Does a wave of red geese appear
+3. Do the red geese move quicker than normal geese
+
+Test: 4.3
+1. Wait until halfway through the game
+2. Does a large angry goose appear
+3. Does it deal more damage to the player
+
+
+Test: 4.4
+1. At a random tile does a large golden goose appear
+2. Do the other geese flee for 10s
+3. After 10s does the golden goose flee
+
+Test: 4.5
+
+Test: 4.6
+
+Test: 7.3
