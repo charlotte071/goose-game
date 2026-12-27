@@ -197,80 +197,7 @@ public class Enemy extends Node {
       return;
     }
 
-    // Damp the previous velocity, then accelerate towards the movement target.
-    velocity.x *= 0.65F;
-    velocity.y *= 0.65F;
-
-    if (movementPauseTimer > 0) {
-      velocity.setZero();
-      return;
-    }
-
-    velocity.x += dir.x * speed;
-    velocity.y += dir.y * speed;
-
-    // Push away from other enemies that are too close so they spread out rather than stacking.
-    for (Node node : getParent().getChildren().values()) {
-      if (node instanceof Enemy) {
-        if (position.dst(node.position) <= 32 && position.dst(node.position) != 0 && node != this) {
-          Vector2 dirToNode =
-              new Vector2(position.x - node.position.x, position.y - node.position.y);
-          velocity.x += 1F * dirToNode.nor().x * speed;
-          velocity.y += 1F * dirToNode.nor().y * speed;
-        }
-      }
-    }
-
-    // Stop on top of the player rather than jittering through them
-    if (overlaps(target) && !isFleeing() && !attractedToSeed) {
-      velocity = new Vector2(0, 0);
-    }
-
-    // Fleeing or scared enemies run faster
-    if (isFleeing()) {
-      velocity.x *= 1.3F;
-      velocity.y *= 1.3F;
-    }
-
-    float targetX = position.x + velocity.x * delta;
-    float targetY = position.y + velocity.y * delta;
-
-    /*
-     * Validate that each direction is within bounds, unless the goose is fleeing. Fleeing geese can
-     * go anywhere.
-     *
-     * Dev note: this is done seperately so that, for example, if the goose is moving downwards and
-     * to the right when there is a wall on their right hand side, they still move downwards, rather
-     * than not at all.
-     *
-     * When a goose collides with a wall, reset velocity in that direction to prevent a 'sticky
-     * wall' effect, where the goose cannot move as their velocity is still positive in the
-     * direction of the wall.
-     */
-
-    if (fleeing) {
-      position.x = targetX;
-      position.y = targetY;
-      repelFromForceField();
-      super.update(delta);
-      return;
-    }
-
-    if (isTargetPosInBounds(targetX)
-        && !map.isPixelSolidForGeese((int) targetX, (int) position.y)) {
-      position.x = targetX;
-    } else {
-      velocity.x = 0;
-    }
-
-    if (isTargetPosInBounds(targetY)
-        && !map.isPixelSolidForGeese((int) position.x, (int) targetY)) {
-      position.y = targetY;
-    } else {
-      velocity.y = 0;
-    }
-    repelFromForceField();
-    super.update(delta);
+    followTarget(dir, delta, attractedToSeed);
   }
 
   /**
@@ -485,4 +412,80 @@ public class Enemy extends Node {
     }
   return 0;
 }
+
+  public void followTarget(Vector2 dir, float delta, boolean attractedToSeed){
+    velocity.x *= 0.65F;
+    velocity.y *= 0.65F;
+
+    if (movementPauseTimer > 0) {
+      velocity.setZero();
+      return;
+    }
+
+    velocity.x += dir.x * speed;
+    velocity.y += dir.y * speed;
+
+    // Push away from other enemies that are too close so they spread out rather than stacking.
+    for (Node node : getParent().getChildren().values()) {
+      if (node instanceof Enemy) {
+        if (position.dst(node.position) <= 32 && position.dst(node.position) != 0 && node != this) {
+          Vector2 dirToNode =
+              new Vector2(position.x - node.position.x, position.y - node.position.y);
+          velocity.x += 1F * dirToNode.nor().x * speed;
+          velocity.y += 1F * dirToNode.nor().y * speed;
+        }
+      }
+    }
+
+    // Stop on top of the player rather than jittering through them
+    if (overlaps(target) && !isFleeing() && !attractedToSeed) {
+      velocity = new Vector2(0, 0);
+    }
+
+    // Fleeing or scared enemies run faster
+    if (isFleeing()) {
+      velocity.x *= 1.3F;
+      velocity.y *= 1.3F;
+    }
+
+    float targetX = position.x + velocity.x * delta;
+    float targetY = position.y + velocity.y * delta;
+
+    /*
+     * Validate that each direction is within bounds, unless the goose is fleeing. Fleeing geese can
+     * go anywhere.
+     *
+     * Dev note: this is done seperately so that, for example, if the goose is moving downwards and
+     * to the right when there is a wall on their right hand side, they still move downwards, rather
+     * than not at all.
+     *
+     * When a goose collides with a wall, reset velocity in that direction to prevent a 'sticky
+     * wall' effect, where the goose cannot move as their velocity is still positive in the
+     * direction of the wall.
+     */
+
+    if (fleeing) {
+      position.x = targetX;
+      position.y = targetY;
+      repelFromForceField();
+      super.update(delta);
+      return;
+    }
+
+    if (isTargetPosInBounds(targetX)
+        && !map.isPixelSolidForGeese((int) targetX, (int) position.y)) {
+      position.x = targetX;
+    } else {
+      velocity.x = 0;
+    }
+
+    if (isTargetPosInBounds(targetY)
+        && !map.isPixelSolidForGeese((int) position.x, (int) targetY)) {
+      position.y = targetY;
+    } else {
+      velocity.y = 0;
+    }
+    repelFromForceField();
+    super.update(delta);
+  }
 }

@@ -1,13 +1,26 @@
 package io.github.goose_game;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
 
 import io.github.goose_game.game.Enemy;
 import io.github.goose_game.game.Player;
+import io.github.goose_game.mapgen.MapGenerator;
+import io.github.goose_game.mapgen.TileMap;
+import io.github.goose_game.mapgen.TileType;
+import io.github.goose_game.utils.Node;
 
 public class EnemyTests {
 
@@ -38,10 +51,52 @@ public class EnemyTests {
         verify(player2, never()).damage(20f);
     }
 
-    //Checks that the geese spawn at appropriate timings and locations
-    //Test 6.2, 6.3
+    //Check that the geese can move / not move through relevant areas of the map
+    //Test 6.5
     @Test
-    public void spawnTest(){
-        
+    public void terrainTest(){
+        MapGenerator generator = new MapGenerator();
+        TileMap mapA = generator.generate(0L);
+
+        mapA.setTileAtPixel(1, 1, TileType.GRASS);
+        mapA.setTileAtPixel(33, 1, TileType.WATER);
+        mapA.setTileAtPixel(66, 1, TileType.BUSH);
+        mapA.setTileAtPixel(99, 1, TileType.BUILDING);
+
+        assertFalse(mapA.isPixelSolidForGeese(1, 1));
+        assertFalse(mapA.isPixelSolidForGeese(33, 1));
+        assertTrue(mapA.isPixelSolidForGeese(66, 1));
+        assertTrue(mapA.isPixelSolidForGeese(99, 1));
     }
+
+    //To test if the goose follow a player around on the map
+    //Test 6.6
+    @Test
+    public void followTest(){
+        MapGenerator generator = new MapGenerator();
+        TileMap map = generator.generate(0L);
+
+        TextureAtlas atlas = mock(TextureAtlas.class);
+        Array<Sprite> frames = new Array<>();
+        frames.add(new Sprite());
+        when(atlas.createSprites(anyString())).thenReturn(frames);
+
+        Player player =
+            new Player(800, 800, 20, 20, null, map, 0, 100, null, null);
+        Enemy goose =
+            new Enemy(500, 500, 20, 20, atlas, player, map, 20, 20,
+                false, 270, 100, 1, false, enemy -> {});
+
+        Node parent = new Node();
+        parent.addChild("goose", goose);
+
+        float distanceBefore = goose.position.dst(player.position);
+        Vector2 direction = player.position.cpy().sub(goose.position).nor();
+
+        goose.followTarget(direction, 0.1f, false);
+
+        float distanceAfter = goose.position.dst(player.position);
+        assertTrue(distanceAfter < distanceBefore);
+    }
+
 }

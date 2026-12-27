@@ -1,7 +1,14 @@
-Test: 3.2
+Test: 3.2 and 3.3
 For each number 0-9:
 1. Press the number key
 2. Does the associated item get selected
+3. If you enter an invalid number (such as -5) does it stay on the previous selected item
+
+Test 3.4
+For each item in the inventory
+1. Select the item
+2. Left click the keypad
+3. Check it uses the item that is selected
 
 Test: 3.7
 1. Select the baguette in the inventory
