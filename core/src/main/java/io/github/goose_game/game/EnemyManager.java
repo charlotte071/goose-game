@@ -1,5 +1,10 @@
 package io.github.goose_game.game;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Random;
+import java.util.function.Consumer;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -7,14 +12,11 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
+
 import io.github.goose_game.game.items.FreezeItem;
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.utils.Node;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Random;
-import java.util.function.Consumer;
 
 /**
  * Node responsible for spawning and tracking {@link Enemy} instances.
@@ -384,6 +386,10 @@ public class EnemyManager extends Node {
 
   public void setGeeseDispersed(int value) {
     geeseDispered = value;
+  }
+
+  public int getEnemyNum(){
+    return enemyCounter;
   }
 
   public int getKeyCardCounter() {

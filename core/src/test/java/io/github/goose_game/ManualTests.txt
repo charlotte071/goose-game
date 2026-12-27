@@ -46,14 +46,22 @@ Test: 3.12
 4. Left click the keypad
 5. Does it allow you to move across the water
 
-Test: 3.13
+Test: 3.13 and 4.6
 1. Set the keycard to start in inventory
 2. Select the keycard in the inventory
 3. Move to a building
 4. Left click the keypad
 5. Does it allow you to move through a building
+6. Try this out multiple times and check at random you might get 'kicked out the building' based on the building event
 
-Test: 3.14
+Test: 3.14 and 4.5
+1. Set the key to start in your inventory
+2. Go the key checkpoint event tile on the map
+3. Check a randomly generated item is added to your inventory from either:
+    -Freeze Ray
+    -Boat
+    -Keycard
+    -Coffee
 
 Test: 3.15
 1. Set the coffee to start in inventory
@@ -85,8 +93,17 @@ Test: 4.4
 2. Do the other geese flee for 10s
 3. After 10s does the golden goose flee
 
-Test: 4.5
 
-Test: 4.6
+Test 6.3
+1. Throughout the game do geese appear after they've fled
 
 Test: 7.3
+1. Once the snack stand event has been activated disperse all the angry (red) geese
+2. Check that your score has increased by 50
+3. Activate the golden goose event
+4. Check you score has increased by 25
+5. Use your key item at the key-stand
+6. Check your score has increased by 25
+7. Use the keycard item to get into a building
+8. Check if you get kicked out you score is decreased by 50
+9. If you don't check your score increases by 50

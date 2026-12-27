@@ -2,17 +2,18 @@ package io.github.goose_game;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.badlogic.gdx.math.Vector2;
+
 import io.github.goose_game.game.EnemyManager;
 import io.github.goose_game.game.Inventory;
 import io.github.goose_game.game.Player;
 import io.github.goose_game.game.items.Item;
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.utils.Node;
-import org.junit.jupiter.api.Test;
 
 public class InventoryTests extends HeadlessGdxTest {
 
@@ -55,7 +56,8 @@ public class InventoryTests extends HeadlessGdxTest {
   }
 
   // For a single use and multi-use item it checks if once it's used the max number of times it's
-  // remvoed from the player's inventory
+  // removed from the player's inventory
+  // Test 3.6
   @Test
   public void useInventoryItemTest() {
     Inventory inventory = new Inventory();
