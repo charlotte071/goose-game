@@ -21,21 +21,21 @@ import io.github.goose_game.utils.Node;
 /** This class represents the player's in-game character. */
 public class Player extends Node {
   private final TileMap map;
-  
-  //the speed of the player.
+
+  // the speed of the player.
   private float speed;
 
-  //the maximum health the player can reach.
+  // the maximum health the player can reach.
   private final float maxHealth;
   private final Inventory inventory;
 
-  //stores the players current velocity.
+  // stores the players current velocity.
   private Vector2 velocity;
 
-  //the players current health.
+  // the players current health.
   private float health;
 
-  //the normal speed of the player.
+  // the normal speed of the player.
   private final float minSpeed;
   private float coffeeItemTimer = 0f;
 
@@ -43,7 +43,7 @@ public class Player extends Node {
   private Array<Animation<Sprite>> idle;
   private float frame;
 
-  //the direction the player is currently facing.
+  // the direction the player is currently facing.
   int facingIndex = 0;
   Camera camera;
   private boolean boatActive = false;
@@ -68,10 +68,9 @@ public class Player extends Node {
   private boolean activateStick = false;
   private int buildingEventScore = 0;
 
-
   /**
    * Constructs a new {@code Player} instance.
-   * 
+   *
    * @param x the x position of the player.
    * @param y the y position of the player.
    * @param width the width of the player.
@@ -181,7 +180,7 @@ public class Player extends Node {
 
     velocity.scl(0.65f);
 
-    //checks to see if the player has left the water after entering with the boat.
+    // checks to see if the player has left the water after entering with the boat.
     if (boatActive) {
       if (hasFullyEnteredTile(TileType.GRASS, position.x, position.y)) {
         boatActive = false;
@@ -189,7 +188,7 @@ public class Player extends Node {
       }
     }
 
-    //checks to see if the player has entered water once activating the boat.
+    // checks to see if the player has entered water once activating the boat.
     if (boatActivate) {
       if (hasPartiallyEnteredTile(TileType.WATER, position.x, position.y)) {
         boatActive = true;
@@ -197,8 +196,8 @@ public class Player extends Node {
       }
     }
 
-    //if the player has activated the keycard and not entered the building yet,
-    //track the players current position.
+    // if the player has activated the keycard and not entered the building yet,
+    // track the players current position.
     if (keyCardActivate && !hasPartiallyEnteredTile(TileType.BUILDING, position.x, position.y)) {
       buildingEntrance.set(position);
     }
@@ -206,8 +205,8 @@ public class Player extends Node {
     float targetX = position.x + velocity.x * delta;
     float targetY = position.y + velocity.y * delta;
 
-    //once the player is within the building, give them maximum 15 seconds to leave,
-    //or they are kicked out to their final position before entering.
+    // once the player is within the building, give them maximum 15 seconds to leave,
+    // or they are kicked out to their final position before entering.
     if (keyCardActive) {
 
       buildingTimer += delta;
@@ -236,8 +235,8 @@ public class Player extends Node {
       }
     }
 
-    //Generates whether the player gets stuck or not upon entering a building with 
-    //the keycard.
+    // Generates whether the player gets stuck or not upon entering a building with
+    // the keycard.
     if (keyCardActivate) {
       if (hasFullyEnteredTile(TileType.BUILDING, position.x, position.y)) {
 
@@ -266,7 +265,7 @@ public class Player extends Node {
       }
     }
 
-    //decreases the force field timer whilst the force field is active.
+    // decreases the force field timer whilst the force field is active.
     if (forceField) {
 
       forceFieldTimer = Math.max(0, forceFieldTimer - delta);
@@ -278,7 +277,7 @@ public class Player extends Node {
       }
     }
 
-    //sticks the player in position if triggered by building event.
+    // sticks the player in position if triggered by building event.
     if (activateStick) {
       velocity.setZero();
 
@@ -363,7 +362,7 @@ public class Player extends Node {
         && !map.isPixelSolidForPlayer((int) right, (int) top);
   }
 
-  //checks whether the player is fully on a certain tile.
+  // checks whether the player is fully on a certain tile.
   public boolean hasFullyEnteredTile(TileType tile, float x, float y) {
     float halfWidth = 8f;
     float halfHeight = 10f;
@@ -389,7 +388,7 @@ public class Player extends Node {
         && map.isPlayerOnTile(tile, (int) right, (int) top);
   }
 
-  //determine if part of the player is on a certain tile.
+  // determine if part of the player is on a certain tile.
   public boolean hasPartiallyEnteredTile(TileType tile, float x, float y) {
     float halfWidth = 8f;
     float halfHeight = 10f;
@@ -445,7 +444,6 @@ public class Player extends Node {
 
     return dir;
   }
-
 
   private void drawForceField(Batch batch) {
 
@@ -522,7 +520,7 @@ public class Player extends Node {
 
   /**
    * Decreases the players health when attacked by a geese.
-   * 
+   *
    * @param damage the amount of damage to inflict on the Player.
    */
   public void damage(float damage) {
@@ -544,7 +542,7 @@ public class Player extends Node {
     return health;
   }
 
-  public void setHealth(float value){
+  public void setHealth(float value) {
     health = value;
   }
 
@@ -565,8 +563,7 @@ public class Player extends Node {
   }
 
   /**
-   * Activates the coffee item when triggered by the user as long
-   * as it's not currently active.
+   * Activates the coffee item when triggered by the user as long as it's not currently active.
    *
    * @return whether the coffee item activated.
    */
@@ -633,9 +630,7 @@ public class Player extends Node {
     }
   }
 
-  /**
-   * Activates the boat item when triggered, making all bodies of water passable.
-   */
+  /** Activates the boat item when triggered, making all bodies of water passable. */
   public void activateBoat() {
     if (boatCounter >= 1) {
       map.WATERPASSABLE = true;
@@ -649,10 +644,7 @@ public class Player extends Node {
     keysCounter += value;
   }
 
-  /** 
-   * Generates random item at the key stand, when the user uses a key.
-  */
-
+  /** Generates random item at the key stand, when the user uses a key. */
   public void generateItem() {
     if (keysCounter <= 0 || !atKeyStand) {
       return;
@@ -695,9 +687,7 @@ public class Player extends Node {
     buildingEventScore = value;
   }
 
-  /**
-   * Makes all buldings passable when the keycard is used.
-   */
+  /** Makes all buldings passable when the keycard is used. */
   public void activateKeyCard() {
     if (keyCardCounter > 0 && !keyCardActivate && !keyCardActive) {
 
@@ -706,10 +696,7 @@ public class Player extends Node {
     }
   }
 
-  /**
-   * Moves the player to the center of the building when they get stuck by the 
-   * building event.
-   */
+  /** Moves the player to the center of the building when they get stuck by the building event. */
   private void moveToBuildingCentre() {
     int blockSize = MapGenerator.BLOCK_SIZE;
 
@@ -724,8 +711,8 @@ public class Player extends Node {
   }
 
   /**
-   * Keeps generating a new tile to teleport to until a valid one is selected, once
-   * the teleport item is used.
+   * Keeps generating a new tile to teleport to until a valid one is selected, once the teleport
+   * item is used.
    */
   public void activateTeleport() {
     int mapSize = map.getMapSizeInSquares() * MapGenerator.TILE_SIZE;

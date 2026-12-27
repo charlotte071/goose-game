@@ -41,8 +41,7 @@ public class BasicsPage extends ScreenAdapter {
     // leaderboard
     Label[] basicsText = {
       new Label(
-          "Movement: To move the character you can "  
-          + "either use WASD or Arrow Keys.", skin),
+          "Movement: To move the character you can " + "either use WASD or Arrow Keys.", skin),
       new Label(
           "Items: You begin with 5 items, and can obtain more "
               + "items by dispersing geese with the baguette item. "
@@ -52,13 +51,14 @@ public class BasicsPage extends ScreenAdapter {
       new Label(
           "Winning: To win the game, first a score of 500 must be obtained. "
               + "Once this score is surpassed, the escape bus stop must be found. "
-              + "This is located in one of the 4 corners of the map.", skin),
+              + "This is located in one of the 4 corners of the map.",
+          skin),
       new Label(
           "Points: Points can be obtained through dispersing "
               + "geese with the baguette, and completing/interacting "
-              + "with events.", skin),
-      new Label(
-          "Pause: To pause the game press ESC.", skin)
+              + "with events.",
+          skin),
+      new Label("Pause: To pause the game press ESC.", skin)
     };
 
     // Back button

@@ -5,7 +5,6 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import io.github.goose_game.game.Player;
 
 /** A blueprint for an item that the player can use to gain an advantage. */
-
 public abstract class Item {
   String name;
   String filePath;
@@ -15,7 +14,6 @@ public abstract class Item {
   boolean pickupItem;
   boolean hasBeenCollected;
 
-
   /**
    * Constructs a new {@code Item} instance.
    *
@@ -24,7 +22,6 @@ public abstract class Item {
    * @param in_Inventory whether the item is currently in the players inventory.
    * @param pickup_Item whether the item has been picked up.
    */
-
   protected Item(String nameOfItem, String filePath, boolean in_Inventory, boolean pickup_Item) {
     this.name = nameOfItem;
     this.filePath = filePath;
@@ -46,9 +43,8 @@ public abstract class Item {
   }
 
   /**
-   * An abstract function that details what should happen for each item when the 
-   * player uses it.
-   * 
+   * An abstract function that details what should happen for each item when the player uses it.
+   *
    * @param player the player object that has used the item.
    */
   public abstract void use(Player player);

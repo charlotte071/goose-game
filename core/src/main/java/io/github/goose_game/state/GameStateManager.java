@@ -7,17 +7,17 @@ import io.github.goose_game.Main;
 import io.github.goose_game.game.GameScreen;
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
+import io.github.goose_game.menu.BasicsPage;
 import io.github.goose_game.menu.CreditsPage;
+import io.github.goose_game.menu.EventsPage;
 import io.github.goose_game.menu.GameGenerationPage;
 import io.github.goose_game.menu.GameLostPage;
 import io.github.goose_game.menu.HowToPlayPage;
+import io.github.goose_game.menu.ItemsPage;
 import io.github.goose_game.menu.LeaderboardPage;
 import io.github.goose_game.menu.MainMenu;
 import io.github.goose_game.menu.PauseMenu;
 import io.github.goose_game.menu.VictoryPage;
-import io.github.goose_game.menu.BasicsPage;
-import io.github.goose_game.menu.EventsPage;
-import io.github.goose_game.menu.ItemsPage;
 import java.util.Random;
 
 /**

@@ -40,27 +40,33 @@ public class ItemsPage extends ScreenAdapter {
 
     // leaderboard
     Label[] itemsText = {
-      new Label("Baguette: This item can be used to disperse geese. "
+      new Label(
+          "Baguette: This item can be used to disperse geese. "
               + "When a geese is dispersed with a baguette there is a chance "
               + "it drops a new item to be used. Don't overuse the baguette "
-              + "too much or there is a chance it may break!!", skin),
-      new Label("Seed: When seeds are dropped, surrounding geese "
-              + "will leave the player to go eat them.", skin),
-      new Label("Foghorn: This item pushes surrounding "
-              + "geese away from the player.", skin),
-      new Label("Teleport: This item teleports the player to a new random "
-              + "part of the map.", skin),
-      new Label("ForceField: This item protects the user from "
-              + "any damage for a short period of time.", skin),
+              + "too much or there is a chance it may break!!",
+          skin),
+      new Label(
+          "Seed: When seeds are dropped, surrounding geese "
+              + "will leave the player to go eat them.",
+          skin),
+      new Label("Foghorn: This item pushes surrounding " + "geese away from the player.", skin),
+      new Label(
+          "Teleport: This item teleports the player to a new random " + "part of the map.", skin),
+      new Label(
+          "ForceField: This item protects the user from "
+              + "any damage for a short period of time.",
+          skin),
       new Label("Freeze Ray: This item freezes the geeses movement", skin),
-      new Label("Boat: This item allows the player to cross " 
-              + "one body of water.", skin),
+      new Label("Boat: This item allows the player to cross " + "one body of water.", skin),
       new Label("KeyCard: This item allows the user access to one building.", skin),
-      new Label("Coffee: This item gives the user a speed "
-              + "boost for a short period of time.", skin),
-      new Label("Key: The key item is only useable when the character "
+      new Label(
+          "Coffee: This item gives the user a speed " + "boost for a short period of time.", skin),
+      new Label(
+          "Key: The key item is only useable when the character "
               + "is on top of the red keystand. "
-              + "This item generates a new item for the player.", skin)
+              + "This item generates a new item for the player.",
+          skin)
     };
 
     // Back button

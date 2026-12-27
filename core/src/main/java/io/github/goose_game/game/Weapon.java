@@ -12,10 +12,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import io.github.goose_game.utils.Node;
 
-/**
- * A node responsible for triggering the effects of a baguette swipe.
- */
-
+/** A node responsible for triggering the effects of a baguette swipe. */
 public class Weapon extends Node {
   private int range;
   private int damage;
@@ -34,7 +31,7 @@ public class Weapon extends Node {
 
   /**
    * Constructs a new {@code Weapon} instance.
-   * 
+   *
    * @param x the x position of the baguette.
    * @param y the y position of the baguette.
    * @param width the width of the baguette.
@@ -46,7 +43,6 @@ public class Weapon extends Node {
    * @param knockback how far away geese are pushed back.
    * @param attackTime total duration of the attack.
    */
-
   public Weapon(
       float x,
       float y,
@@ -75,7 +71,7 @@ public class Weapon extends Node {
       child.draw(batch);
     }
 
-    //when the baguette is mid swing, decide the next animation to display and update it.
+    // when the baguette is mid swing, decide the next animation to display and update it.
     if (attackCounter != attackTime) {
       int i = (int) (attackCounter / (attackTime / animation.getAnimationDuration()));
       Sprite currentFrame = animation.getKeyFrame(i);
@@ -90,14 +86,14 @@ public class Weapon extends Node {
   public void update(float delta) {
     super.update(delta);
 
-    //modify the attack counter based on the attack time.
+    // modify the attack counter based on the attack time.
     if (attackTime > attackCounter) {
       attackCounter += 240 * delta;
     } else if (attackCounter > attackTime) {
       attackCounter = attackTime;
     }
 
-    //moves the weapon with the player.
+    // moves the weapon with the player.
     Vector2 playerPosition = getParent().position;
     position.set(playerPosition.x + dv.x * 30, playerPosition.y + dv.y * 30);
   }
@@ -108,10 +104,10 @@ public class Weapon extends Node {
       whooshSound.play(0.7f);
       attackCounter = 0;
 
-      //set the animation ready to play.
+      // set the animation ready to play.
       animation.setPlayMode(Animation.PlayMode.NORMAL);
-      
-      //gets the current mouse position and converts into in-game coordinates.
+
+      // gets the current mouse position and converts into in-game coordinates.
       Vector3 temp =
           ((Player) getParent())
               .getCamera()
@@ -119,17 +115,17 @@ public class Weapon extends Node {
       Vector2 mousePosition = new Vector2(temp.x, temp.y);
       Vector2 playerPosition = getParent().position;
 
-      //calculates the attack direction.
+      // calculates the attack direction.
       dv = mousePosition.cpy().sub(playerPosition).nor();
 
-      //calculates the attack rotation.
+      // calculates the attack rotation.
       attackAngle = MathUtils.atan2(dv.y, dv.x) - 1.5f;
 
-      //positions the baguette in the attack direction, still next to the player.
+      // positions the baguette in the attack direction, still next to the player.
       position.set(playerPosition.x + dv.x * 30, playerPosition.y + dv.y * 30);
-      
-      //checks which geese are in the swipe zone of the baguette and lowers
-      //their health.
+
+      // checks which geese are in the swipe zone of the baguette and lowers
+      // their health.
       for (Node child :
           ((EnemyManager) getParent().getParent().get_child("enemyManager"))
               .getChildren()

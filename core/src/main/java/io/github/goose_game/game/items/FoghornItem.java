@@ -6,7 +6,6 @@ import io.github.goose_game.game.EnemyManager;
 import io.github.goose_game.game.Player;
 
 /** An item that pushes away surrounding geese, starts in the players inventory. */
-
 public class FoghornItem extends Item {
   int activationLeft = 5;
 
@@ -21,10 +20,10 @@ public class FoghornItem extends Item {
   public void use(Player player) {
     if (activationLeft > 0) {
       EnemyManager manager = (EnemyManager) player.getParent().get_child("enemyManager");
-      
-      //checks there are geese in range to flee
 
-      if (manager.foghornFlee()) { 
+      // checks there are geese in range to flee
+
+      if (manager.foghornFlee()) {
         airHornSound.play(0.9f);
         activationLeft--;
       }

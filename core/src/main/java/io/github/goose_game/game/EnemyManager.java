@@ -1,10 +1,5 @@
 package io.github.goose_game.game;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Random;
-import java.util.function.Consumer;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -12,11 +7,14 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
-
 import io.github.goose_game.game.items.FreezeItem;
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.utils.Node;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Random;
+import java.util.function.Consumer;
 
 /**
  * Node responsible for spawning and tracking {@link Enemy} instances.
@@ -318,13 +316,11 @@ public class EnemyManager extends Node {
   }
 
   /**
-   * Flees every geese within range of the player when the foghorn is triggered.
-   * Normal geese are fleed normally, whereas angry geese are fleed for 5 seconds
-   * before returning. 
-   * 
+   * Flees every geese within range of the player when the foghorn is triggered. Normal geese are
+   * fleed normally, whereas angry geese are fleed for 5 seconds before returning.
+   *
    * @return whether any geese were fleed by the foghorn.
    */
-
   public boolean foghornFlee() {
     ArrayList<Enemy> eligible = new ArrayList<>();
 
@@ -356,10 +352,9 @@ public class EnemyManager extends Node {
 
   /**
    * Freezes all geese on the map for a set amount of time.
-   * 
+   *
    * @param duration the amount of time to freeze the geese for.
    */
-
   public void freezeGeese(float duration) {
 
     gooseFreezeTimer = duration;
@@ -407,10 +402,7 @@ public class EnemyManager extends Node {
   public void update(float delta) {
     goldenGooseTimer = Math.max(0, goldenGooseTimer - delta);
 
-    /**
-     * When the golden goose is active, all geese should start fleeing from the player.
-     */
-
+    /** When the golden goose is active, all geese should start fleeing from the player. */
     if (goldenGooseActive) {
       for (Node child : getChildren().values()) {
         if (child instanceof Enemy enemy && !enemy.isGolden() && gooseFreezeTimer != 0) {
@@ -422,10 +414,7 @@ public class EnemyManager extends Node {
       }
     }
 
-    /** 
-     * For each pending pickup, randomly choose which item to drop/give the player.
-     */
-
+    /** For each pending pickup, randomly choose which item to drop/give the player. */
     for (Vector2 position : pendingPickups) {
       double dropChance = Math.random();
 

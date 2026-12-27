@@ -43,7 +43,8 @@ public class EventsPage extends ScreenAdapter {
       new Label(
           "Popcorn Stand: When within distance of the popcorn stand "
               + "You must disperse a swarm of angry geese to protect "
-              + "the stand.", skin),
+              + "the stand.",
+          skin),
       new Label(
           "Key Stand: Once obtaining a key item, you can exchange this key "
               + "for an item at the key stand.",
@@ -54,11 +55,13 @@ public class EventsPage extends ScreenAdapter {
           skin),
       new Label(
           "Golden Goose: At a random point in the map a golden goose "
-              + "will spawn in and help flee some geese", skin),
+              + "will spawn in and help flee some geese",
+          skin),
       new Label(
           "Once obtaining a keycard you may enter a building, "
               + "but use this at your own risk as there may be an "
-              + "ongoing lecture you can't skip.", skin)
+              + "ongoing lecture you can't skip.",
+          skin)
     };
 
     // Back button

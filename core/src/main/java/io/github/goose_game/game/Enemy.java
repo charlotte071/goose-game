@@ -1,7 +1,5 @@
 package io.github.goose_game.game;
 
-import java.util.function.Consumer;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -10,11 +8,11 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
-
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileType;
 import io.github.goose_game.utils.Node;
+import java.util.function.Consumer;
 
 /**
  * A goose that chases the player and damages them on contact.
@@ -128,7 +126,7 @@ public class Enemy extends Node {
     EnemyManager enemyManager = (EnemyManager) getParent();
     repelFromForceField();
 
-    //counts down how long angry geese flee from the foghorn before returning.
+    // counts down how long angry geese flee from the foghorn before returning.
     if (scaredTimer > 0) {
       scaredTimer = Math.max(0, scaredTimer - delta);
     }
@@ -158,7 +156,8 @@ public class Enemy extends Node {
     SeedProjectile seedTarget = isFleeing() ? null : enemyManager.getClosestSeed(position);
     boolean attractedToSeed = seedTarget != null;
 
-    attackCounter += processAttack(target, overlaps(target), damage, attackCounter, attackDelay, scaredTimer);
+    attackCounter +=
+        processAttack(target, overlaps(target), damage, attackCounter, attackDelay, scaredTimer);
 
     // Head for the nearest seed if there is one, otherwise the player.
     Vector2 movementTarget = attractedToSeed ? seedTarget.position : target.position;
@@ -201,10 +200,9 @@ public class Enemy extends Node {
   }
 
   /**
-   * Trigger the effect of the forcefield on the geese, preventing any geese
-   * from getting within the players safe bubble.
+   * Trigger the effect of the forcefield on the geese, preventing any geese from getting within the
+   * players safe bubble.
    */
-
   private void repelFromForceField() {
 
     if (!target.isForceFieldActive()) {
@@ -400,8 +398,14 @@ public class Enemy extends Node {
     return golden;
   }
 
-  public static int processAttack( Player target, boolean overlapsTarget, float damage, int attackCounter, int attackDelay, float scaredTimer) {
-  if (attackCounter != 0) {
+  public static int processAttack(
+      Player target,
+      boolean overlapsTarget,
+      float damage,
+      int attackCounter,
+      int attackDelay,
+      float scaredTimer) {
+    if (attackCounter != 0) {
       attackCounter += 1;
       if (attackCounter >= attackDelay) {
         return 0;
@@ -410,10 +414,10 @@ public class Enemy extends Node {
       target.damage(damage);
       return 1;
     }
-  return 0;
-}
+    return 0;
+  }
 
-  public void followTarget(Vector2 dir, float delta, boolean attractedToSeed){
+  public void followTarget(Vector2 dir, float delta, boolean attractedToSeed) {
     velocity.x *= 0.65F;
     velocity.y *= 0.65F;
 

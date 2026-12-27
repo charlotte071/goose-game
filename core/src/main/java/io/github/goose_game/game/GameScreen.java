@@ -1,8 +1,5 @@
 package io.github.goose_game.game;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
@@ -29,7 +26,6 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
-
 import io.github.goose_game.Main;
 import io.github.goose_game.game.items.FoghornItem;
 import io.github.goose_game.game.items.ForceFieldItem;
@@ -42,6 +38,8 @@ import io.github.goose_game.state.GameState;
 import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
 import io.github.goose_game.utils.Node;
+import java.util.ArrayList;
+import java.util.Iterator;
 
 /**
  * Main gameplay screen, which owns the scene graph (player, enemies, weapons), the world camera,
@@ -301,14 +299,13 @@ public class GameScreen extends ScreenAdapter {
     this.map = map;
     this.renderer = new TileMapRenderer(this.map, stateManager);
 
-    
-    //styling 2d image textures to look sharp and not blurry. 
+    // styling 2d image textures to look sharp and not blurry.
 
     for (Texture texture : atlas.getTextures()) {
       texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
     }
-    
-    //creates the animation texture for the baguette swipe.
+
+    // creates the animation texture for the baguette swipe.
 
     this.stickAttackTexture =
         new Animation<>(1, atlas.createSprites("sheet_6_katana_slash"), Animation.PlayMode.NORMAL);
@@ -316,13 +313,13 @@ public class GameScreen extends ScreenAdapter {
     float spawnX = map.getSpawnPosition().x;
     float spawnY = map.getSpawnPosition().y;
 
-    //creates the player object and spawns it.
+    // creates the player object and spawns it.
 
     this.root.addChild(
         "player", new Player(spawnX, spawnY, 16, 20, atlas, map, 64, 200, camera, playerInventory));
 
-    //adds the baguette swipe animation to the player.
-    
+    // adds the baguette swipe animation to the player.
+
     this.root
         .get_child("player")
         .addChild(
@@ -396,11 +393,10 @@ public class GameScreen extends ScreenAdapter {
 
   /**
    * Retrieves the counter/quantity left for a given item.
-   * 
+   *
    * @param slot the item to retrieve the quantity of.
    * @return a string representation of the quantity to display in the item's slot.
    */
-
   private String getInventoryQuantity(int slot) {
     Player player = (Player) root.get_child("player");
 
@@ -425,11 +421,10 @@ public class GameScreen extends ScreenAdapter {
     };
   }
 
-  /** 
-   * Updates the inventory bar to show which items are currently in the inventory,
-   * and the quantity of each item in the inventory.
+  /**
+   * Updates the inventory bar to show which items are currently in the inventory, and the quantity
+   * of each item in the inventory.
    */
-
   void updateInventoryBar() {
     var items = playerInventory.getPlayerInventory();
 
@@ -517,21 +512,21 @@ public class GameScreen extends ScreenAdapter {
     if (earnedPoints > 0) {
       score += earnedPoints;
 
-      //If there is a pending score from the building event add this to the main score.
+      // If there is a pending score from the building event add this to the main score.
       score += player.getBuildingEventScore();
       if (player.getBuildingEventScore() != 0) {
 
-        //Ensure eventsEncountered only increases once for the building event.
+        // Ensure eventsEncountered only increases once for the building event.
         if (firstBuilding) {
           eventsEncountered++;
           firstBuilding = false;
         }
 
-        //Inform the user that their score has been changed due to the event.
+        // Inform the user that their score has been changed due to the event.
         updateScoreBoostLabel(player.getBuildingEventScore(), 3);
       }
 
-      //Ensure the minus score doesn't take the players score below 0.
+      // Ensure the minus score doesn't take the players score below 0.
       score = Math.max(score, 0);
       player.setBuildingEventScore(0);
       updateScoreLabel();
@@ -551,11 +546,10 @@ public class GameScreen extends ScreenAdapter {
 
   /**
    * Inform the user of a change in their score based on the given event.
-   * 
+   *
    * @param score the change in score caused by the event.
    * @param event a number to identify which event has been triggered.
    */
-
   private void updateScoreBoostLabel(int score, int event) {
     if (event == 1) {
       scoreBoostLabel.setText("Snack Stand Defended: +" + score);
@@ -582,7 +576,7 @@ public class GameScreen extends ScreenAdapter {
       scoreBoostLabel.setText("Golden Goose Triggered: +" + score);
     }
 
-    //trigger the score boost label to be shown for 2 seconds.
+    // trigger the score boost label to be shown for 2 seconds.
     scoreBoostLabelCounter = 2f;
     isScoreBoostLabel = true;
   }
@@ -613,8 +607,7 @@ public class GameScreen extends ScreenAdapter {
    */
   private void update(float delta) {
 
-
-    //if there is a score boost being displayed, tick down the counter each frame.
+    // if there is a score boost being displayed, tick down the counter each frame.
     if (isScoreBoostLabel) {
       if (scoreBoostLabelCounter > 0) {
         scoreBoostLabelCounter -= delta;
@@ -683,14 +676,13 @@ public class GameScreen extends ScreenAdapter {
         towerDefenceXpAwarded = true;
       }
 
-
-      //check if the golden goose event should be triggered, and action it if it should.
+      // check if the golden goose event should be triggered, and action it if it should.
       boolean atGoldenGoose =
           map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT3;
       if (atGoldenGoose) {
         eventsEncountered++;
 
-        //change golden goose event tile back to grass.
+        // change golden goose event tile back to grass.
         map.setTileAtPixel((int) player.position.x, (int) player.position.y, TileType.GRASS);
         enemyManager.spawnGoldenGoose();
         updateScoreBoostLabel(25, 5);
@@ -698,7 +690,7 @@ public class GameScreen extends ScreenAdapter {
         updateScoreLabel();
       }
 
-      //check if a key has been used in the last frame, and update score if it has.
+      // check if a key has been used in the last frame, and update score if it has.
       if (player.getKeyUsed()) {
         updateScoreBoostLabel(25, 4);
         score += 25;
@@ -706,12 +698,10 @@ public class GameScreen extends ScreenAdapter {
         player.setKeyUsed(false);
       }
 
-      /** 
-       * Check if the player is currently at the keystand and update the keystand 
-       * variable in player accordingly. 
-       * If it is the first time visiting, then update the events encountered counter.
+      /**
+       * Check if the player is currently at the keystand and update the keystand variable in player
+       * accordingly. If it is the first time visiting, then update the events encountered counter.
        */
-
       boolean atKeyStand =
           map.getTileAtPixel((int) player.position.x, (int) player.position.y)
               == TileType.KEY_CHECKPOINT_EVENT;
@@ -757,8 +747,7 @@ public class GameScreen extends ScreenAdapter {
 
       float halfSize = MapGenerator.TILE_SIZE * 1.5f;
 
-
-      //check if the player has won or lost the game.
+      // check if the player has won or lost the game.
 
       boolean atEscapeTile =
           player.position.x >= escapePosition.x - halfSize
@@ -775,9 +764,7 @@ public class GameScreen extends ScreenAdapter {
     }
   }
 
-  /**
-   * Moves the current slot to the new selected slot.
-   */
+  /** Moves the current slot to the new selected slot. */
   private void updateSelectedSlot() {
     int[] numberKeys = {
       Input.Keys.NUM_1,
@@ -926,20 +913,20 @@ public class GameScreen extends ScreenAdapter {
     return playerAchievements;
   }
 
-  public float testScore(float delta){
+  public float testScore(float delta) {
     updateScore(delta);
     return score;
   }
 
-  public Node getRoot(){
+  public Node getRoot() {
     return root;
   }
 
-  public EnemyManager getEnemyManager(){
+  public EnemyManager getEnemyManager() {
     return enemyManager;
   }
 
-  public float testAchievements(int events, int items, float remainingTime, boolean hasGameWon){
+  public float testAchievements(int events, int items, float remainingTime, boolean hasGameWon) {
     score = 0;
     this.eventsEncountered = events;
     this.itemsCollected = items;
@@ -948,7 +935,5 @@ public class GameScreen extends ScreenAdapter {
     checkForAchievements(hasGameWon);
 
     return score;
-
   }
-
 }
