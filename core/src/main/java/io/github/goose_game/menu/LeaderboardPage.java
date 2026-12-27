@@ -26,6 +26,7 @@ public class LeaderboardPage extends ScreenAdapter {
   private final Stage stage = new Stage(new ExtendViewport(640, 360));
   private final Skin skin;
   private String[] leaderboard = new String[11];
+  private Label[] leaderboardText;
 
   /**
    * Builds the Leaderboard page's widgets, layout and intro animation.
@@ -43,7 +44,7 @@ public class LeaderboardPage extends ScreenAdapter {
         new Label("Leaderboard", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
 
     // leaderboard
-    Label[] leaderboardText = {
+    leaderboardText = new Label[]{
       new Label(
           leaderboard[1]
               + " "
@@ -147,4 +148,16 @@ public class LeaderboardPage extends ScreenAdapter {
       fileHandle.writeString("0\n", true);
     }
   }
+
+  public String[] testRead(FileHandle fileHandle){
+    readFile(fileHandle);
+    return leaderboard;
+
+  }
+
+  public Label[] getLeaderboardText(){
+    return leaderboardText;
+  }
+
+  
 }

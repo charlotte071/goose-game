@@ -1,10 +1,18 @@
 package io.github.goose_game;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.Arrays;
 
 import io.github.goose_game.game.GameScreen;
 import io.github.goose_game.game.Player;
 import io.github.goose_game.game.Weapon;
+import io.github.goose_game.menu.LeaderboardPage;
+import io.github.goose_game.menu.VictoryPage;
+
+import com.badlogic.gdx.Gdx;
+
 import org.junit.jupiter.api.Test;
 
 public class ScoringTests {
@@ -74,5 +82,63 @@ public class ScoringTests {
 
     testScreen.getEnemyManager().setGeeseDispersed(60);
     assertEquals(testScreen.testAchievements(0, 0, 70, false), 70);
+  }
+
+  @Test
+  //test to check if the read from leaderboard works correctly.
+  public void LeaderboardRead() {
+    LeaderboardPage testLeaderboard = new LeaderboardPage(null, null);
+    String[] realLeaderboard = new String[11];
+
+    realLeaderboard = testLeaderboard.testRead(Gdx.files.local("ReadFileTest.txt"));
+    assertArrayEquals(new String[]{"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"}, realLeaderboard);
+
+    String actualLeaderBoardText = testLeaderboard.getLeaderboardText()[0]
+                                   .getText().toString();
+    assertEquals(actualLeaderBoardText, "2 3\n4 5\n6 7\n8 9\n10 11");
+  }
+
+  @Test
+  //test to check if the write to leaderboard works correctly.
+  public void LeaderboardWrite(){
+     VictoryPage testVictoryPage = new VictoryPage(null, null, null);
+
+     int testingScore;
+     String[] leaderboard;
+     //test a score below leaderboard
+     leaderboard = testVictoryPage.getLeaderboard().clone();
+     testingScore = Integer.parseInt(testVictoryPage.getLeaderboardValue(10)) - 1;
+     testVictoryPage.addScoreTest("test", testingScore, 1);
+
+     assertArrayEquals(testVictoryPage.getLeaderboard(), leaderboard);
+
+     //test a bottom score
+
+     testingScore += 2;
+     testVictoryPage.addScoreTest("test", testingScore, 1);
+
+     assertArrayEquals(
+        Arrays.copyOfRange(leaderboard, 0, 9),
+        Arrays.copyOfRange(testVictoryPage.getLeaderboard(), 0, 9)
+    );
+     assertEquals(testVictoryPage.getLeaderboardValue(9), "test");
+     assertEquals(testVictoryPage.getLeaderboardValue(10), String.valueOf(testingScore));
+
+     //test a middle score
+
+     leaderboard = testVictoryPage.getLeaderboard().clone();
+     testingScore = Integer.parseInt(testVictoryPage.getLeaderboardValue(6));
+     testVictoryPage.addScoreTest("test2", testingScore, 1);
+
+     assertArrayEquals(
+        Arrays.copyOfRange(leaderboard, 0, 5),
+        Arrays.copyOfRange(testVictoryPage.getLeaderboard(), 0, 5)
+      );
+     assertArrayEquals(
+        Arrays.copyOfRange(leaderboard, 7, 11),
+        Arrays.copyOfRange(testVictoryPage.getLeaderboard(), 7, 11)
+      );
+     assertEquals(testVictoryPage.getLeaderboardValue(5), "test2");
+     assertEquals(testVictoryPage.getLeaderboardValue(6), String.valueOf(testingScore));
   }
 }
