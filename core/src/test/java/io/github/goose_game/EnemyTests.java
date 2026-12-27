@@ -3,6 +3,7 @@ package io.github.goose_game;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -13,13 +14,14 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
+
 import io.github.goose_game.game.Enemy;
+import io.github.goose_game.game.EnemyManager;
 import io.github.goose_game.game.Player;
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.mapgen.TileMap;
 import io.github.goose_game.mapgen.TileType;
 import io.github.goose_game.utils.Node;
-import org.junit.jupiter.api.Test;
 
 public class EnemyTests {
 
@@ -98,5 +100,38 @@ public class EnemyTests {
 
     float distanceAfter = goose.position.dst(player.position);
     assertTrue(distanceAfter < distanceBefore);
+  }
+
+  //Checks to make sure the spawn timings and locations of the geese are appropriate
+  //Test 6.2, 6.3
+
+  @Test
+  public void spawnTest(){
+    Node world = new Node();
+    EnemyManager manager = mock(EnemyManager.class);
+
+    MapGenerator generator = new MapGenerator();
+    TileMap map = generator.generate(0L);
+
+    Player player= new Player(0, 0, 20, 20, null, null, 10, 200, null, null);
+
+    world.addChild("player", player);
+    world.addChild("enemyManager", manager);
+
+    Enemy testEnemy = (Enemy) manager.get_child("5");
+
+    //Checks the location of a goose spawn
+
+    assertFalse(map.isPixelSolidForGeese((int)testEnemy.position.x, (int) testEnemy.position.y));
+
+    assertTrue(350 < testEnemy.position.dst(player.position) && testEnemy.position.dst(player.position) < 370);
+
+    assertTrue(testEnemy.position.x > 0 && testEnemy.position.x < MapGenerator.MAP_SIZE && testEnemy.position.y > 0 && testEnemy.position.y < MapGenerator.MAP_SIZE);
+
+    //Tests the spawn wave works appropriatley
+    assertEquals(10, manager.getEnemyNum());
+
+    manager.spawnWave();
+    assertEquals(20, manager.getEnemyNum());
   }
 }
