@@ -36,7 +36,7 @@ jobs:
       if: startsWith(matrix.os, 'ubuntu')
       with:
         name: jacoco-report-${{ matrix.os }}
-        path: build/reports/problems/problems-report.html
+        path: build/reports/reports/jacoco/test/html/
         retention-days: 7
         
     - name: Upload library JAR
