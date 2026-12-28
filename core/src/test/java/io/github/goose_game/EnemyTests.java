@@ -106,29 +106,33 @@ public class EnemyTests {
   //Test 6.2, 6.3
 
   @Test
-  public void spawnTest(){
-    Node world = new Node();
-    EnemyManager manager = mock(EnemyManager.class);
-
+  public void spawnTest() {
     MapGenerator generator = new MapGenerator();
     TileMap map = generator.generate(0L);
 
-    Player player= new Player(0, 0, 20, 20, null, null, 10, 200, null, null);
+    TextureAtlas atlas = mock(TextureAtlas.class);
+    Array<Sprite> frames = new Array<>();
+    frames.add(new Sprite());
+    when(atlas.createSprites(anyString())).thenReturn(frames);
 
-    world.addChild("player", player);
-    world.addChild("enemyManager", manager);
-
+    Player player = new Player(0, 0, 20, 20, null, map, 10, 200, null, null);
+    EnemyManager manager = new EnemyManager(atlas, player, map, enemy -> {});
     Enemy testEnemy = (Enemy) manager.get_child("5");
 
-    //Checks the location of a goose spawn
-
+    // Checks the location of a goose spawn
     assertFalse(map.isPixelSolidForGeese((int)testEnemy.position.x, (int) testEnemy.position.y));
 
-    assertTrue(350 < testEnemy.position.dst(player.position) && testEnemy.position.dst(player.position) < 370);
+    assertTrue(
+        350 < testEnemy.position.dst(player.position)
+            && testEnemy.position.dst(player.position) < 370);
 
-    assertTrue(testEnemy.position.x > 0 && testEnemy.position.x < MapGenerator.MAP_SIZE && testEnemy.position.y > 0 && testEnemy.position.y < MapGenerator.MAP_SIZE);
+    assertTrue(
+        testEnemy.position.x > 0
+            && testEnemy.position.x < MapGenerator.MAP_SIZE
+            && testEnemy.position.y > 0
+            && testEnemy.position.y < MapGenerator.MAP_SIZE);
 
-    //Tests the spawn wave works appropriatley
+    // Tests the spawn wave works appropriately
     assertEquals(10, manager.getEnemyNum());
 
     manager.spawnWave();

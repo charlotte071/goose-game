@@ -77,6 +77,15 @@ Test: 3.16
 4. Is a goose around you frozen in place for 2s
 5. After 2s can the froen goose move normally
 
+Test 4.1
+To test the snack stand event trigger:
+1. Move around the map until you find the snack stand
+2. Check the snack stand defence event is triggered with red angry geese appearing
+
+To test the building event trigger:
+1. Use the keycard to get into a building
+2. Check that you either stay or get kicked out
+
 Test: 4.2
 1. Move to the snack stand location on the map
 2. Does a wave of red geese appear

@@ -29,9 +29,8 @@ public class EnemyManager extends Node {
 
   private final TextureAtlas atlas;
   //  flying animation for geese
-  private final Texture flyingTexture = new Texture(Gdx.files.internal("GooseFlyLeft.png"));
-
-  private final Animation<Sprite> flyingAnimation;
+  private Texture flyingTexture;
+  private Animation<Sprite> flyingAnimation;
   private final Player player;
   private final TileMap map;
   private final Random rng;
@@ -75,7 +74,6 @@ public class EnemyManager extends Node {
   public EnemyManager(
       TextureAtlas atlas, Player player, TileMap map, Consumer<Enemy> onEnemyDispersed) {
     this.atlas = atlas;
-    this.flyingAnimation = createFlyingAnimation();
     this.player = player;
     this.map = map;
     this.rng = new Random(map.seed);
@@ -84,7 +82,8 @@ public class EnemyManager extends Node {
     spawnWave();
   }
 
-  private Animation<Sprite> createFlyingAnimation() {
+  private void createFlyingAnimation() {
+    flyingTexture = new Texture(Gdx.files.internal("GooseFlyLeft.png"));
     flyingTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
     TextureRegion[][] flyingSheet = TextureRegion.split(flyingTexture, 32, 32);
@@ -96,7 +95,7 @@ public class EnemyManager extends Node {
 
     Animation<Sprite> animation = new Animation<>(0.08f, flyingFrames);
     animation.setPlayMode(Animation.PlayMode.LOOP);
-    return animation;
+    flyingAnimation = animation;
   }
 
   /** Spawns a wave of standard enemies; the wave size is {@code waves + 10}. */
@@ -453,10 +452,15 @@ public class EnemyManager extends Node {
   }
 
   public Sprite getFlyingFrame(float time) {
+    if (flyingAnimation == null) {
+      createFlyingAnimation();
+    }
     return flyingAnimation.getKeyFrame(time);
   }
 
   public void disposeFlyingTexture() {
-    flyingTexture.dispose();
+    if (flyingTexture != null) {
+      flyingTexture.dispose();
+    }
   }
 }
