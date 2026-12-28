@@ -15,10 +15,13 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import io.github.goose_game.Main;
+import io.github.goose_game.state.GameState;
 import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
 
-/** Screen listing the leaderboard. */
+/** Screen listing the different items and how they work while 
+ * the game is in {@link GameState#ITEMS}.*/
+
 public class ItemsPage extends ScreenAdapter {
 
   private final GameStateManager stateManager;
@@ -26,9 +29,10 @@ public class ItemsPage extends ScreenAdapter {
   private final Skin skin;
 
   /**
-   * Builds the Leaderboard page's widgets, layout and intro animation.
+   * Builds the Items page's layout.
    *
-   * @param game the game that owns this screen, used to return to the main menu
+   * @param game the game that owns this screen, used to return to the main menu.
+   * @param stateManager the manager that controls which buttons lead to which screens.
    */
   public ItemsPage(Main game, GameStateManager stateManager) {
     this.stateManager = stateManager;
@@ -38,7 +42,7 @@ public class ItemsPage extends ScreenAdapter {
     Label title = new Label("Items", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
     title.setFontScale(2.0f);
 
-    // leaderboard
+    // Items instructions
     Label[] itemsText = {
       new Label(
           "Baguette: This item can be used to disperse geese. "
@@ -80,7 +84,7 @@ public class ItemsPage extends ScreenAdapter {
           }
         });
 
-    // Menu layout
+    // Page layout
     Table table = new Table();
 
     table.setFillParent(true);

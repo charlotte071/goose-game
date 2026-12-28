@@ -23,15 +23,8 @@ import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
 
 /**
- * The game's main menu screen.
- *
- * <p>Shows the title, a {@code Play}, {@code Credits} and {@code Quit} button over an animated
- * parallax {@link MenuBackground}. The background and the UI each use their own {@link Viewport},
- * so that the background fills the window, while the buttons scale uniformly.
- *
- * <p>This screen owns native resources (the stage, skin and background), so {@link #dispose()} must
- * be called when navigating away from it. The shared {@link Batch} belongs to {@link Main} and is
- * not disposed here.
+ * The main How To Play screen. This screen displays the option to select one of the
+ * three instruction options: basics, events, items.
  */
 public class HowToPlayPage extends ScreenAdapter {
 
@@ -46,12 +39,12 @@ public class HowToPlayPage extends ScreenAdapter {
   private final Batch batch;
 
   /**
-   * Builds the menu's widgets, layout and intro animations.
+   * Builds the how to play page's layout.
    *
-   * <p>The game instance is used to switch screens from the buttons and to obtain the shared batch
-   * used to draw the background. Must be called after libGDX has started, as it loads textures.
    *
-   * @param game the game that owns this screen
+   * @param game the game that owns this screen.
+   * @param stateManager the manager that controls the game.
+   * 
    */
   public HowToPlayPage(Main game, GameStateManager stateManager) {
     this.stateManager = stateManager;
@@ -62,22 +55,22 @@ public class HowToPlayPage extends ScreenAdapter {
     backgroundMusic.setLooping(true);
     backgroundMusic.play();
 
-    // Game title
+    // Page title
     Label title = getTitle();
 
-    // How to Play button
+    // Basics button
     TextButton basics = getBasics();
 
-    // Leaderboard button
+    // Items button
     TextButton items = getItems();
 
-    // Credits button
+    // Events button
     TextButton events = getEvents();
 
-    // Quit button
+    // Back button
     TextButton back = getBackButton();
 
-    // Menu layout
+    // Page layout
     Table table = new Table();
 
     table.setFillParent(true);

@@ -9,13 +9,16 @@ public enum GameState {
   /** The player is within the credits menu. */
   CREDITS,
 
-  /** The player is within the how to play menu */
+  /** The player is within the how to play menu. */
   HOWTOPLAY,
 
+  /** The player is within the basic instructions page. */
   BASICS,
 
+  /** The player is within the events instructions page. */
   EVENTS,
 
+  /** The player is within the items instructions page. */
   ITEMS,
 
   /** The map is currently being generated. */

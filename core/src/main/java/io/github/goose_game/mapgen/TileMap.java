@@ -148,10 +148,10 @@ public class TileMap {
   /**
    * Returns whether the player is blocked by the tile at the given tile index.
    *
-   * @param x the x index, in tiles
-   * @param y the y index, in tiles
-   * @return {@code true} if the player cannot pass through that tile
-   * @throws IllegalArgumentException if the index is outside the map
+   * @param x the x index, in tiles.
+   * @param y the y index, in tiles.
+   * @return {@code true} if the player cannot pass through that tile.
+   * @throws IllegalArgumentException if the index is outside the map.
    */
   boolean isSquareSolidForPlayer(int x, int y) {
     checkCoordinatesAreInBounds(x, y);
@@ -160,6 +160,16 @@ public class TileMap {
         || (map[x][y] == TileType.BUILDING && BUILDINGPASSABLE));
   }
 
+  /**
+   * Checks whether the player is on a certain type of tile.
+   * 
+   * @param tile the tile being checked.
+   * @param x the player's x position.
+   * @param y the player's y position.
+   * @return {@code true} if the player is currently on the passed in tile.
+   * @throws IllegalArgumentException if the index is outside the map.
+   */
+  
   public boolean isPlayerOnTile(TileType tile, int x, int y) {
     x = mapPixelToSquare(x);
     y = mapPixelToSquare(y);

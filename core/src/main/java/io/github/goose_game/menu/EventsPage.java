@@ -15,10 +15,13 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import io.github.goose_game.Main;
+import io.github.goose_game.state.GameState;
 import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
 
-/** Screen listing the leaderboard. */
+/** Screen with instructions for each event while 
+ * the game is in {@link GameState#EVENTS}. */
+
 public class EventsPage extends ScreenAdapter {
 
   private final GameStateManager stateManager;
@@ -26,9 +29,10 @@ public class EventsPage extends ScreenAdapter {
   private final Skin skin;
 
   /**
-   * Builds the Leaderboard page's widgets, layout and intro animation.
+   * Builds the Events page's layout.
    *
-   * @param game the game that owns this screen, used to return to the main menu
+   * @param game the game that owns this screen, used to return to the main menu.
+   * @param stateManager the manager that controls which buttons lead to which screens.
    */
   public EventsPage(Main game, GameStateManager stateManager) {
     this.stateManager = stateManager;
@@ -38,7 +42,7 @@ public class EventsPage extends ScreenAdapter {
     Label title = new Label("Events", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
     title.setFontScale(2.0f);
 
-    // leaderboard
+    // Instructions for the events
     Label[] eventsText = {
       new Label(
           "Popcorn Stand: When within distance of the popcorn stand "
@@ -75,7 +79,7 @@ public class EventsPage extends ScreenAdapter {
           }
         });
 
-    // Menu layout
+    // Page layout
     Table table = new Table();
 
     table.setFillParent(true);
