@@ -229,15 +229,15 @@ public class VictoryPage extends ScreenAdapter {
     }
   }
 
-  public String getLeaderboardValue(int value){
+  public String getLeaderboardValue(int value) {
     return leaderboard[value];
   }
 
-  public String[] getLeaderboard(){
+  public String[] getLeaderboard() {
     return leaderboard;
   }
 
-  public void addScoreTest(String name, int score, int position){
+  public void addScoreTest(String name, int score, int position) {
     addScore(name, score, position);
   }
 }

@@ -2,18 +2,17 @@ package io.github.goose_game;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.badlogic.gdx.math.Vector2;
-
 import io.github.goose_game.game.EnemyManager;
 import io.github.goose_game.game.Inventory;
 import io.github.goose_game.game.Player;
 import io.github.goose_game.game.items.Item;
 import io.github.goose_game.mapgen.MapGenerator;
 import io.github.goose_game.utils.Node;
+import org.junit.jupiter.api.Test;
 
 public class InventoryTests extends HeadlessGdxTest {
 

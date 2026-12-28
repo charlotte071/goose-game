@@ -44,29 +44,30 @@ public class LeaderboardPage extends ScreenAdapter {
         new Label("Leaderboard", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
 
     // leaderboard
-    leaderboardText = new Label[]{
-      new Label(
-          leaderboard[1]
-              + " "
-              + leaderboard[2]
-              + "\n"
-              + leaderboard[3]
-              + " "
-              + leaderboard[4]
-              + "\n"
-              + leaderboard[5]
-              + " "
-              + leaderboard[6]
-              + "\n"
-              + leaderboard[7]
-              + " "
-              + leaderboard[8]
-              + "\n"
-              + leaderboard[9]
-              + " "
-              + leaderboard[10],
-          skin)
-    };
+    leaderboardText =
+        new Label[] {
+          new Label(
+              leaderboard[1]
+                  + " "
+                  + leaderboard[2]
+                  + "\n"
+                  + leaderboard[3]
+                  + " "
+                  + leaderboard[4]
+                  + "\n"
+                  + leaderboard[5]
+                  + " "
+                  + leaderboard[6]
+                  + "\n"
+                  + leaderboard[7]
+                  + " "
+                  + leaderboard[8]
+                  + "\n"
+                  + leaderboard[9]
+                  + " "
+                  + leaderboard[10],
+              skin)
+        };
 
     // Back button
     TextButton back = new TextButton("Back", skin);
@@ -149,15 +150,12 @@ public class LeaderboardPage extends ScreenAdapter {
     }
   }
 
-  public String[] testRead(FileHandle fileHandle){
+  public String[] testRead(FileHandle fileHandle) {
     readFile(fileHandle);
     return leaderboard;
-
   }
 
-  public Label[] getLeaderboardText(){
+  public Label[] getLeaderboardText() {
     return leaderboardText;
   }
-
-  
 }
