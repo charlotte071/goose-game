@@ -1,21 +1,20 @@
 package io.github.goose_game;
 
-import java.util.Arrays;
-
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
 
 import com.badlogic.gdx.Gdx;
-
 import io.github.goose_game.game.GameScreen;
 import io.github.goose_game.game.Player;
 import io.github.goose_game.game.Weapon;
 import io.github.goose_game.menu.LeaderboardPage;
 import io.github.goose_game.menu.VictoryPage;
+import java.util.Arrays;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
-@Disabled //These tests have been disabed due to them not being able to run without trying to load graphics
+@Disabled // These tests have been disabed due to them not being able to run without trying to load
+// graphics
 public class ScoringTests {
 
   @Test
