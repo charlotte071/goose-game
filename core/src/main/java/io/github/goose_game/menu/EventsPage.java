@@ -19,9 +19,7 @@ import io.github.goose_game.state.GameState;
 import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
 
-/** Screen with instructions for each event while 
- * the game is in {@link GameState#EVENTS}. */
-
+/** Screen with instructions for each event while the game is in {@link GameState#EVENTS}. */
 public class EventsPage extends ScreenAdapter {
 
   private final GameStateManager stateManager;

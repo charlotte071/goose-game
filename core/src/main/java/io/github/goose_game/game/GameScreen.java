@@ -81,6 +81,7 @@ public class GameScreen extends ScreenAdapter {
   private final Label attackLabel;
   private final Label lectureLabel;
   private final Image[] inventorySlotImages = new Image[INVENTORY_SLOT_COUNT];
+  private final Texture[] inventoryTextures = new Texture[INVENTORY_SLOT_COUNT];
   private final Table[] inventorySlots = new Table[INVENTORY_SLOT_COUNT];
   private final Label[] inventoryQuantityLabels = new Label[INVENTORY_SLOT_COUNT];
   private final Label[] inventoryPositionLabels = new Label[INVENTORY_SLOT_COUNT];
@@ -436,9 +437,11 @@ public class GameScreen extends ScreenAdapter {
       // display the item icon if there is an item in that slot, otherwise hide the
       // image
       if (item.getInventoryState()) {
-        image.setDrawable(
-            new TextureRegionDrawable(
-                new TextureRegion(new Texture(Gdx.files.internal(item.getFilePath())))));
+        if (inventoryTextures[i] == null) {
+          inventoryTextures[i] = new Texture(Gdx.files.internal(item.getFilePath()));
+
+          image.setDrawable(new TextureRegionDrawable(new TextureRegion(inventoryTextures[i])));
+        }
         image.setVisible(true);
         quantityLabel.setText(getInventoryQuantity(i));
 
@@ -828,6 +831,11 @@ public class GameScreen extends ScreenAdapter {
   public void dispose() {
     debugShapeRenderer.dispose();
     seedTexture.dispose();
+    for (Texture texture : inventoryTextures) {
+      if (texture != null) {
+        texture.dispose();
+      }
+    }
     hudStage.dispose();
     renderer.dispose();
     enemyManager.disposeFlyingTexture();

@@ -19,9 +19,10 @@ import io.github.goose_game.state.GameState;
 import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
 
-/** Screen describing the basic controls/aims of the game while 
- * the game is in {@link GameState#BASICS}. */
-
+/**
+ * Screen describing the basic controls/aims of the game while the game is in {@link
+ * GameState#BASICS}.
+ */
 public class BasicsPage extends ScreenAdapter {
 
   private final GameStateManager stateManager;
@@ -76,9 +77,7 @@ public class BasicsPage extends ScreenAdapter {
           }
         });
 
-
-
-    //creating the layout of the labels and buttons.
+    // creating the layout of the labels and buttons.
     Table table = new Table();
 
     table.setFillParent(true);

@@ -19,9 +19,10 @@ import io.github.goose_game.state.GameState;
 import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
 
-/** Screen listing the different items and how they work while 
- * the game is in {@link GameState#ITEMS}.*/
-
+/**
+ * Screen listing the different items and how they work while the game is in {@link
+ * GameState#ITEMS}.
+ */
 public class ItemsPage extends ScreenAdapter {
 
   private final GameStateManager stateManager;

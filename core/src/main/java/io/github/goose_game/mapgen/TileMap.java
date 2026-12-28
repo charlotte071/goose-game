@@ -162,14 +162,13 @@ public class TileMap {
 
   /**
    * Checks whether the player is on a certain type of tile.
-   * 
+   *
    * @param tile the tile being checked.
    * @param x the player's x position.
    * @param y the player's y position.
    * @return {@code true} if the player is currently on the passed in tile.
    * @throws IllegalArgumentException if the index is outside the map.
    */
-  
   public boolean isPlayerOnTile(TileType tile, int x, int y) {
     x = mapPixelToSquare(x);
     y = mapPixelToSquare(y);

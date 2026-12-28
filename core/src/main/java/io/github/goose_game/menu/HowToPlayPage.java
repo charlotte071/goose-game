@@ -23,8 +23,8 @@ import io.github.goose_game.state.GameStateManager;
 import io.github.goose_game.utils.DefaultSkin;
 
 /**
- * The main How To Play screen. This screen displays the option to select one of the
- * three instruction options: basics, events, items.
+ * The main How To Play screen. This screen displays the option to select one of the three
+ * instruction options: basics, events, items.
  */
 public class HowToPlayPage extends ScreenAdapter {
 
@@ -41,10 +41,8 @@ public class HowToPlayPage extends ScreenAdapter {
   /**
    * Builds the how to play page's layout.
    *
-   *
    * @param game the game that owns this screen.
    * @param stateManager the manager that controls the game.
-   * 
    */
   public HowToPlayPage(Main game, GameStateManager stateManager) {
     this.stateManager = stateManager;
