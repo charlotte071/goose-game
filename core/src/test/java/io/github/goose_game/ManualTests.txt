@@ -116,3 +116,28 @@ Test: 7.3
 7. Use the keycard item to get into a building
 8. Check if you get kicked out you score is decreased by 50
 9. If you don't check your score increases by 50
+
+
+Test: 8.11
+1. Start a new game
+2. Select the baguette in the inventory
+3. Left click the keypad 35 times away from any geese
+4. Left click the keypad once more
+5. Does an achievement notification appear on the screen
+6. Does the notification display the correct achievement and penalty
+7. Does the notification disappear after 2.5s
+8. Left click the keypad again
+9. Does the notification remain hidden
+
+Test: 8.12
+1. Start a new game with a unique username
+2. Obtain an achievement
+3. Win the game with a score high enough to enter the leaderboard
+4. Record the final score displayed on the victory page
+5. Select Quit to menu
+6. Select the leaderboard button
+7. Does the leaderboard display the correct username
+8. Does the leaderboard display the correct final score including achievement adjustments
+9. Close and reopen the game
+10. Select the leaderboard button
+11. Does the leaderboard retain the correct username and final score
