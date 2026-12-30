@@ -76,7 +76,21 @@ public class HowToPlayPage extends ScreenAdapter {
     table.add(basics).width(240).height(60).padBottom(8).row();
     table.add(items).width(240).height(60).padBottom(12).row();
     table.add(events).width(240).height(60).padBottom(12).row();
-    table.add(back).width(240).height(60);
+
+TextButton achievements = new TextButton("Achievements", skin);
+Table details = buildAchievements(table);
+achievements.addListener(
+    new ChangeListener() {
+        @Override
+        public void changed(ChangeEvent event, Actor actor) {
+            table.setVisible(false);
+            details.setVisible(true);
+        }
+    });
+table.add(achievements).width(240).height(60).padBottom(12).row();
+table.add(back).width(240).height(60);
+
+stage.addActor(details);
 
     stage.addActor(table);
 
@@ -90,6 +104,102 @@ public class HowToPlayPage extends ScreenAdapter {
                 Actions.moveBy(0, 6, 1.5f, Interpolation.sine),
                 Actions.moveBy(0, -6, 1.5f, Interpolation.sine))));
   }
+
+private Table buildAchievements(Table menu) {
+
+    Table details = new Table();
+
+    details.setFillParent(true);
+    details.setVisible(false);
+
+
+    details.setBackground(
+        skin.newDrawable("white", new Color(0, 0, 0, 0.82f))
+    );
+
+
+    Label heading = new Label(
+        "Achievements",
+        new Label.LabelStyle(skin.getFont("title"), Color.WHITE)
+    );
+
+    details.add(heading).colspan(2).padBottom(18).row();
+
+    details.add(
+        new Label("Each achievement can be earned once per game.", skin)
+    ).colspan(2).padBottom(16).row();
+
+    // Positive 
+    addRule(details, "+100", "Encounter all five hidden events.");
+
+    addRule(details, "+10", "Collect all five different extra items.");
+
+    addRule(details, "+70", "Disperse more than 50 geese.");
+
+    addRule(details, "+200", "Escape in under two minutes.");
+
+    // Negative 
+    addRule(details, "-20", "Swing the baguette more than 35 times.");
+
+    addRule(details, "-100", "Take more than four minutes to escape.");
+
+  
+    Label tip = new Label(
+        "Choose your strategy carefully! The large goose arrives "
+            + "after two minutes and thirty seconds, so you cannot "
+            + "earn both the all-events and fast-escape bonuses "
+            + "in the same game.",
+        skin
+    );
+
+    tip.setWrap(true);
+
+    details.add(tip)
+        .colspan(2)
+        .width(490)
+        .padTop(10)
+        .padBottom(18)
+        .row();
+
+    TextButton back = new TextButton("Back", skin);
+
+    back.addListener(
+        new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                details.setVisible(false);
+                menu.setVisible(true);
+            }
+        });
+
+    details.add(back).colspan(2).width(240).height(52);
+
+    return details;
+}
+
+
+private void addRule(Table table, String points, String description) {
+
+    Label value = new Label(points, skin);
+
+    // Positive achievements are gold, penalties are red
+    if (points.startsWith("+")) {
+        value.setColor(Color.GOLD);
+    } else {
+        value.setColor(Color.SALMON);
+    }
+
+    table.add(value)
+        .width(60)
+        .left()
+        .padBottom(10);
+
+    table.add(new Label(description, skin))
+        .width(430)
+        .left()
+        .padBottom(10)
+        .row();
+}
 
   private Label getTitle() {
     return new Label("How To Play", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));

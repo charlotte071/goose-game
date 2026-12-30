@@ -33,6 +33,10 @@ public abstract class Item {
   public boolean getInventoryState() {
     return inInventory;
   }
+  
+  public boolean wasCollected() {
+    return hasBeenCollected;
+}
 
   public void setInventoryState() {
     inInventory = false;

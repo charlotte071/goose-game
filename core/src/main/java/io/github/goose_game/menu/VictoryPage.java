@@ -43,7 +43,10 @@ public class VictoryPage extends ScreenAdapter {
     this.gameWon = gameWon;
     this.skin = DefaultSkin.getSkin();
 
-    int playerScore = gameWon.getPlayerScore();
+    String[] playerAchievements =
+    gameWon.checkForAchievements(true);
+    
+int playerScore = gameWon.getPlayerScore();
 
     // Open Leaderboard.txt file
     readFile(Gdx.files.local("leaderboard.txt"));
@@ -58,7 +61,7 @@ public class VictoryPage extends ScreenAdapter {
     // Save the player's score under their username
     addScore(username, playerScore, 1);
     writeFile(Gdx.files.local("leaderboard.txt"));
-    String[] playerAchievements = gameWon.checkForAchievements(true);
+
 
     // Menu title
     Label title = new Label("You won!", new Label.LabelStyle(skin.getFont("title"), Color.GREEN));
@@ -77,23 +80,27 @@ public class VictoryPage extends ScreenAdapter {
             new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
     score.setAlignment(Align.center);
 
-    // Display any achievments collected
+    // Display any achievements collected
+Label achievmentLabel =
+    new Label(
+        "Achievements collected: ",
+        new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
 
-    Label achievmentLabel =
-        new Label(
-            "Achievments collected: ", new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
-    score.setAlignment(Align.center);
+achievmentLabel.setAlignment(Align.center);
 
-    Label[] achievLabels = new Label[5];
-    for (int i = 0; i < 5; i++) {
-      if (playerAchievements[i] != null) {
-        Label achievment =
+Label[] achievLabels = new Label[playerAchievements.length];
+
+for (int i = 0; i < playerAchievements.length; i++) {
+    if (playerAchievements[i] != null) {
+        Label achievement =
             new Label(
-                playerAchievements[i], new Label.LabelStyle(skin.getFont("default"), Color.WHITE));
-        achievment.setAlignment(Align.center);
-        achievLabels[i] = achievment;
-      }
+                playerAchievements[i],
+                new Label.LabelStyle(skin.getFont("default"), Color.GOLD));
+
+        achievement.setAlignment(Align.center);
+        achievLabels[i] = achievement;
     }
+}
 
     // Quit to menu button
     TextButton menuQuit = new TextButton("Quit to menu", skin);
@@ -132,8 +139,10 @@ public class VictoryPage extends ScreenAdapter {
     table.add(achievmentLabel).width(240).height(20).padBottom(40).row();
 
     for (Label label : achievLabels) {
-      table.add(label).width(240).padBottom(40).row();
+    if (label != null) {
+        table.add(label).padBottom(8).row();
     }
+}
 
     table.add(menuQuit).width(240).height(60).padBottom(16).row();
     table.add(desktopQuit).width(240).height(60);

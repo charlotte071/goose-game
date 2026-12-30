@@ -27,6 +27,7 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import io.github.goose_game.Main;
+import io.github.goose_game.game.items.AchievementTracker;
 import io.github.goose_game.game.items.FoghornItem;
 import io.github.goose_game.game.items.ForceFieldItem;
 import io.github.goose_game.game.items.TeleportItem;
@@ -119,7 +120,10 @@ public class GameScreen extends ScreenAdapter {
   private int displayedSeconds = -1;
   private Inventory playerInventory = new Inventory();
   private boolean keyStandVisited = false;
-  private int itemsCollected = 0;
+  private final AchievementTracker achievements =
+    new AchievementTracker();
+  private final Label achievementLabel;
+private float achievementTime = 0f;
 
   // Debug
   private boolean showEntityBounds;
@@ -183,6 +187,20 @@ public class GameScreen extends ScreenAdapter {
     scoreBoostTable.top();
     scoreBoostTable.add(scoreBoostLabel).padTop(100);
     hudStage.addActor(scoreBoostTable);
+
+    // Achievement notification
+achievementLabel = new Label(
+    "",
+    new Label.LabelStyle(skin.getFont("default"), Color.GOLD)
+);
+
+Table achievementTable = new Table();
+achievementTable.setFillParent(true);
+achievementTable.top();
+
+achievementTable.add(achievementLabel).padTop(145);
+
+hudStage.addActor(achievementTable);
 
     Table scoreTable = new Table();
     scoreTable.setFillParent(true);
@@ -758,9 +776,14 @@ public class GameScreen extends ScreenAdapter {
               && player.position.y >= escapePosition.y - halfSize
               && player.position.y < escapePosition.y + halfSize;
 
-      checkLossCondition(player.getHealth(), stateManager, this, remainingTime);
+   // Check for achievements before checking win/loss conditions
+updateAchievements(delta);
 
-      checkWinConditions(atEscapeTile, stateManager, this, score);
+checkLossCondition(player.getHealth(), stateManager, this, remainingTime);
+
+if (player.getHealth() > 0 && remainingTime > 0) {
+    checkWinConditions(atEscapeTile, stateManager, this, score);
+}
 
       // If neither win or lose, the camera is updated
       camera.position.lerp(new Vector3(player.position.x, player.position.y, 0), 0.02f);
@@ -880,46 +903,64 @@ public class GameScreen extends ScreenAdapter {
     }
   }
 
-  /**
-   * @return a string of the different achievements the player has gotten
-   */
-  public String[] checkForAchievements(boolean hasGameWon) {
-    String[] playerAchievements = new String[6];
+  // Checks for newly completed achievements during gameplay
+private void updateAchievements(float delta) {
 
-    if (eventsEncountered == 5) {
-      score += 30;
-      playerAchievements[0] = "You encountered all hidden events +20";
+    int collected = 0;
+
+    var items = playerInventory.getPlayerInventory();
+
+    for (int slot = 5; slot < items.length; slot++) {
+        if (items[slot].wasCollected()) {
+            collected++;
+        }
+    }
+    Weapon weapon =
+        (Weapon) root.get_child("player").get_child("weapon_test");
+
+    int change = achievements.update(
+        eventsEncountered,
+        collected,
+        weapon.getSwingCount(),
+        enemyManager.getGeeseDispered()
+    );
+
+    if (change != 0) {
+        score = Math.max(0, score + change);
+        updateScoreLabel();
     }
 
-    if (remainingTime > 120 && hasGameWon) {
-      score += 50;
-      playerAchievements[1] = "Game completed in less than 2 minutes+50";
+    achievementTime -= delta;
+
+    if (achievementTime <= 0) {
+
+        String message = achievements.nextMessage();
+
+        if (message != null) {
+            achievementLabel.setText("Achievement: " + message);
+            achievementTime = 2.5f;
+        } else {
+            achievementLabel.setText("");
+        }
     }
+}
 
-    if (remainingTime < 60 && ((Player) root.get_child("player")).getHealth() > 0) {
-      score -= 50;
-      playerAchievements[2] = "Game completed in more than 4 minutes -50";
-    }
+// Applies time-based achievements and returns all earned achievements
+public String[] checkForAchievements(boolean hasGameWon) {
 
-    if (itemsCollected >= 5) {
-      score += 10;
-      playerAchievements[3] = "You collected all the extra items +10";
-    }
+    int adjustment = achievements.finish(
+        hasGameWon,
+        GAME_DURATION_SECONDS - remainingTime
+    );
 
-    int swingCount = ((Weapon) root.get_child("player").get_child("weapon_test")).getSwingCount();
+    score = Math.max(0, score + adjustment);
 
-    if (swingCount > 35) {
-      score -= 20;
-      playerAchievements[4] = "You used the baguette too much and it broke -20";
-    }
+    updateScoreLabel();
 
-    if (enemyManager.getGeeseDispered() > 50) {
-      score += 70;
-      playerAchievements[5] = "You've dispered over 50 geese +70";
-    }
+    achievementLabel.setText("");
 
-    return playerAchievements;
-  }
+    return achievements.messages();
+}
 
   public float testScore(float delta) {
     updateScore(delta);
@@ -934,14 +975,26 @@ public class GameScreen extends ScreenAdapter {
     return enemyManager;
   }
 
-  public float testAchievements(int events, int items, float remainingTime, boolean hasGameWon) {
-    score = 0;
-    this.eventsEncountered = events;
-    this.itemsCollected = items;
-    this.remainingTime = remainingTime;
+public float testAchievements(int events, int items,
+    float remainingTime, boolean hasGameWon) {
 
-    checkForAchievements(hasGameWon);
+    AchievementTracker tracker = new AchievementTracker();
 
-    return score;
-  }
+    Weapon weapon =
+        (Weapon) root.get_child("player").get_child("weapon_test");
+
+    int points = tracker.update(
+        events,
+        items,
+        weapon.getSwingCount(),
+        enemyManager.getGeeseDispered()
+    );
+
+    points += tracker.finish(
+        hasGameWon,
+        GAME_DURATION_SECONDS - remainingTime
+    );
+
+    return points;
+}
 }

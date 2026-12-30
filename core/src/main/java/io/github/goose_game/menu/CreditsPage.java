@@ -54,7 +54,8 @@ public class CreditsPage extends ScreenAdapter {
               + " licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
               + " Modified: the image is scaled and cropped at runtime to fit the player's window"
               + " size.",
-          skin)
+          skin),
+          new Label("All sound effects by ElevenLabs", skin)
     };
 
     // Back button
@@ -76,7 +77,7 @@ public class CreditsPage extends ScreenAdapter {
     for (Label label : credits) {
       label.setWrap(true);
       label.setAlignment(Align.center);
-      table.add(label).width(500).height(30).padBottom(20).row();
+      table.add(label).width(500).padBottom(20).row();
     }
 
     table.add(back).width(240).height(60).padTop(20).padBottom(16).row();

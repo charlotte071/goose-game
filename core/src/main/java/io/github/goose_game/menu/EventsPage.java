@@ -23,7 +23,7 @@ import io.github.goose_game.utils.DefaultSkin;
 public class EventsPage extends ScreenAdapter {
 
   private final GameStateManager stateManager;
-  private final Stage stage = new Stage(new ExtendViewport(640, 360));
+  private final Stage stage = new Stage(new ExtendViewport(680, 480));
   private final Skin skin;
 
   /**
@@ -38,7 +38,7 @@ public class EventsPage extends ScreenAdapter {
 
     // Page title
     Label title = new Label("Events", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
-    title.setFontScale(2.0f);
+    title.setFontScale(1.0f);
 
     // Instructions for the events
     Label[] eventsText = {
@@ -83,11 +83,11 @@ public class EventsPage extends ScreenAdapter {
     table.setFillParent(true);
     table.add(title).padBottom(5).row();
 
-    for (Label label : eventsText) {
-      label.setWrap(true);
-      label.setAlignment(Align.left);
-      table.add(label).width(600).padBottom(10).left().row();
-    }
+  for (Label label : eventsText) {
+    label.setWrap(true);
+    label.setAlignment(Align.left);
+    table.add(label).width(620).padBottom(12).left().row();
+}
 
     table.add(back).width(240).height(60).padTop(20).padBottom(16).row();
 
