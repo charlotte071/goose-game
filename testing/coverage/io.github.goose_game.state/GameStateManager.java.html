@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameStateManager.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.state</a> &gt; <span class="el_source">GameStateManager.java</span></div><h1>GameStateManager.java</h1><pre class="source lang-java linenums">package io.github.goose_game.state;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.utils.Disposable;
+import io.github.goose_game.Main;
+import io.github.goose_game.game.GameScreen;
+import io.github.goose_game.mapgen.MapGenerator;
+import io.github.goose_game.mapgen.TileMap;
+import io.github.goose_game.menu.BasicsPage;
+import io.github.goose_game.menu.CreditsPage;
+import io.github.goose_game.menu.EventsPage;
+import io.github.goose_game.menu.GameGenerationPage;
+import io.github.goose_game.menu.GameLostPage;
+import io.github.goose_game.menu.HowToPlayPage;
+import io.github.goose_game.menu.ItemsPage;
+import io.github.goose_game.menu.LeaderboardPage;
+import io.github.goose_game.menu.MainMenu;
+import io.github.goose_game.menu.PauseMenu;
+import io.github.goose_game.menu.VictoryPage;
+import java.util.Random;
+
+/**
+ * Owns the game's current {@link GameState} and performs transitions between states.
+ *
+ * &lt;p&gt;Each transition method validates the move against {@link GameStateGraph}, updates the current
+ * state, switches {@link Main}'s screen, and disposes the screen that was being left. Calling a
+ * transition that the graph does not allow throws an {@link IllegalArgumentException} and leaves
+ * the state and screen unchanged.
+ *
+ * &lt;p&gt;Creating a manager immediately puts the game in {@link GameState#MAIN_MENU} and shows the
+ * {@link MainMenu}.
+ */
+public class GameStateManager {
+
+  private GameState gameState;
+  private final Main game;
+<span class="nc" id="L38">  private GameScreen pausedGame = null;</span>
+<span class="nc" id="L39">  private boolean towerDefenceEventBeenTriggered = false;</span>
+<span class="nc" id="L40">  private String username = &quot;Default Name&quot;;</span>
+
+  /**
+   * Creates the manager, enters {@link GameState#MAIN_MENU} and shows the main menu.
+   *
+   * &lt;p&gt;Must be called after libGDX has started, as the menu loads textures.
+   *
+   * @param game the game whose screens this manager switches between
+   */
+<span class="nc" id="L49">  public GameStateManager(Main game) {</span>
+<span class="nc" id="L50">    this.game = game;</span>
+
+<span class="nc" id="L52">    gameState = GameState.MAIN_MENU;</span>
+<span class="nc" id="L53">    game.setScreen(new MainMenu(game, this));</span>
+<span class="nc" id="L54">  }</span>
+
+  public void setPlayerName(String name) {
+<span class="nc" id="L57">    this.username = name;</span>
+<span class="nc" id="L58">  }</span>
+
+  public String getPlayerName() {
+<span class="nc" id="L61">    return username;</span>
+  }
+
+  /**
+   * Transitions to {@link GameState#MAIN_MENU}, showing a new {@link MainMenu}.
+   *
+   * @param currentScreen the screen being left; disposed after the new screen is set
+   * @throws IllegalArgumentException if the main menu cannot be reached from the current state
+   */
+  public void mainMenu(Disposable currentScreen) {
+<span class="nc bnc" id="L71" title="All 2 branches missed.">    if (!GameStateGraph.canTransition(gameState, GameState.MAIN_MENU)) {</span>
+<span class="nc" id="L72">      throw new IllegalArgumentException(</span>
+          &quot;Illegal transition: GameState.MAIN_MENU is not currently&quot; + &quot; accessible&quot;);
+    }
+
+<span class="nc" id="L76">    gameState = GameState.MAIN_MENU;</span>
+<span class="nc" id="L77">    game.setScreen(new MainMenu(game, this));</span>
+<span class="nc" id="L78">    currentScreen.dispose();</span>
+
+<span class="nc" id="L80">    pausedGameGarbageCollector();</span>
+<span class="nc" id="L81">  }</span>
+
+  /**
+   * Transitions to {@link GameState#GENERATION}, showing a {@link GameGenerationPage} while a new
+   * map is generated.
+   *
+   * &lt;p&gt;This is the first step of starting a new game; the generation screen leads on to {@link
+   * GameState#GAME}. Any paused game is discarded.
+   *
+   * @param currentScreen the screen being left; disposed after the new screen is set
+   * @param seed the (nullable) seed to use to generate the map
+   * @throws IllegalArgumentException if map generation cannot be started from the current state
+   */
+  public void startNewGame(Disposable currentScreen, String seed) {
+<span class="nc bnc" id="L95" title="All 2 branches missed.">    if (!GameStateGraph.canTransition(gameState, GameState.GENERATION)) {</span>
+<span class="nc" id="L96">      throw new IllegalArgumentException(</span>
+          &quot;Illegal transition: GameState.GENERATION is not currently accessible&quot;);
+    }
+
+    // Screen &amp; state management
+<span class="nc" id="L101">    Screen loadingScreen = new GameGenerationPage(game);</span>
+<span class="nc" id="L102">    game.setScreen(loadingScreen);</span>
+<span class="nc" id="L103">    gameState = GameState.GENERATION;</span>
+<span class="nc" id="L104">    currentScreen.dispose();</span>
+<span class="nc" id="L105">    towerDefenceEventBeenTriggered = false;</span>
+
+    // Parse map seed
+    long longSeed;
+<span class="nc bnc" id="L109" title="All 4 branches missed.">    if (seed == null || seed.isBlank()) {</span>
+<span class="nc" id="L110">      longSeed = new Random().nextLong();</span>
+    } else {
+<span class="nc" id="L112">      longSeed = seed.hashCode();</span>
+    }
+
+    // Don't use the GDX thread to generate the map
+<span class="nc" id="L116">    Thread worker =</span>
+        new Thread(
+            () -&gt; {
+              // Now generate the map
+<span class="nc" id="L120">              MapGenerator generator = new MapGenerator();</span>
+<span class="nc" id="L121">              TileMap map = generator.generate(longSeed);</span>
+
+              // Return to GDX thread once map has been generated in order to draw it
+<span class="nc" id="L124">              Gdx.app.postRunnable(</span>
+                  () -&gt; {
+                    // Finally, draw the map and update state once more
+<span class="nc" id="L127">                    game.setScreen(new GameScreen(game, this, map));</span>
+<span class="nc" id="L128">                    gameState = GameState.GAME;</span>
+<span class="nc" id="L129">                    loadingScreen.dispose();</span>
+
+                    // Garbage collect (you never know lol)
+<span class="nc" id="L132">                    pausedGameGarbageCollector();</span>
+<span class="nc" id="L133">                  });</span>
+<span class="nc" id="L134">            });</span>
+
+<span class="nc" id="L136">    worker.setDaemon(true); // Kill the worker thread if the window is quit mid session</span>
+<span class="nc" id="L137">    worker.start();</span>
+<span class="nc" id="L138">  }</span>
+
+  /**
+   * Transitions to {@link GameState#GENERATION}, showing a {@link GameGenerationPage} while a new
+   * map is generated, using a random seed.
+   *
+   * &lt;p&gt;This is the first step of starting a new game; the generation screen leads on to {@link
+   * GameState#GAME}. Any paused game is discarded.
+   *
+   * @param currentScreen the screen being left; disposed after the new screen is set
+   * @throws IllegalArgumentException if map generation cannot be started from the current state
+   */
+  public void startNewGame(Disposable currentScreen) {
+<span class="nc" id="L151">    startNewGame(currentScreen, null);</span>
+<span class="nc" id="L152">  }</span>
+
+  /**
+   * Transitions to {@link GameState#GAME}, either starting a new {@link GameScreen}, or resuming
+   * from where the game left off.
+   *
+   * &lt;p&gt;If the game is paused, the paused {@link GameScreen} is reused and not disposed; otherwise a
+   * new one is created.
+   *
+   * @param currentScreen the screen being left; disposed after the new screen is set
+   * @throws IllegalArgumentException if the game cannot be started from the current state
+   */
+  public void play(Disposable currentScreen) {
+<span class="nc bnc" id="L165" title="All 2 branches missed.">    if (!GameStateGraph.canTransition(gameState, GameState.GAME)) {</span>
+<span class="nc" id="L166">      throw new IllegalArgumentException(</span>
+          &quot;Illegal transition: GameState.GAME is not currently&quot; + &quot; accessible&quot;);
+    }
+
+<span class="nc bnc" id="L170" title="All 2 branches missed.">    switch (gameState) { // Resume existing game if the game is currently paused</span>
+      case PAUSED:
+<span class="nc" id="L172">        game.setScreen(pausedGame);</span>
+<span class="nc" id="L173">        pausedGame = null;</span>
+<span class="nc" id="L174">        break;</span>
+      default:
+<span class="nc" id="L176">        startNewGame(currentScreen, null);</span>
+        ;
+        break;
+    }
+
+<span class="nc" id="L181">    gameState = GameState.GAME;</span>
+<span class="nc" id="L182">    currentScreen.dispose();</span>
+
+<span class="nc" id="L184">    pausedGameGarbageCollector();</span>
+<span class="nc" id="L185">  }</span>
+
+  /**
+   * Triggers the tower defence event, if one hasn't been triggered in this game already.
+   *
+   * @return whether or not the tower defence event was triggered
+   * @throws IllegalArgumentException if the tower defence event cannot legally be triggered from
+   *     the current state (note this is not thrown if in game and the event has simply already been
+   *     triggered once)
+   */
+  public boolean towerDefenceEvent() {
+<span class="nc bnc" id="L196" title="All 2 branches missed.">    if (towerDefenceEventBeenTriggered) {</span>
+<span class="nc" id="L197">      return false;</span>
+    }
+
+<span class="nc bnc" id="L200" title="All 2 branches missed.">    if (!GameStateGraph.canTransition(gameState, GameState.TOWER_DEFENCE)) {</span>
+<span class="nc" id="L201">      throw new IllegalArgumentException(</span>
+          &quot;Illegal transition: GameState.TOWER_DEFENCE is not currently accessible&quot;);
+    }
+
+<span class="nc" id="L205">    towerDefenceEventBeenTriggered = true;</span>
+<span class="nc" id="L206">    gameState = GameState.TOWER_DEFENCE;</span>
+<span class="nc" id="L207">    pausedGameGarbageCollector();</span>
+<span class="nc" id="L208">    return true;</span>
+  }
+
+  /**
+   * Transitions to {@link GameState#CREDITS}, showing a new {@link CreditsPage}.
+   *
+   * @param currentScreen the screen being left; disposed after the new screen is set
+   * @throws IllegalArgumentException if the credits cannot be reached from the current state
+   */
+  public void credits(Disposable currentScreen) {
+<span class="nc bnc" id="L218" title="All 2 branches missed.">    if (!GameStateGraph.canTransition(gameState, GameState.CREDITS)) {</span>
+<span class="nc" id="L219">      throw new IllegalArgumentException(</span>
+          &quot;Illegal transition: GameState.CREDITS is not currently&quot; + &quot; accessible&quot;);
+    }
+
+<span class="nc" id="L223">    gameState = GameState.CREDITS;</span>
+<span class="nc" id="L224">    game.setScreen(new CreditsPage(game, this));</span>
+<span class="nc" id="L225">    currentScreen.dispose();</span>
+
+<span class="nc" id="L227">    pausedGameGarbageCollector();</span>
+<span class="nc" id="L228">  }</span>
+
+  /**
+   * @param gameScreen
+   */
+  public void Leaderboard(Disposable currentScreen) {
+<span class="nc bnc" id="L234" title="All 2 branches missed.">    if (!GameStateGraph.canTransition(gameState, GameState.CREDITS)) {</span>
+<span class="nc" id="L235">      throw new IllegalArgumentException(</span>
+          &quot;Illegal transition: GameState.LEADERBOARD is not currently&quot; + &quot; accessible&quot;);
+    }
+<span class="nc" id="L238">    gameState = GameState.LEADERBOARD;</span>
+<span class="nc" id="L239">    game.setScreen(new LeaderboardPage(game, this));</span>
+<span class="nc" id="L240">    currentScreen.dispose();</span>
+<span class="nc" id="L241">    pausedGameGarbageCollector();</span>
+<span class="nc" id="L242">  }</span>
+
+  public void howToPlay(Disposable currentScreen) {
+<span class="nc bnc" id="L245" title="All 2 branches missed.">    if (!GameStateGraph.canTransition(gameState, GameState.HOWTOPLAY)) {</span>
+<span class="nc" id="L246">      throw new IllegalArgumentException(</span>
+          &quot;Illegal transition: GameState.HOWTOPLAY is not currently&quot; + &quot; accessible&quot;);
+    }
+<span class="nc" id="L249">    gameState = GameState.HOWTOPLAY;</span>
+<span class="nc" id="L250">    game.setScreen(new HowToPlayPage(game, this));</span>
+<span class="nc" id="L251">    currentScreen.dispose();</span>
+<span class="nc" id="L252">    pausedGameGarbageCollector();</span>
+<span class="nc" id="L253">  }</span>
+
+  public void basics(Disposable currentScreen) {
+<span class="nc bnc" id="L256" title="All 2 branches missed.">    if (!GameStateGraph.canTransition(gameState, GameState.BASICS)) {</span>
+<span class="nc" id="L257">      throw new IllegalArgumentException(</span>
+          &quot;Illegal transition: GameState.BASICS is not currently&quot; + &quot; accessible&quot;);
+    }
+<span class="nc" id="L260">    gameState = GameState.BASICS;</span>
+<span class="nc" id="L261">    game.setScreen(new BasicsPage(game, this));</span>
+<span class="nc" id="L262">    currentScreen.dispose();</span>
+<span class="nc" id="L263">    pausedGameGarbageCollector();</span>
+<span class="nc" id="L264">  }</span>
+
+  public void items(Disposable currentScreen) {
+<span class="nc bnc" id="L267" title="All 2 branches missed.">    if (!GameStateGraph.canTransition(gameState, GameState.ITEMS)) {</span>
+<span class="nc" id="L268">      throw new IllegalArgumentException(</span>
+          &quot;Illegal transition: GameState.ITEMS is not currently&quot; + &quot; accessible&quot;);
+    }
+<span class="nc" id="L271">    gameState = GameState.ITEMS;</span>
+<span class="nc" id="L272">    game.setScreen(new ItemsPage(game, this));</span>
+<span class="nc" id="L273">    currentScreen.dispose();</span>
+<span class="nc" id="L274">    pausedGameGarbageCollector();</span>
+<span class="nc" id="L275">  }</span>
+
+  public void events(Disposable currentScreen) {
+<span class="nc bnc" id="L278" title="All 2 branches missed.">    if (!GameStateGraph.canTransition(gameState, GameState.EVENTS)) {</span>
+<span class="nc" id="L279">      throw new IllegalArgumentException(</span>
+          &quot;Illegal transition: GameState.EVENTS is not currently&quot; + &quot; accessible&quot;);
+    }
+<span class="nc" id="L282">    gameState = GameState.EVENTS;</span>
+<span class="nc" id="L283">    game.setScreen(new EventsPage(game, this));</span>
+<span class="nc" id="L284">    currentScreen.dispose();</span>
+<span class="nc" id="L285">    pausedGameGarbageCollector();</span>
+<span class="nc" id="L286">  }</span>
+
+  /**
+   * Transitions to {@link GameState#PAUSED}, showing a {@link PauseMenu} over the running game.
+   *
+   * &lt;p&gt;The game screen is not disposed. It is kept so it can be drawn behind the pause menu and
+   * resumed by {@link #play(Disposable)}, and is disposed if the player leaves the paused game
+   * instead.
+   *
+   * @param gameScreen the running game screen to pause
+   * @throws IllegalArgumentException if the game cannot be paused from the current state
+   */
+  public void pause(GameScreen gameScreen) {
+<span class="nc bnc" id="L299" title="All 2 branches missed.">    if (!GameStateGraph.canTransition(gameState, GameState.PAUSED)) {</span>
+<span class="nc" id="L300">      throw new IllegalArgumentException(</span>
+          &quot;Illegal transition: GameState.PAUSED is not currently&quot; + &quot; accessible&quot;);
+    }
+<span class="nc" id="L303">    pausedGameGarbageCollector();</span>
+
+<span class="nc" id="L305">    gameState = GameState.PAUSED;</span>
+<span class="nc" id="L306">    pausedGame = gameScreen;</span>
+<span class="nc" id="L307">    game.setScreen(new PauseMenu(game, this, gameScreen));</span>
+<span class="nc" id="L308">  }</span>
+
+  /**
+   * Transitions to {@link GameState#VICTORY}, showing a {@link VictoryPage} over the running game.
+   *
+   * &lt;p&gt;The game screen is not disposed. It is kept so it can be drawn behind the victory menu,
+   * instead being disposed when the player leaves the game.
+   *
+   * @param gameScreen the running game screen
+   * @throws IllegalArgumentException if the game cannot be won from the current state
+   */
+  public void victory(GameScreen gameScreen) {
+<span class="nc bnc" id="L320" title="All 2 branches missed.">    if (!GameStateGraph.canTransition(gameState, GameState.VICTORY)) {</span>
+<span class="nc" id="L321">      throw new IllegalArgumentException(</span>
+          &quot;Illegal transition: GameState.VICTORY is not currently accessible&quot;);
+    }
+
+<span class="nc" id="L325">    pausedGameGarbageCollector();</span>
+
+<span class="nc" id="L327">    gameState = GameState.VICTORY;</span>
+<span class="nc" id="L328">    pausedGame = gameScreen;</span>
+<span class="nc" id="L329">    game.setScreen(new VictoryPage(game, this, gameScreen));</span>
+<span class="nc" id="L330">  }</span>
+
+  /**
+   * Transitions to {@link GameState#LOST}, showing a {@link GameLostPage} over the running game.
+   *
+   * &lt;p&gt;The game screen is not disposed. It is kept so it can be drawn behind the 'game over' menu,
+   * instead being disposed when the player leaves the game.
+   *
+   * @param gameScreen the running game screen
+   * @throws IllegalArgumentException if the game cannot be lost from the current state
+   */
+  public void lose(GameScreen gameScreen) {
+<span class="nc bnc" id="L342" title="All 2 branches missed.">    if (!GameStateGraph.canTransition(gameState, GameState.LOST)) {</span>
+<span class="nc" id="L343">      throw new IllegalArgumentException(</span>
+          &quot;Illegal transition: GameState.LOST is not currently accessible&quot;);
+    }
+
+<span class="nc" id="L347">    pausedGameGarbageCollector();</span>
+
+<span class="nc" id="L349">    gameState = GameState.LOST;</span>
+<span class="nc" id="L350">    pausedGame = gameScreen;</span>
+<span class="nc" id="L351">    game.setScreen(new GameLostPage(game, this, gameScreen));</span>
+<span class="nc" id="L352">  }</span>
+
+  /**
+   * @return the current {@link GameState} that the game is in.
+   */
+  public GameState getGameState() {
+<span class="nc" id="L358">    return gameState;</span>
+  }
+
+  /** Disposes and deletes the paused game record, if required. Called by every state change. */
+  private void pausedGameGarbageCollector() {
+<span class="nc bnc" id="L363" title="All 2 branches missed.">    if (pausedGame != null) {</span>
+<span class="nc" id="L364">      pausedGame.dispose();</span>
+<span class="nc" id="L365">      pausedGame = null;</span>
+    }
+<span class="nc" id="L367">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

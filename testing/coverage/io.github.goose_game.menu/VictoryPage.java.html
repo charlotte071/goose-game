@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VictoryPage.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.menu</a> &gt; <span class="el_source">VictoryPage.java</span></div><h1>VictoryPage.java</h1><pre class="source lang-java linenums">package io.github.goose_game.menu;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.Interpolation;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
+import io.github.goose_game.Main;
+import io.github.goose_game.game.GameScreen;
+import io.github.goose_game.state.GameStateManager;
+import io.github.goose_game.utils.DefaultSkin;
+
+public class VictoryPage extends ScreenAdapter {
+
+  private final GameStateManager stateManager;
+  private final GameScreen gameWon;
+<span class="nc" id="L29">  private String[] leaderboard = new String[11];</span>
+
+<span class="nc" id="L31">  private final Stage stage = new Stage(new ExtendViewport(500, 900));</span>
+  private final Skin skin;
+
+  /**
+   * Builds the victory page's widgets, layout and intro animations.
+   *
+   * @param game the game that owns this screen
+   * @param stateManager the current instance of {@link GameStateManager}
+   * @param gameWon the paused game screen, drawn behind this menu
+   */
+<span class="nc" id="L41">  public VictoryPage(Main game, GameStateManager stateManager, GameScreen gameWon) {</span>
+<span class="nc" id="L42">    this.stateManager = stateManager;</span>
+<span class="nc" id="L43">    this.gameWon = gameWon;</span>
+<span class="nc" id="L44">    this.skin = DefaultSkin.getSkin();</span>
+
+<span class="nc" id="L46">    String[] playerAchievements = gameWon.checkForAchievements(true);</span>
+
+<span class="nc" id="L48">    int playerScore = gameWon.getPlayerScore();</span>
+
+    // Open Leaderboard.txt file
+<span class="nc" id="L51">    readFile(Gdx.files.local(&quot;leaderboard.txt&quot;));</span>
+
+    // Retrieve the username entered before starting the game
+<span class="nc" id="L54">    String username = stateManager.getPlayerName();</span>
+
+<span class="nc" id="L56">    leaderboard[0] = username;</span>
+
+<span class="nc" id="L58">    Label name = new Label(username, new Label.LabelStyle(skin.getFont(&quot;title&quot;), Color.WHITE));</span>
+
+    // Save the player's score under their username
+<span class="nc" id="L61">    addScore(username, playerScore, 1);</span>
+<span class="nc" id="L62">    writeFile(Gdx.files.local(&quot;leaderboard.txt&quot;));</span>
+
+    // Menu title
+<span class="nc" id="L65">    Label title = new Label(&quot;You won!&quot;, new Label.LabelStyle(skin.getFont(&quot;title&quot;), Color.GREEN));</span>
+
+    // Reason label
+<span class="nc" id="L68">    Label reason =</span>
+        new Label(
+            &quot;You managed to escape the geese.&quot;,
+<span class="nc" id="L71">            new Label.LabelStyle(skin.getFont(&quot;default&quot;), Color.WHITE));</span>
+<span class="nc" id="L72">    reason.setAlignment(Align.center);</span>
+
+    // Score label
+<span class="nc" id="L75">    Label score =</span>
+        new Label(
+            &quot;Final score: &quot; + playerScore,
+<span class="nc" id="L78">            new Label.LabelStyle(skin.getFont(&quot;default&quot;), Color.WHITE));</span>
+<span class="nc" id="L79">    score.setAlignment(Align.center);</span>
+
+    // Display any achievements collected
+<span class="nc" id="L82">    Label achievmentLabel =</span>
+        new Label(
+<span class="nc" id="L84">            &quot;Achievements collected: &quot;, new Label.LabelStyle(skin.getFont(&quot;default&quot;), Color.WHITE));</span>
+
+<span class="nc" id="L86">    achievmentLabel.setAlignment(Align.center);</span>
+
+<span class="nc" id="L88">    Label[] achievLabels = new Label[playerAchievements.length];</span>
+
+<span class="nc bnc" id="L90" title="All 2 branches missed.">    for (int i = 0; i &lt; playerAchievements.length; i++) {</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">      if (playerAchievements[i] != null) {</span>
+<span class="nc" id="L92">        Label achievement =</span>
+            new Label(
+<span class="nc" id="L94">                playerAchievements[i], new Label.LabelStyle(skin.getFont(&quot;default&quot;), Color.GOLD));</span>
+
+<span class="nc" id="L96">        achievement.setAlignment(Align.center);</span>
+<span class="nc" id="L97">        achievLabels[i] = achievement;</span>
+      }
+    }
+
+    // Quit to menu button
+<span class="nc" id="L102">    TextButton menuQuit = new TextButton(&quot;Quit to menu&quot;, skin);</span>
+<span class="nc" id="L103">    menuQuit.addListener(</span>
+<span class="nc" id="L104">        new ChangeListener() {</span>
+          @Override
+          public void changed(ChangeEvent event, Actor actor) {
+<span class="nc" id="L107">            VictoryPage.this.stateManager.mainMenu(VictoryPage.this);</span>
+<span class="nc" id="L108">          }</span>
+        });
+
+    // Quit to desktop button
+<span class="nc" id="L112">    TextButton desktopQuit = new TextButton(&quot;Quit to desktop&quot;, skin);</span>
+<span class="nc" id="L113">    desktopQuit.addListener(</span>
+<span class="nc" id="L114">        new ChangeListener() {</span>
+          @Override
+          public void changed(ChangeEvent event, Actor actor) {
+<span class="nc" id="L117">            Gdx.app.exit();</span>
+<span class="nc" id="L118">          }</span>
+        });
+
+    // Semi-transparent game overlay
+<span class="nc" id="L122">    Drawable gameOverlay = skin.newDrawable(&quot;white&quot;, new Color(0, 0, 0, 0.6f));</span>
+<span class="nc" id="L123">    Image gameOverlayImage = new Image(gameOverlay);</span>
+<span class="nc" id="L124">    gameOverlayImage.setFillParent(true);</span>
+<span class="nc" id="L125">    stage.addActor(gameOverlayImage);</span>
+
+    // Menu layout
+<span class="nc" id="L128">    Table table = new Table();</span>
+
+<span class="nc" id="L130">    table.setFillParent(true);</span>
+<span class="nc" id="L131">    table.add(title).padBottom(16).row();</span>
+<span class="nc" id="L132">    table.add(name).padBottom(16).row();</span>
+<span class="nc" id="L133">    table.add(reason).width(240).height(55).padBottom(16).row();</span>
+<span class="nc" id="L134">    table.add(score).width(240).height(55).padBottom(40).row();</span>
+<span class="nc" id="L135">    table.add(achievmentLabel).width(240).height(20).padBottom(40).row();</span>
+
+<span class="nc bnc" id="L137" title="All 2 branches missed.">    for (Label label : achievLabels) {</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">      if (label != null) {</span>
+<span class="nc" id="L139">        table.add(label).padBottom(8).row();</span>
+      }
+    }
+
+<span class="nc" id="L143">    table.add(menuQuit).width(240).height(60).padBottom(16).row();</span>
+<span class="nc" id="L144">    table.add(desktopQuit).width(240).height(60);</span>
+
+<span class="nc" id="L146">    stage.addActor(table);</span>
+
+    // Animations
+<span class="nc" id="L149">    table.getColor().a = 0f;</span>
+<span class="nc" id="L150">    table.addAction(Actions.fadeIn(0.5f)); // fade the menu in</span>
+
+<span class="nc" id="L152">    title.addAction(</span>
+<span class="nc" id="L153">        Actions.forever(</span>
+<span class="nc" id="L154">            Actions.sequence( // gentle bobbing title</span>
+<span class="nc" id="L155">                Actions.moveBy(0, 6, 1.5f, Interpolation.sine),</span>
+<span class="nc" id="L156">                Actions.moveBy(0, -6, 1.5f, Interpolation.sine))));</span>
+<span class="nc" id="L157">  }</span>
+
+  @Override
+  public void show() {
+<span class="nc" id="L161">    Gdx.input.setInputProcessor(stage);</span>
+<span class="nc" id="L162">  }</span>
+
+  @Override
+  public void hide() {
+<span class="nc" id="L166">    Gdx.input.setInputProcessor(null);</span>
+<span class="nc" id="L167">  }</span>
+
+  @Override
+  public void render(float delta) {
+<span class="nc" id="L171">    gameWon.render(delta);</span>
+
+<span class="nc" id="L173">    stage.getViewport().apply();</span>
+<span class="nc" id="L174">    stage.act(delta);</span>
+<span class="nc" id="L175">    stage.draw();</span>
+<span class="nc" id="L176">  }</span>
+
+  @Override
+  public void resize(int width, int height) {
+<span class="nc" id="L180">    stage.getViewport().update(width, height, true);</span>
+<span class="nc" id="L181">    gameWon.resize(width, height);</span>
+<span class="nc" id="L182">  }</span>
+
+  @Override
+  public void dispose() {
+<span class="nc" id="L186">    stage.dispose();</span>
+<span class="nc" id="L187">    skin.dispose();</span>
+<span class="nc" id="L188">  }</span>
+
+  // Reads the leaderboard.txt file to leaderboard array
+  private void readFile(FileHandle fileHandle) {
+    try {
+<span class="nc" id="L193">      String text = fileHandle.readString();</span>
+<span class="nc" id="L194">      leaderboard = text.split(&quot;\n&quot;);</span>
+<span class="nc" id="L195">    } catch (Exception e) {</span>
+<span class="nc" id="L196">      defaultFile(fileHandle);</span>
+<span class="nc" id="L197">      readFile(fileHandle);</span>
+<span class="nc" id="L198">    }</span>
+<span class="nc" id="L199">  }</span>
+
+  // Writes the leaderboard.txt (will rewrite the whole file to ensure correct formating), used to
+  // update player name.
+  private void writeFile(FileHandle fileHandle) {
+<span class="nc" id="L204">    fileHandle.writeString(leaderboard[0] + &quot;\n&quot;, false);</span>
+<span class="nc bnc" id="L205" title="All 2 branches missed.">    for (int index = 0; index &lt; leaderboard.length - 1; index++) {</span>
+<span class="nc" id="L206">      fileHandle.writeString(leaderboard[index + 1] + &quot;\n&quot;, true);</span>
+    }
+<span class="nc" id="L208">  }</span>
+
+  // Creates a default file
+  private void defaultFile(FileHandle fileHandle) {
+<span class="nc" id="L212">    fileHandle.writeString(&quot;DEFAULT NAME\n&quot;, false);</span>
+<span class="nc bnc" id="L213" title="All 2 branches missed.">    for (int count = 0; count &lt; 10; count++) {</span>
+<span class="nc" id="L214">      fileHandle.writeString(&quot;0\n&quot;, true);</span>
+    }
+<span class="nc" id="L216">  }</span>
+
+  // Add score to leaderboard (if high enough)
+  private void addScore(String name, int score, int position) {
+<span class="nc bnc" id="L220" title="All 2 branches missed.">    if (position &gt; 5) {</span>
+<span class="nc" id="L221">      return;</span>
+    }
+
+<span class="nc bnc" id="L224" title="All 2 branches missed.">    if (score &gt; Integer.parseInt(leaderboard[position * 2])) {</span>
+
+<span class="nc" id="L226">      addScore(</span>
+<span class="nc" id="L227">          leaderboard[position * 2 - 1], Integer.parseInt(leaderboard[position * 2]), position + 1);</span>
+
+<span class="nc" id="L229">      leaderboard[position * 2 - 1] = name;</span>
+<span class="nc" id="L230">      leaderboard[position * 2] = Integer.toString(score);</span>
+
+    } else {
+<span class="nc" id="L233">      addScore(name, score, position + 1);</span>
+    }
+<span class="nc" id="L235">  }</span>
+
+  public String getLeaderboardValue(int value) {
+<span class="nc" id="L238">    return leaderboard[value];</span>
+  }
+
+  public String[] getLeaderboard() {
+<span class="nc" id="L242">    return leaderboard;</span>
+  }
+
+  public void addScoreTest(String name, int score, int position) {
+<span class="nc" id="L246">    addScore(name, score, position);</span>
+<span class="nc" id="L247">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

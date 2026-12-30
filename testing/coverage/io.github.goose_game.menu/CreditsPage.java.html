@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreditsPage.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.menu</a> &gt; <span class="el_source">CreditsPage.java</span></div><h1>CreditsPage.java</h1><pre class="source lang-java linenums">package io.github.goose_game.menu;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
+import io.github.goose_game.Main;
+import io.github.goose_game.state.GameStateManager;
+import io.github.goose_game.utils.DefaultSkin;
+
+/**
+ * Screen listing the credits and licences for the game's third-party assets.
+ *
+ * &lt;p&gt;Each credit is a wrapped, centred {@link Label} in the {@code credits} array in the
+ * constructor; add an entry there to show another one. A {@code Back} button returns to the {@link
+ * MainMenu}.
+ *
+ * &lt;p&gt;This screen owns a stage and skin, so {@link #dispose()} must be called when navigating away
+ * from it.
+ */
+public class CreditsPage extends ScreenAdapter {
+
+  private final GameStateManager stateManager;
+<span class="nc" id="L34">  private final Stage stage = new Stage(new ExtendViewport(640, 360));</span>
+  private final Skin skin;
+
+  /**
+   * Builds the credits page's widgets, layout and intro animation.
+   *
+   * @param game the game that owns this screen, used to return to the main menu
+   */
+<span class="nc" id="L42">  public CreditsPage(Main game, GameStateManager stateManager) {</span>
+<span class="nc" id="L43">    this.stateManager = stateManager;</span>
+<span class="nc" id="L44">    this.skin = DefaultSkin.getSkin();</span>
+
+    // Page title
+<span class="nc" id="L47">    Label title =</span>
+<span class="nc" id="L48">        new Label(&quot;Asset Credits&quot;, new Label.LabelStyle(skin.getFont(&quot;title&quot;), Color.WHITE));</span>
+
+    // Credits
+<span class="nc" id="L51">    Label[] credits = { // Add any credits within this array; they'll be drawn automatically.</span>
+      new Label(
+          &quot;Parallax Skies Free by heyheythere (https://heyheythere.itch.io/parallax-skies-free),&quot;
+              + &quot; licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).&quot;
+              + &quot; Modified: the image is scaled and cropped at runtime to fit the player's window&quot;
+              + &quot; size.&quot;,
+          skin),
+      new Label(&quot;All sound effects by ElevenLabs&quot;, skin)
+    };
+
+    // Back button
+<span class="nc" id="L62">    TextButton back = new TextButton(&quot;Back&quot;, skin);</span>
+<span class="nc" id="L63">    back.addListener(</span>
+<span class="nc" id="L64">        new ChangeListener() {</span>
+          @Override
+          public void changed(ChangeEvent event, Actor actor) {
+<span class="nc" id="L67">            CreditsPage.this.stateManager.mainMenu(CreditsPage.this);</span>
+<span class="nc" id="L68">          }</span>
+        });
+
+    // Menu layout
+<span class="nc" id="L72">    Table table = new Table();</span>
+
+<span class="nc" id="L74">    table.setFillParent(true);</span>
+<span class="nc" id="L75">    table.add(title).padBottom(40).row();</span>
+
+<span class="nc bnc" id="L77" title="All 2 branches missed.">    for (Label label : credits) {</span>
+<span class="nc" id="L78">      label.setWrap(true);</span>
+<span class="nc" id="L79">      label.setAlignment(Align.center);</span>
+<span class="nc" id="L80">      table.add(label).width(500).padBottom(20).row();</span>
+    }
+
+<span class="nc" id="L83">    table.add(back).width(240).height(60).padTop(20).padBottom(16).row();</span>
+
+<span class="nc" id="L85">    stage.addActor(table);</span>
+
+    // Animations
+<span class="nc" id="L88">    table.getColor().a = 0f;</span>
+<span class="nc" id="L89">    table.addAction(Actions.fadeIn(0.5f)); // fade the menu in</span>
+<span class="nc" id="L90">  }</span>
+
+  @Override
+  public void show() {
+<span class="nc" id="L94">    Gdx.input.setInputProcessor(stage);</span>
+<span class="nc" id="L95">  }</span>
+
+  @Override
+  public void hide() {
+<span class="nc" id="L99">    Gdx.input.setInputProcessor(null);</span>
+<span class="nc" id="L100">  }</span>
+
+  @Override
+  public void render(float delta) {
+<span class="nc" id="L104">    ScreenUtils.clear(0, 0, 0, 1);</span>
+
+<span class="nc" id="L106">    stage.getViewport().apply();</span>
+<span class="nc" id="L107">    stage.act(delta);</span>
+<span class="nc" id="L108">    stage.draw();</span>
+<span class="nc" id="L109">  }</span>
+
+  @Override
+  public void resize(int width, int height) {
+<span class="nc" id="L113">    stage.getViewport().update(width, height, true);</span>
+<span class="nc" id="L114">  }</span>
+
+  @Override
+  public void dispose() {
+<span class="nc" id="L118">    stage.dispose();</span>
+<span class="nc" id="L119">    skin.dispose();</span>
+<span class="nc" id="L120">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

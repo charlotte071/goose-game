@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HeartPickup.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.game</a> &gt; <span class="el_source">HeartPickup.java</span></div><h1>HeartPickup.java</h1><pre class="source lang-java linenums">package io.github.goose_game.game;
+
+/** A health top-up item, dropped by fleeing geese. */
+public class HeartPickup extends Pickup {
+
+  /**
+   * Constructs a new {@code HeartPickup} instance.
+   *
+   * @param x the item's x position
+   * @param y the item's y position
+   * @param width the width of the item
+   * @param height the height of the item
+   * @param player the player that can pick the item up
+   */
+  public HeartPickup(float x, float y, float width, float height, Player player) {
+<span class="nc" id="L16">    super(x, y, width, height, player, &quot;heart.png&quot;);</span>
+<span class="nc" id="L17">  }</span>
+
+  @Override
+  protected boolean collect() {
+<span class="nc" id="L21">    return player.heal();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

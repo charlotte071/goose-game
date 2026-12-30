@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ItemsPage.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.menu</a> &gt; <span class="el_source">ItemsPage.java</span></div><h1>ItemsPage.java</h1><pre class="source lang-java linenums">package io.github.goose_game.menu;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
+import io.github.goose_game.Main;
+import io.github.goose_game.state.GameState;
+import io.github.goose_game.state.GameStateManager;
+import io.github.goose_game.utils.DefaultSkin;
+
+/**
+ * Screen listing the different items and how they work while the game is in {@link
+ * GameState#ITEMS}.
+ */
+public class ItemsPage extends ScreenAdapter {
+
+  private final GameStateManager stateManager;
+<span class="nc" id="L29">  private final Stage stage = new Stage(new ExtendViewport(680, 480));</span>
+  private final Skin skin;
+
+  /**
+   * Builds the Items page's layout.
+   *
+   * @param game the game that owns this screen, used to return to the main menu.
+   * @param stateManager the manager that controls which buttons lead to which screens.
+   */
+<span class="nc" id="L38">  public ItemsPage(Main game, GameStateManager stateManager) {</span>
+<span class="nc" id="L39">    this.stateManager = stateManager;</span>
+<span class="nc" id="L40">    this.skin = DefaultSkin.getSkin();</span>
+
+    // Page title
+<span class="nc" id="L43">    Label title = new Label(&quot;Items&quot;, new Label.LabelStyle(skin.getFont(&quot;title&quot;), Color.WHITE));</span>
+<span class="nc" id="L44">    title.setFontScale(1.0f);</span>
+
+    // Items instructions
+<span class="nc" id="L47">    Label[] itemsText = {</span>
+      new Label(
+          &quot;Baguette: This item can be used to disperse geese. &quot;
+              + &quot;When a goose is dispersed with a baguette, there is a chance &quot;
+              + &quot;of obtaining a new item. Swinging the baguette more than &quot;
+              + &quot;35 times will result in a 20-point penalty.&quot;,
+          skin),
+      new Label(
+          &quot;Seeds: When seeds are thrown, surrounding geese &quot; + &quot;will leave the player to eat them.&quot;,
+          skin),
+      new Label(&quot;Foghorn: This item scares surrounding geese away from the player.&quot;, skin),
+      new Label(
+          &quot;Teleport: This item teleports the player to a random &quot; + &quot;location on the map.&quot;, skin),
+      new Label(
+          &quot;Force Field: This item protects the player from &quot; + &quot;damage for five seconds.&quot;, skin),
+      new Label(&quot;Freeze Ray: This item freezes the movement of geese for two seconds.&quot;, skin),
+      new Label(&quot;Boat: This item allows the player to cross one body of water.&quot;, skin),
+      new Label(&quot;Keycard: This item allows the player to enter one building.&quot;, skin),
+      new Label(
+          &quot;Coffee: This item doubles the player's movement speed &quot; + &quot;for ten seconds.&quot;, skin),
+      new Label(
+          &quot;Key: This item can only be used when the player &quot;
+              + &quot;is standing on the red key stand. &quot;
+              + &quot;Using the key rewards the player with a random item.&quot;,
+          skin),
+      new Label(
+          &quot;Walk over dropped hearts to restore health and seeds to replenish your supply.&quot;, skin)
+    };
+
+    // Back button
+<span class="nc" id="L77">    TextButton back = new TextButton(&quot;Back&quot;, skin);</span>
+<span class="nc" id="L78">    back.addListener(</span>
+<span class="nc" id="L79">        new ChangeListener() {</span>
+          @Override
+          public void changed(ChangeEvent event, Actor actor) {
+            // rewrites the leaderboard.txt to account for any player name changes.
+<span class="nc" id="L83">            ItemsPage.this.stateManager.howToPlay(ItemsPage.this);</span>
+<span class="nc" id="L84">          }</span>
+        });
+
+    // Page layout
+<span class="nc" id="L88">    Table table = new Table();</span>
+
+<span class="nc" id="L90">    table.setFillParent(true);</span>
+<span class="nc" id="L91">    table.add(title).padBottom(5).row();</span>
+
+<span class="nc bnc" id="L93" title="All 2 branches missed.">    for (Label label : itemsText) {</span>
+<span class="nc" id="L94">      label.setWrap(true);</span>
+<span class="nc" id="L95">      label.setAlignment(Align.left);</span>
+<span class="nc" id="L96">      table.add(label).width(620).padBottom(6).left().row();</span>
+    }
+
+<span class="nc" id="L99">    table.add(back).width(240).height(52).padTop(10).row();</span>
+
+<span class="nc" id="L101">    stage.addActor(table);</span>
+
+    // Animations
+<span class="nc" id="L104">    table.getColor().a = 0f;</span>
+<span class="nc" id="L105">    table.addAction(Actions.fadeIn(0.5f)); // fade the menu in</span>
+<span class="nc" id="L106">  }</span>
+
+  @Override
+  public void show() {
+<span class="nc" id="L110">    Gdx.input.setInputProcessor(stage);</span>
+<span class="nc" id="L111">  }</span>
+
+  @Override
+  public void hide() {
+<span class="nc" id="L115">    Gdx.input.setInputProcessor(null);</span>
+<span class="nc" id="L116">  }</span>
+
+  @Override
+  public void render(float delta) {
+<span class="nc" id="L120">    ScreenUtils.clear(0, 0, 0, 1);</span>
+
+<span class="nc" id="L122">    stage.getViewport().apply();</span>
+<span class="nc" id="L123">    stage.act(delta);</span>
+<span class="nc" id="L124">    stage.draw();</span>
+<span class="nc" id="L125">  }</span>
+
+  @Override
+  public void resize(int width, int height) {
+<span class="nc" id="L129">    stage.getViewport().update(width, height, true);</span>
+<span class="nc" id="L130">  }</span>
+
+  @Override
+  public void dispose() {
+<span class="nc" id="L134">    stage.dispose();</span>
+<span class="nc" id="L135">    skin.dispose();</span>
+<span class="nc" id="L136">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

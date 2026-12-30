@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameStateGraph.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.state</a> &gt; <span class="el_source">GameStateGraph.java</span></div><h1>GameStateGraph.java</h1><pre class="source lang-java linenums">package io.github.goose_game.state;
+
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The set of game states, and the transitions between them, are represented by a digraph, whose
+ * nodes are each of the GameStates, and the edges represent each valid transition between two
+ * states.
+ */
+<span class="nc" id="L13">public class GameStateGraph {</span>
+
+<span class="fc" id="L15">  private static final Map&lt;GameState, Set&lt;GameState&gt;&gt; TRANSITIONS = new EnumMap&lt;&gt;(GameState.class);</span>
+
+  // Populate the graph
+  static {
+<span class="fc" id="L19">    TRANSITIONS.put(</span>
+        GameState.MAIN_MENU,
+<span class="fc" id="L21">        EnumSet.of(</span>
+            GameState.GENERATION, GameState.CREDITS, GameState.LEADERBOARD, GameState.HOWTOPLAY));
+<span class="fc" id="L23">    TRANSITIONS.put(GameState.CREDITS, EnumSet.of(GameState.MAIN_MENU));</span>
+<span class="fc" id="L24">    TRANSITIONS.put(GameState.GENERATION, EnumSet.of(GameState.GAME));</span>
+<span class="fc" id="L25">    TRANSITIONS.put(</span>
+        GameState.GAME,
+<span class="fc" id="L27">        EnumSet.of(GameState.TOWER_DEFENCE, GameState.PAUSED, GameState.VICTORY, GameState.LOST));</span>
+<span class="fc" id="L28">    TRANSITIONS.put(</span>
+        GameState.TOWER_DEFENCE,
+<span class="fc" id="L30">        EnumSet.of(GameState.GAME, GameState.PAUSED, GameState.VICTORY, GameState.LOST));</span>
+<span class="fc" id="L31">    TRANSITIONS.put(GameState.PAUSED, EnumSet.of(GameState.GAME, GameState.MAIN_MENU));</span>
+<span class="fc" id="L32">    TRANSITIONS.put(GameState.VICTORY, EnumSet.of(GameState.MAIN_MENU));</span>
+<span class="fc" id="L33">    TRANSITIONS.put(GameState.LOST, EnumSet.of(GameState.MAIN_MENU));</span>
+<span class="fc" id="L34">    TRANSITIONS.put(GameState.LEADERBOARD, EnumSet.of(GameState.MAIN_MENU));</span>
+<span class="fc" id="L35">    TRANSITIONS.put(</span>
+        GameState.HOWTOPLAY,
+<span class="fc" id="L37">        EnumSet.of(GameState.MAIN_MENU, GameState.ITEMS, GameState.EVENTS, GameState.BASICS));</span>
+<span class="fc" id="L38">    TRANSITIONS.put(GameState.EVENTS, EnumSet.of(GameState.HOWTOPLAY));</span>
+<span class="fc" id="L39">    TRANSITIONS.put(GameState.ITEMS, EnumSet.of(GameState.HOWTOPLAY));</span>
+<span class="fc" id="L40">    TRANSITIONS.put(GameState.BASICS, EnumSet.of(GameState.HOWTOPLAY));</span>
+<span class="fc" id="L41">  }</span>
+
+  /**
+   * Determines whether or not the given transition is valid.
+   *
+   * @param from the current {@link GameState}
+   * @param to the {@link GameState} to transition to
+   */
+  public static boolean canTransition(GameState from, GameState to) {
+<span class="fc" id="L50">    return TRANSITIONS.get(from).contains(to);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

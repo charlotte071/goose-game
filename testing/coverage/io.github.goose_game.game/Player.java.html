@@ -1,0 +1,752 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Player.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.game</a> &gt; <span class="el_source">Player.java</span></div><h1>Player.java</h1><pre class="source lang-java linenums">package io.github.goose_game.game;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.Camera;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
+import io.github.goose_game.game.items.FreezeItem;
+import io.github.goose_game.mapgen.MapGenerator;
+import io.github.goose_game.mapgen.TileMap;
+import io.github.goose_game.mapgen.TileType;
+import io.github.goose_game.utils.Node;
+
+/** This class represents the player's in-game character. */
+public class Player extends Node {
+  private final TileMap map;
+
+  // the speed of the player.
+  private float speed;
+
+  // the maximum health the player can reach.
+  private final float maxHealth;
+  private final Inventory inventory;
+
+  // stores the players current velocity.
+  private Vector2 velocity;
+
+  // the players current health.
+  private float health;
+
+  // the normal speed of the player.
+  private final float minSpeed;
+<span class="fc" id="L40">  private float coffeeItemTimer = 0f;</span>
+
+  private Array&lt;Animation&lt;Sprite&gt;&gt; running;
+  private Array&lt;Animation&lt;Sprite&gt;&gt; idle;
+  private float frame;
+
+  // the direction the player is currently facing.
+<span class="fc" id="L47">  int facingIndex = 0;</span>
+  Camera camera;
+<span class="fc" id="L49">  private boolean boatActive = false;</span>
+<span class="fc" id="L50">  private boolean canFreeze = false;</span>
+<span class="fc" id="L51">  private int boatCounter = 0;</span>
+<span class="fc" id="L52">  private boolean boatActivate = false;</span>
+<span class="fc" id="L53">  private int keyCardCounter = 0;</span>
+<span class="fc" id="L54">  private boolean keyCardActive = false;</span>
+<span class="fc" id="L55">  private boolean keyCardActivate = false;</span>
+<span class="fc" id="L56">  private boolean forceField = false;</span>
+<span class="fc" id="L57">  private boolean atKeyStand = false;</span>
+<span class="fc" id="L58">  private int keysCounter = 0;</span>
+<span class="fc" id="L59">  private float forceFieldTimer = 0f;</span>
+  private Texture forceFieldTexture;
+<span class="fc" id="L61">  private float forceFieldAnimationTime = 0f;</span>
+<span class="fc" id="L62">  private float stuckTimer = 0f;</span>
+<span class="fc" id="L63">  private float buildingTimer = 0f;</span>
+<span class="fc" id="L64">  private float kickedOutTimer = 0f;</span>
+<span class="fc" id="L65">  private final Vector2 buildingEntrance = new Vector2();</span>
+<span class="fc" id="L66">  private boolean keyUsed = false;</span>
+
+<span class="fc" id="L68">  private boolean activateStick = false;</span>
+<span class="fc" id="L69">  private int buildingEventScore = 0;</span>
+
+  /**
+   * Constructs a new {@code Player} instance.
+   *
+   * @param x the x position of the player.
+   * @param y the y position of the player.
+   * @param width the width of the player.
+   * @param height the height of the player.
+   * @param atlas atlas containing the player animations.
+   * @param map the map used to check different tiles and their limits.
+   * @param speed the players starting speed.
+   * @param health the player's starting health (also the max health).
+   * @param camera the camera following the player around.
+   * @param inventory the player's inventory of items.
+   */
+  public Player(
+      float x,
+      float y,
+      float width,
+      float height,
+      TextureAtlas atlas,
+      TileMap map,
+      float speed,
+      float health,
+      Camera camera,
+      Inventory inventory) {
+<span class="fc" id="L96">    super(x, y, width, height);</span>
+<span class="fc" id="L97">    this.speed = speed;</span>
+<span class="fc" id="L98">    this.maxHealth = health;</span>
+<span class="fc" id="L99">    this.health = health;</span>
+<span class="fc" id="L100">    this.minSpeed = speed;</span>
+<span class="fc" id="L101">    this.coffeeItemTimer = 0;</span>
+<span class="fc" id="L102">    this.velocity = new Vector2();</span>
+<span class="fc" id="L103">    this.camera = camera;</span>
+<span class="fc" id="L104">    this.map = map;</span>
+<span class="fc" id="L105">    this.inventory = inventory;</span>
+
+<span class="fc" id="L107">    this.running = new Array&lt;&gt;();</span>
+<span class="fc" id="L108">    this.idle = new Array&lt;&gt;();</span>
+<span class="fc" id="L109">    String[] directions = {&quot;Left&quot;, &quot;Right&quot;, &quot;Back&quot;, &quot;Front&quot;};</span>
+
+<span class="pc bpc" id="L111" title="1 of 2 branches missed.">    if (atlas != null) {</span>
+<span class="nc bnc" id="L112" title="All 2 branches missed.">      for (int i = 0; i &lt; 4; i++) {</span>
+<span class="nc" id="L113">        this.idle.add(</span>
+            new Animation&lt;&gt;(
+<span class="nc" id="L115">                0.16f, atlas.createSprites(directions[i] + &quot;Idle&quot;), Animation.PlayMode.LOOP));</span>
+<span class="nc" id="L116">        this.running.add(</span>
+            new Animation&lt;&gt;(
+<span class="nc" id="L118">                0.16f, atlas.createSprites(directions[i] + &quot;Run&quot;), Animation.PlayMode.LOOP));</span>
+      }
+    }
+<span class="fc" id="L121">  }</span>
+
+  // Generates a force field texture to be used when the player is invincible
+  // using libgdx pixmap class.
+  private Texture createForceFieldTexture() {
+
+<span class="nc" id="L127">    int size = 128;</span>
+<span class="nc" id="L128">    int centre = size / 2;</span>
+<span class="nc" id="L129">    int radius = 58;</span>
+
+<span class="nc" id="L131">    Pixmap pixmap = new Pixmap(size, size, Pixmap.Format.RGBA8888);</span>
+
+<span class="nc" id="L133">    pixmap.setColor(0f, 0f, 0f, 0f);</span>
+<span class="nc" id="L134">    pixmap.fill();</span>
+
+    // Transparent blue inside
+<span class="nc" id="L137">    pixmap.setColor(0.2f, 0.7f, 1f, 0.15f);</span>
+<span class="nc" id="L138">    pixmap.fillCircle(centre, centre, radius);</span>
+
+    // Outer blue glow
+<span class="nc" id="L141">    pixmap.setColor(0.2f, 0.7f, 1f, 0.3f);</span>
+
+<span class="nc bnc" id="L143" title="All 2 branches missed.">    for (int r = 54; r &lt;= 60; r++) {</span>
+<span class="nc" id="L144">      pixmap.drawCircle(centre, centre, r);</span>
+    }
+
+    // Bright outline
+<span class="nc" id="L148">    pixmap.setColor(0.5f, 0.9f, 1f, 0.9f);</span>
+
+<span class="nc" id="L150">    pixmap.drawCircle(centre, centre, 57);</span>
+<span class="nc" id="L151">    pixmap.drawCircle(centre, centre, 58);</span>
+
+    // Highlights
+<span class="nc" id="L154">    pixmap.setColor(Color.WHITE);</span>
+
+<span class="nc bnc" id="L156" title="All 2 branches missed.">    for (int j = 0; j &lt; 6; j++) {</span>
+
+<span class="nc" id="L158">      double angle = j * Math.PI / 3;</span>
+
+<span class="nc" id="L160">      int x = centre + (int) (radius * Math.cos(angle));</span>
+<span class="nc" id="L161">      int y = centre + (int) (radius * Math.sin(angle));</span>
+
+<span class="nc" id="L163">      pixmap.fillCircle(x, y, 3);</span>
+    }
+
+<span class="nc" id="L166">    Texture texture = new Texture(pixmap);</span>
+
+<span class="nc" id="L168">    texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);</span>
+
+<span class="nc" id="L170">    pixmap.dispose();</span>
+
+<span class="nc" id="L172">    return texture;</span>
+  }
+
+  @Override
+  public void update(float delta) {
+<span class="nc" id="L177">    Vector2 direction = getInput();</span>
+<span class="nc" id="L178">    velocity.x += direction.x * speed;</span>
+<span class="nc" id="L179">    velocity.y += direction.y * speed;</span>
+
+<span class="nc" id="L181">    velocity.scl(0.65f);</span>
+
+    // checks to see if the player has left the water after entering with the boat.
+<span class="nc bnc" id="L184" title="All 2 branches missed.">    if (boatActive) {</span>
+<span class="nc bnc" id="L185" title="All 2 branches missed.">      if (hasFullyEnteredTile(TileType.GRASS, position.x, position.y)) {</span>
+<span class="nc" id="L186">        boatActive = false;</span>
+<span class="nc" id="L187">        map.WATERPASSABLE = false;</span>
+      }
+    }
+
+    // checks to see if the player has entered water once activating the boat.
+<span class="nc bnc" id="L192" title="All 2 branches missed.">    if (boatActivate) {</span>
+<span class="nc bnc" id="L193" title="All 2 branches missed.">      if (hasPartiallyEnteredTile(TileType.WATER, position.x, position.y)) {</span>
+<span class="nc" id="L194">        boatActive = true;</span>
+<span class="nc" id="L195">        boatActivate = false;</span>
+      }
+    }
+
+    // if the player has activated the keycard and not entered the building yet,
+    // track the players current position.
+<span class="nc bnc" id="L201" title="All 4 branches missed.">    if (keyCardActivate &amp;&amp; !hasPartiallyEnteredTile(TileType.BUILDING, position.x, position.y)) {</span>
+<span class="nc" id="L202">      buildingEntrance.set(position);</span>
+    }
+
+<span class="nc" id="L205">    float targetX = position.x + velocity.x * delta;</span>
+<span class="nc" id="L206">    float targetY = position.y + velocity.y * delta;</span>
+
+    // once the player is within the building, give them maximum 15 seconds to leave,
+    // or they are kicked out to their final position before entering.
+<span class="nc bnc" id="L210" title="All 2 branches missed.">    if (keyCardActive) {</span>
+
+<span class="nc" id="L212">      buildingTimer += delta;</span>
+
+<span class="nc bnc" id="L214" title="All 2 branches missed.">      if (!hasPartiallyEnteredTile(TileType.BUILDING, position.x, position.y)) {</span>
+<span class="nc" id="L215">        keyCardActive = false;</span>
+<span class="nc" id="L216">        map.BUILDINGPASSABLE = false;</span>
+<span class="nc" id="L217">        buildingTimer = 0f;</span>
+
+<span class="nc bnc" id="L219" title="All 2 branches missed.">      } else if (buildingTimer &gt;= 15f) {</span>
+
+<span class="nc" id="L221">        position.set(buildingEntrance);</span>
+<span class="nc" id="L222">        velocity.setZero();</span>
+
+<span class="nc" id="L224">        targetX = position.x;</span>
+<span class="nc" id="L225">        targetY = position.y;</span>
+
+<span class="nc" id="L227">        keyCardActive = false;</span>
+<span class="nc" id="L228">        map.BUILDINGPASSABLE = false;</span>
+
+<span class="nc" id="L230">        buildingTimer = 0f;</span>
+<span class="nc" id="L231">        stuckTimer = 0f;</span>
+<span class="nc" id="L232">        activateStick = false;</span>
+
+<span class="nc" id="L234">        kickedOutTimer = 3f;</span>
+      }
+    }
+
+    // Generates whether the player gets stuck or not upon entering a building with
+    // the keycard.
+<span class="nc bnc" id="L240" title="All 2 branches missed.">    if (keyCardActivate) {</span>
+<span class="nc bnc" id="L241" title="All 2 branches missed.">      if (hasFullyEnteredTile(TileType.BUILDING, position.x, position.y)) {</span>
+
+<span class="nc" id="L243">        keyCardActive = true;</span>
+<span class="nc" id="L244">        keyCardActivate = false;</span>
+<span class="nc" id="L245">        buildingTimer = 0f;</span>
+<span class="nc" id="L246">        keyCardCounter--;</span>
+
+<span class="nc bnc" id="L248" title="All 2 branches missed.">        if (keyCardCounter == 0) {</span>
+<span class="nc" id="L249">          inventory.getPlayerInventory()[7].setInventoryState();</span>
+        }
+
+        // Random building event
+<span class="nc bnc" id="L253" title="All 2 branches missed.">        if (Math.random() &lt; 0.5) {</span>
+<span class="nc" id="L254">          buildingEventScore += 50;</span>
+        } else {
+<span class="nc" id="L256">          buildingEventScore -= 50;</span>
+
+<span class="nc" id="L258">          moveToBuildingCentre();</span>
+
+<span class="nc" id="L260">          activateStick = true;</span>
+<span class="nc" id="L261">          stuckTimer = 5f;</span>
+
+<span class="nc" id="L263">          velocity.setZero();</span>
+        }
+      }
+    }
+
+    // decreases the force field timer whilst the force field is active.
+<span class="nc bnc" id="L269" title="All 2 branches missed.">    if (forceField) {</span>
+
+<span class="nc" id="L271">      forceFieldTimer = Math.max(0, forceFieldTimer - delta);</span>
+<span class="nc" id="L272">      forceFieldAnimationTime += delta;</span>
+
+<span class="nc bnc" id="L274" title="All 2 branches missed.">      if (forceFieldTimer == 0) {</span>
+<span class="nc" id="L275">        forceField = false;</span>
+<span class="nc" id="L276">        forceFieldAnimationTime = 0f;</span>
+      }
+    }
+
+    // sticks the player in position if triggered by building event.
+<span class="nc bnc" id="L281" title="All 2 branches missed.">    if (activateStick) {</span>
+<span class="nc" id="L282">      velocity.setZero();</span>
+
+<span class="nc" id="L284">      targetX = position.x;</span>
+<span class="nc" id="L285">      targetY = position.y;</span>
+
+<span class="nc" id="L287">      stuckTimer = Math.max(0, stuckTimer - delta);</span>
+
+<span class="nc bnc" id="L289" title="All 2 branches missed.">      if (stuckTimer == 0) {</span>
+<span class="nc" id="L290">        activateStick = false;</span>
+      }
+    }
+
+    /*
+     * Validate that each direction is within bounds.
+     *
+     * Dev note: this is done seperately so that, for example, if the player holds D
+     * and S when
+     * there is a wall on their right hand side, they still move downwards, rather
+     * than not at all.
+     *
+     * When a player collides with a wall, reset velocity in that direction to
+     * prevent a 'sticky
+     * wall' effect, where the player cannot move as their velocity is still
+     * positive in the
+     * direction of the wall.
+     */
+
+<span class="nc bnc" id="L309" title="All 2 branches missed.">    if (canMoveTo(targetX, position.y)) {</span>
+<span class="nc" id="L310">      position.x = targetX;</span>
+    } else {
+<span class="nc" id="L312">      velocity.x = 0;</span>
+    }
+<span class="nc bnc" id="L314" title="All 2 branches missed.">    if (canMoveTo(position.x, targetY)) {</span>
+<span class="nc" id="L315">      position.y = targetY;</span>
+    } else {
+<span class="nc" id="L317">      velocity.y = 0;</span>
+    }
+
+    // CoffeeItem countdown.
+    // Reduce the remaining coffee boost duration
+<span class="nc bnc" id="L322" title="All 2 branches missed.">    if (coffeeItemTimer &gt; 0) {</span>
+<span class="nc" id="L323">      coffeeItemTimer = Math.max(0, coffeeItemTimer - delta);</span>
+
+      // Restore normal movement speed when the boost expires
+<span class="nc bnc" id="L326" title="All 2 branches missed.">      if (coffeeItemTimer == 0) {</span>
+<span class="nc" id="L327">        this.speed = minSpeed;</span>
+      }
+    }
+
+<span class="nc bnc" id="L331" title="All 2 branches missed.">    if (kickedOutTimer &gt; 0) {</span>
+<span class="nc" id="L332">      kickedOutTimer = Math.max(0, kickedOutTimer - delta);</span>
+    }
+
+<span class="nc" id="L335">    super.update(delta);</span>
+<span class="nc" id="L336">  }</span>
+
+  // checks whether the player can move to the specified position without
+  // colliding with a solid
+  // obstacle or out of the map
+  private boolean canMoveTo(float x, float y) {
+<span class="nc" id="L342">    float halfWidth = 8f;</span>
+<span class="nc" id="L343">    float halfHeight = 10f;</span>
+    // boundaries of the player
+<span class="nc" id="L345">    float left = x - halfWidth;</span>
+<span class="nc" id="L346">    float right = x + halfWidth;</span>
+<span class="nc" id="L347">    float bottom = y - halfHeight;</span>
+<span class="nc" id="L348">    float top = y + halfHeight;</span>
+    // check players bounds are within the map bounds, preventing the player from
+    // moving out of the
+    // map
+<span class="nc bnc" id="L352" title="All 2 branches missed.">    if (!map.isTargetPosInBounds(left)</span>
+<span class="nc bnc" id="L353" title="All 2 branches missed.">        || !map.isTargetPosInBounds(right)</span>
+<span class="nc bnc" id="L354" title="All 2 branches missed.">        || !map.isTargetPosInBounds(bottom)</span>
+<span class="nc bnc" id="L355" title="All 2 branches missed.">        || !map.isTargetPosInBounds(top)) {</span>
+<span class="nc" id="L356">      return false;</span>
+    }
+    // then check all four corners of the player are not colliding with solid pixels
+<span class="nc bnc" id="L359" title="All 2 branches missed.">    return !map.isPixelSolidForPlayer((int) left, (int) bottom)</span>
+<span class="nc bnc" id="L360" title="All 2 branches missed.">        &amp;&amp; !map.isPixelSolidForPlayer((int) right, (int) bottom)</span>
+<span class="nc bnc" id="L361" title="All 2 branches missed.">        &amp;&amp; !map.isPixelSolidForPlayer((int) left, (int) top)</span>
+<span class="nc bnc" id="L362" title="All 2 branches missed.">        &amp;&amp; !map.isPixelSolidForPlayer((int) right, (int) top);</span>
+  }
+
+  // checks whether the player is fully on a certain tile.
+  public boolean hasFullyEnteredTile(TileType tile, float x, float y) {
+<span class="nc" id="L367">    float halfWidth = 8f;</span>
+<span class="nc" id="L368">    float halfHeight = 10f;</span>
+    // boundaries of the player
+<span class="nc" id="L370">    float left = x - halfWidth;</span>
+<span class="nc" id="L371">    float right = x + halfWidth;</span>
+<span class="nc" id="L372">    float bottom = y - halfHeight;</span>
+<span class="nc" id="L373">    float top = y + halfHeight;</span>
+
+    // check players bounds are within the map bounds, preventing the player from
+    // moving out of the map.
+<span class="nc bnc" id="L377" title="All 2 branches missed.">    if (!map.isTargetPosInBounds(left)</span>
+<span class="nc bnc" id="L378" title="All 2 branches missed.">        || !map.isTargetPosInBounds(right)</span>
+<span class="nc bnc" id="L379" title="All 2 branches missed.">        || !map.isTargetPosInBounds(bottom)</span>
+<span class="nc bnc" id="L380" title="All 2 branches missed.">        || !map.isTargetPosInBounds(top)) {</span>
+<span class="nc" id="L381">      return false;</span>
+    }
+
+    // then check all four corners of the player are on the tile.
+<span class="nc bnc" id="L385" title="All 2 branches missed.">    return map.isPlayerOnTile(tile, (int) left, (int) bottom)</span>
+<span class="nc bnc" id="L386" title="All 2 branches missed.">        &amp;&amp; map.isPlayerOnTile(tile, (int) right, (int) bottom)</span>
+<span class="nc bnc" id="L387" title="All 2 branches missed.">        &amp;&amp; map.isPlayerOnTile(tile, (int) left, (int) top)</span>
+<span class="nc bnc" id="L388" title="All 2 branches missed.">        &amp;&amp; map.isPlayerOnTile(tile, (int) right, (int) top);</span>
+  }
+
+  // determine if part of the player is on a certain tile.
+  public boolean hasPartiallyEnteredTile(TileType tile, float x, float y) {
+<span class="nc" id="L393">    float halfWidth = 8f;</span>
+<span class="nc" id="L394">    float halfHeight = 10f;</span>
+    // boundaries of the player
+<span class="nc" id="L396">    float left = x - halfWidth;</span>
+<span class="nc" id="L397">    float right = x + halfWidth;</span>
+<span class="nc" id="L398">    float bottom = y - halfHeight;</span>
+<span class="nc" id="L399">    float top = y + halfHeight;</span>
+
+    // check players bounds are within the map bounds, preventing the player from
+    // moving out of the map.
+<span class="nc bnc" id="L403" title="All 2 branches missed.">    if (!map.isTargetPosInBounds(left)</span>
+<span class="nc bnc" id="L404" title="All 2 branches missed.">        || !map.isTargetPosInBounds(right)</span>
+<span class="nc bnc" id="L405" title="All 2 branches missed.">        || !map.isTargetPosInBounds(bottom)</span>
+<span class="nc bnc" id="L406" title="All 2 branches missed.">        || !map.isTargetPosInBounds(top)) {</span>
+<span class="nc" id="L407">      return false;</span>
+    }
+
+    // then check if any of the four corners of the player are on the tile.
+<span class="nc bnc" id="L411" title="All 2 branches missed.">    return map.isPlayerOnTile(tile, (int) left, (int) bottom)</span>
+<span class="nc bnc" id="L412" title="All 2 branches missed.">        || map.isPlayerOnTile(tile, (int) right, (int) bottom)</span>
+<span class="nc bnc" id="L413" title="All 2 branches missed.">        || map.isPlayerOnTile(tile, (int) left, (int) top)</span>
+<span class="nc bnc" id="L414" title="All 2 branches missed.">        || map.isPlayerOnTile(tile, (int) right, (int) top);</span>
+  }
+
+  private Vector2 getInput() {
+<span class="nc" id="L418">    Vector2 dir = new Vector2();</span>
+<span class="nc bnc" id="L419" title="All 2 branches missed.">    if (!activateStick) {</span>
+<span class="nc bnc" id="L420" title="All 4 branches missed.">      if (Gdx.input.isKeyPressed(Input.Keys.A) || (Gdx.input.isKeyPressed(Input.Keys.LEFT))) {</span>
+<span class="nc" id="L421">        dir.x -= 1;</span>
+      }
+<span class="nc bnc" id="L423" title="All 4 branches missed.">      if (Gdx.input.isKeyPressed(Input.Keys.D) || (Gdx.input.isKeyPressed(Input.Keys.RIGHT))) {</span>
+<span class="nc" id="L424">        dir.x += 1;</span>
+      }
+<span class="nc bnc" id="L426" title="All 4 branches missed.">      if (Gdx.input.isKeyPressed(Input.Keys.S) || (Gdx.input.isKeyPressed(Input.Keys.DOWN))) {</span>
+<span class="nc" id="L427">        dir.y -= 1;</span>
+      }
+<span class="nc bnc" id="L429" title="All 4 branches missed.">      if (Gdx.input.isKeyPressed(Input.Keys.W) || (Gdx.input.isKeyPressed(Input.Keys.UP))) {</span>
+<span class="nc" id="L430">        dir.y += 1;</span>
+      }
+    }
+    // boolean toggle for boat (press &quot;B&quot;)
+
+    // Changed so that all items are just used with left click (no more right click
+    // for seeds)
+<span class="nc bnc" id="L437" title="All 4 branches missed.">    if (!activateStick &amp;&amp; Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {</span>
+<span class="nc" id="L438">      var selectedItem = inventory.getSelectedItem();</span>
+<span class="nc bnc" id="L439" title="All 4 branches missed.">      if (selectedItem != null &amp;&amp; selectedItem.getInventoryState()) {</span>
+<span class="nc" id="L440">        selectedItem.use(this);</span>
+      }
+    }
+<span class="nc" id="L443">    dir = dir.nor();</span>
+
+<span class="nc" id="L445">    return dir;</span>
+  }
+
+  private void drawForceField(Batch batch) {
+
+<span class="nc bnc" id="L450" title="All 2 branches missed.">    if (!forceField) {</span>
+<span class="nc" id="L451">      return;</span>
+    }
+
+<span class="nc bnc" id="L454" title="All 2 branches missed.">    if (forceFieldTexture == null) {</span>
+<span class="nc" id="L455">      forceFieldTexture = createForceFieldTexture();</span>
+    }
+
+<span class="nc" id="L458">    float size = 40f + (float) Math.sin(forceFieldAnimationTime * 6f) * 2f;</span>
+<span class="nc" id="L459">    float rotation = forceFieldAnimationTime * 90f;</span>
+
+    // Flash when the shield is about to go away
+<span class="nc" id="L462">    float alpha = 1f;</span>
+<span class="nc bnc" id="L463" title="All 2 branches missed.">    if (forceFieldTimer &lt; 1f) {</span>
+<span class="nc" id="L464">      alpha = 0.6f + 0.4f * (float) Math.sin(forceFieldAnimationTime * 20f);</span>
+    }
+
+<span class="nc" id="L467">    Color previousColor = batch.getColor().cpy();</span>
+<span class="nc" id="L468">    batch.setColor(1f, 1f, 1f, alpha);</span>
+<span class="nc" id="L469">    batch.draw(</span>
+        forceFieldTexture,
+        position.x - size / 2,
+        position.y - size / 2,
+        size / 2,
+        size / 2,
+        size,
+        size,
+        1f,
+        1f,
+        rotation,
+        0,
+        0,
+<span class="nc" id="L482">        forceFieldTexture.getWidth(),</span>
+<span class="nc" id="L483">        forceFieldTexture.getHeight(),</span>
+        false,
+        false);
+
+<span class="nc" id="L487">    batch.setColor(previousColor);</span>
+<span class="nc" id="L488">  }</span>
+
+  @Override
+  public void draw(Batch batch) {
+<span class="nc bnc" id="L492" title="All 2 branches missed.">    for (Node child : children.values()) {</span>
+<span class="nc" id="L493">      child.draw(batch);</span>
+<span class="nc" id="L494">    }</span>
+
+<span class="nc" id="L496">    frame += 2 * Gdx.graphics.getDeltaTime();</span>
+<span class="nc bnc" id="L497" title="All 2 branches missed.">    if (velocity.x &gt; 0.02f) {</span>
+<span class="nc" id="L498">      facingIndex = 1;</span>
+<span class="nc bnc" id="L499" title="All 2 branches missed.">    } else if (velocity.x &lt; -0.02f) {</span>
+<span class="nc" id="L500">      facingIndex = 0;</span>
+<span class="nc bnc" id="L501" title="All 2 branches missed.">    } else if (velocity.y &gt; 0.02f) {</span>
+<span class="nc" id="L502">      facingIndex = 2;</span>
+<span class="nc bnc" id="L503" title="All 2 branches missed.">    } else if (velocity.y &lt; -0.02f) {</span>
+<span class="nc" id="L504">      facingIndex = 3;</span>
+    }
+
+<span class="nc bnc" id="L507" title="All 2 branches missed.">    if (velocity.len() &lt;= 0.02f) {</span>
+<span class="nc" id="L508">      Sprite currentFrame = idle.get(facingIndex).getKeyFrame(frame);</span>
+<span class="nc" id="L509">      currentFrame.setPosition(</span>
+<span class="nc" id="L510">          position.x - currentFrame.getWidth() / 2, position.y - currentFrame.getHeight() / 2);</span>
+<span class="nc" id="L511">      currentFrame.draw(batch);</span>
+<span class="nc" id="L512">    } else {</span>
+<span class="nc" id="L513">      Sprite currentFrame = running.get(facingIndex).getKeyFrame(frame);</span>
+<span class="nc" id="L514">      currentFrame.setPosition(</span>
+<span class="nc" id="L515">          position.x - currentFrame.getWidth() / 2, position.y - currentFrame.getHeight() / 2);</span>
+<span class="nc" id="L516">      currentFrame.draw(batch);</span>
+    }
+<span class="nc" id="L518">    drawForceField(batch);</span>
+<span class="nc" id="L519">  }</span>
+
+  /**
+   * Decreases the players health when attacked by a geese.
+   *
+   * @param damage the amount of damage to inflict on the Player.
+   */
+  public void damage(float damage) {
+<span class="pc bpc" id="L527" title="1 of 2 branches missed.">    if (forceField) {</span>
+<span class="nc" id="L528">      return;</span>
+    }
+<span class="fc" id="L530">    health = Math.max(0, health - damage);</span>
+<span class="fc" id="L531">  }</span>
+
+  public boolean getBoatActive() {
+<span class="nc" id="L534">    return boatActive;</span>
+  }
+
+  public void setBoatActive(boolean value) {
+<span class="nc" id="L538">    boatActive = value;</span>
+<span class="nc" id="L539">  }</span>
+
+  public float getHealth() {
+<span class="fc" id="L542">    return health;</span>
+  }
+
+  public void setHealth(float value) {
+<span class="nc" id="L546">    health = value;</span>
+<span class="nc" id="L547">  }</span>
+
+  public float getMaxHealth() {
+<span class="nc" id="L550">    return maxHealth;</span>
+  }
+
+  public Camera getCamera() {
+<span class="nc" id="L554">    return camera;</span>
+  }
+
+  public boolean heal() {
+<span class="nc bnc" id="L558" title="All 2 branches missed.">    if (health &lt; maxHealth) {</span>
+<span class="nc" id="L559">      health = Math.min(health + maxHealth / 10f, maxHealth);</span>
+<span class="nc" id="L560">      return true;</span>
+    }
+<span class="nc" id="L562">    return false;</span>
+  }
+
+  /**
+   * Activates the coffee item when triggered by the user as long as it's not currently active.
+   *
+   * @return whether the coffee item activated.
+   */
+  public boolean coffeeItem() {
+<span class="pc bpc" id="L571" title="1 of 2 branches missed.">    if (coffeeItemTimer == 0) {</span>
+<span class="fc" id="L572">      inventory.getPlayerInventory()[8].setInventoryState();</span>
+<span class="fc" id="L573">      this.speed = this.speed * 2;</span>
+<span class="fc" id="L574">      this.coffeeItemTimer = 10f;</span>
+<span class="fc" id="L575">      return true;</span>
+    } else {
+<span class="nc" id="L577">      return false;</span>
+    }
+  }
+
+  public Inventory getInventory() {
+<span class="nc" id="L582">    return inventory;</span>
+  }
+
+  public boolean getFreeze() {
+<span class="nc" id="L586">    return canFreeze;</span>
+  }
+
+  public void setFreeze(boolean newState) {
+<span class="nc" id="L590">    canFreeze = newState;</span>
+<span class="nc" id="L591">  }</span>
+
+  public void setKeyStand(boolean value) {
+<span class="nc" id="L594">    atKeyStand = value;</span>
+<span class="nc" id="L595">  }</span>
+
+  public boolean getKeyStand() {
+<span class="nc" id="L598">    return atKeyStand;</span>
+  }
+
+  public int getBoatCounter() {
+<span class="nc" id="L602">    return boatCounter;</span>
+  }
+
+  public void activateForceField() {
+<span class="nc" id="L606">    forceField = true;</span>
+<span class="nc" id="L607">    forceFieldTimer = 5f;</span>
+<span class="nc" id="L608">    forceFieldAnimationTime = 0f;</span>
+<span class="nc" id="L609">  }</span>
+
+  public boolean isForceFieldActive() {
+<span class="fc" id="L612">    return forceField;</span>
+  }
+
+  public float getForceFieldRadius() {
+<span class="nc" id="L616">    return 20f;</span>
+  }
+
+  public void disposeForceFieldTexture() {
+<span class="nc bnc" id="L620" title="All 2 branches missed.">    if (forceFieldTexture != null) {</span>
+<span class="nc" id="L621">      forceFieldTexture.dispose();</span>
+    }
+<span class="nc" id="L623">  }</span>
+
+  public void setBoatCounter(int value) {
+<span class="nc bnc" id="L626" title="All 2 branches missed.">    if (value &lt; 0) {</span>
+<span class="nc" id="L627">      boatCounter += value;</span>
+<span class="nc bnc" id="L628" title="All 2 branches missed.">    } else if (boatCounter &lt; 1) {</span>
+<span class="nc" id="L629">      boatCounter++;</span>
+    }
+<span class="nc" id="L631">  }</span>
+
+  /** Activates the boat item when triggered, making all bodies of water passable. */
+  public void activateBoat() {
+<span class="nc bnc" id="L635" title="All 2 branches missed.">    if (boatCounter &gt;= 1) {</span>
+<span class="nc" id="L636">      map.WATERPASSABLE = true;</span>
+<span class="nc" id="L637">      boatActivate = true;</span>
+<span class="nc" id="L638">      boatCounter -= 1;</span>
+<span class="nc" id="L639">      inventory.getPlayerInventory()[6].setInventoryState();</span>
+    }
+<span class="nc" id="L641">  }</span>
+
+  public void setKeysCounter(int value) {
+<span class="nc" id="L644">    keysCounter += value;</span>
+<span class="nc" id="L645">  }</span>
+
+  /** Generates random item at the key stand, when the user uses a key. */
+  public void generateItem() {
+<span class="nc bnc" id="L649" title="All 4 branches missed.">    if (keysCounter &lt;= 0 || !atKeyStand) {</span>
+<span class="nc" id="L650">      return;</span>
+    }
+
+<span class="nc" id="L653">    int itemSlot = 5 + (int) (Math.random() * 4);</span>
+
+<span class="nc bnc" id="L655" title="All 2 branches missed.">    if (itemSlot == 5) {</span>
+<span class="nc" id="L656">      EnemyManager manager = (EnemyManager) getParent().get_child(&quot;enemyManager&quot;);</span>
+<span class="nc" id="L657">      ((FreezeItem) inventory.getPlayerInventory()[5]).collectFreeze(manager);</span>
+
+<span class="nc" id="L659">    } else {</span>
+<span class="nc" id="L660">      inventory.getPlayerInventory()[itemSlot].collect(this);</span>
+    }
+<span class="nc" id="L662">    keysCounter--;</span>
+<span class="nc" id="L663">    keyUsed = true;</span>
+
+<span class="nc bnc" id="L665" title="All 2 branches missed.">    if (keysCounter == 0) {</span>
+<span class="nc" id="L666">      inventory.getPlayerInventory()[9].setInventoryState();</span>
+    }
+<span class="nc" id="L668">  }</span>
+
+  public boolean getKeyUsed() {
+<span class="nc" id="L671">    return keyUsed;</span>
+  }
+
+  public void setKeyUsed(boolean value) {
+<span class="nc" id="L675">    keyUsed = value;</span>
+<span class="nc" id="L676">  }</span>
+
+  public void setKeyCardCounter(int value) {
+<span class="fc" id="L679">    keyCardCounter += value;</span>
+<span class="fc" id="L680">  }</span>
+
+  public int getBuildingEventScore() {
+<span class="nc" id="L683">    return buildingEventScore;</span>
+  }
+
+  public void setBuildingEventScore(int value) {
+<span class="nc" id="L687">    buildingEventScore = value;</span>
+<span class="nc" id="L688">  }</span>
+
+  /** Makes all buldings passable when the keycard is used. */
+  public void activateKeyCard() {
+<span class="nc bnc" id="L692" title="All 6 branches missed.">    if (keyCardCounter &gt; 0 &amp;&amp; !keyCardActivate &amp;&amp; !keyCardActive) {</span>
+
+<span class="nc" id="L694">      map.BUILDINGPASSABLE = true;</span>
+<span class="nc" id="L695">      keyCardActivate = true;</span>
+    }
+<span class="nc" id="L697">  }</span>
+
+  /** Moves the player to the center of the building when they get stuck by the building event. */
+  private void moveToBuildingCentre() {
+<span class="nc" id="L701">    int blockSize = MapGenerator.BLOCK_SIZE;</span>
+
+<span class="nc" id="L703">    int blockX = (int) (position.x / blockSize);</span>
+<span class="nc" id="L704">    int blockY = (int) (position.y / blockSize);</span>
+
+<span class="nc" id="L706">    float centreX = blockX * blockSize + blockSize / 2f;</span>
+<span class="nc" id="L707">    float centreY = blockY * blockSize + blockSize / 2f;</span>
+
+<span class="nc" id="L709">    position.set(centreX, centreY);</span>
+<span class="nc" id="L710">    velocity.setZero();</span>
+<span class="nc" id="L711">  }</span>
+
+  /**
+   * Keeps generating a new tile to teleport to until a valid one is selected, once the teleport
+   * item is used.
+   */
+  public void activateTeleport() {
+<span class="nc" id="L718">    int mapSize = map.getMapSizeInSquares() * MapGenerator.TILE_SIZE;</span>
+
+    float x;
+    float y;
+
+    do {
+<span class="nc" id="L724">      x = (float) (Math.random() * mapSize);</span>
+<span class="nc" id="L725">      y = (float) (Math.random() * mapSize);</span>
+
+<span class="nc bnc" id="L727" title="All 4 branches missed.">    } while (!hasFullyEnteredTile(TileType.GRASS, x, y) || !canMoveTo(x, y));</span>
+
+<span class="nc" id="L729">    position.set(x, y);</span>
+<span class="nc" id="L730">    velocity.setZero();</span>
+
+<span class="nc" id="L732">    camera.position.set(x, y, 0);</span>
+<span class="nc" id="L733">    camera.update();</span>
+<span class="nc" id="L734">  }</span>
+
+  public float getStuckTimer() {
+<span class="nc" id="L737">    return stuckTimer;</span>
+  }
+
+  public int getKeyCardCounter() {
+<span class="nc" id="L741">    return keyCardCounter;</span>
+  }
+
+  public int getKeysCounter() {
+<span class="nc" id="L745">    return keysCounter;</span>
+  }
+
+  public float getKickedOutTimer() {
+<span class="nc" id="L749">    return kickedOutTimer;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

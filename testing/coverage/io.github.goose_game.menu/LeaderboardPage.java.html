@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LeaderboardPage.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.menu</a> &gt; <span class="el_source">LeaderboardPage.java</span></div><h1>LeaderboardPage.java</h1><pre class="source lang-java linenums">package io.github.goose_game.menu;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
+import io.github.goose_game.Main;
+import io.github.goose_game.state.GameStateManager;
+import io.github.goose_game.utils.DefaultSkin;
+
+/** Screen listing the leaderboard. */
+public class LeaderboardPage extends ScreenAdapter {
+
+  private final GameStateManager stateManager;
+<span class="nc" id="L26">  private final Stage stage = new Stage(new ExtendViewport(640, 360));</span>
+  private final Skin skin;
+<span class="nc" id="L28">  private String[] leaderboard = new String[11];</span>
+  private Label[] leaderboardText;
+
+  /**
+   * Builds the Leaderboard page's widgets, layout and intro animation.
+   *
+   * @param game the game that owns this screen, used to return to the main menu
+   */
+<span class="nc" id="L36">  public LeaderboardPage(Main game, GameStateManager stateManager) {</span>
+<span class="nc" id="L37">    this.stateManager = stateManager;</span>
+<span class="nc" id="L38">    this.skin = DefaultSkin.getSkin();</span>
+
+<span class="nc" id="L40">    readFile(Gdx.files.local(&quot;leaderboard.txt&quot;));</span>
+
+    // Page title
+<span class="nc" id="L43">    Label title =</span>
+<span class="nc" id="L44">        new Label(&quot;Leaderboard&quot;, new Label.LabelStyle(skin.getFont(&quot;title&quot;), Color.WHITE));</span>
+
+    // leaderboard
+<span class="nc" id="L47">    leaderboardText =</span>
+        new Label[] {
+          new Label(
+              leaderboard[1]
+                  + &quot; &quot;
+                  + leaderboard[2]
+                  + &quot;\n&quot;
+                  + leaderboard[3]
+                  + &quot; &quot;
+                  + leaderboard[4]
+                  + &quot;\n&quot;
+                  + leaderboard[5]
+                  + &quot; &quot;
+                  + leaderboard[6]
+                  + &quot;\n&quot;
+                  + leaderboard[7]
+                  + &quot; &quot;
+                  + leaderboard[8]
+                  + &quot;\n&quot;
+                  + leaderboard[9]
+                  + &quot; &quot;
+                  + leaderboard[10],
+              skin)
+        };
+
+    // Back button
+<span class="nc" id="L73">    TextButton back = new TextButton(&quot;Back&quot;, skin);</span>
+<span class="nc" id="L74">    back.addListener(</span>
+<span class="nc" id="L75">        new ChangeListener() {</span>
+          @Override
+          public void changed(ChangeEvent event, Actor actor) {
+            // rewrites the leaderboard.txt to account for any player name changes.
+<span class="nc" id="L79">            LeaderboardPage.this.stateManager.mainMenu(LeaderboardPage.this);</span>
+<span class="nc" id="L80">          }</span>
+        });
+
+    // Menu layout
+<span class="nc" id="L84">    Table table = new Table();</span>
+
+<span class="nc" id="L86">    table.setFillParent(true);</span>
+<span class="nc" id="L87">    table.add(title).padBottom(40).row();</span>
+
+<span class="nc bnc" id="L89" title="All 2 branches missed.">    for (Label label : leaderboardText) {</span>
+<span class="nc" id="L90">      label.setWrap(true);</span>
+<span class="nc" id="L91">      label.setAlignment(Align.center);</span>
+<span class="nc" id="L92">      table.add(label).width(500).height(30).padBottom(10).row();</span>
+    }
+
+<span class="nc" id="L95">    table.add(back).width(240).height(60).padTop(40).padBottom(16).row();</span>
+
+<span class="nc" id="L97">    stage.addActor(table);</span>
+
+    // Animations
+<span class="nc" id="L100">    table.getColor().a = 0f;</span>
+<span class="nc" id="L101">    table.addAction(Actions.fadeIn(0.5f)); // fade the menu in</span>
+<span class="nc" id="L102">  }</span>
+
+  @Override
+  public void show() {
+<span class="nc" id="L106">    Gdx.input.setInputProcessor(stage);</span>
+<span class="nc" id="L107">  }</span>
+
+  @Override
+  public void hide() {
+<span class="nc" id="L111">    Gdx.input.setInputProcessor(null);</span>
+<span class="nc" id="L112">  }</span>
+
+  @Override
+  public void render(float delta) {
+<span class="nc" id="L116">    ScreenUtils.clear(0, 0, 0, 1);</span>
+
+<span class="nc" id="L118">    stage.getViewport().apply();</span>
+<span class="nc" id="L119">    stage.act(delta);</span>
+<span class="nc" id="L120">    stage.draw();</span>
+<span class="nc" id="L121">  }</span>
+
+  @Override
+  public void resize(int width, int height) {
+<span class="nc" id="L125">    stage.getViewport().update(width, height, true);</span>
+<span class="nc" id="L126">  }</span>
+
+  @Override
+  public void dispose() {
+<span class="nc" id="L130">    stage.dispose();</span>
+<span class="nc" id="L131">    skin.dispose();</span>
+<span class="nc" id="L132">  }</span>
+
+  // Reads the leaderboard.txt file to leaderboard array
+  private void readFile(FileHandle fileHandle) {
+    try {
+<span class="nc" id="L137">      String text = fileHandle.readString();</span>
+<span class="nc" id="L138">      leaderboard = text.split(&quot;\n&quot;);</span>
+<span class="nc" id="L139">    } catch (Exception e) {</span>
+<span class="nc" id="L140">      defaultFile(fileHandle);</span>
+<span class="nc" id="L141">      readFile(fileHandle);</span>
+<span class="nc" id="L142">    }</span>
+<span class="nc" id="L143">  }</span>
+
+  // Creates a default file
+  private void defaultFile(FileHandle fileHandle) {
+<span class="nc" id="L147">    fileHandle.writeString(&quot;DEFAULT NAME\n&quot;, false);</span>
+<span class="nc bnc" id="L148" title="All 2 branches missed.">    for (int count = 0; count &lt; 10; count++) {</span>
+<span class="nc" id="L149">      fileHandle.writeString(&quot;0\n&quot;, true);</span>
+    }
+<span class="nc" id="L151">  }</span>
+
+  public String[] testRead(FileHandle fileHandle) {
+<span class="nc" id="L154">    readFile(fileHandle);</span>
+<span class="nc" id="L155">    return leaderboard;</span>
+  }
+
+  public Label[] getLeaderboardText() {
+<span class="nc" id="L159">    return leaderboardText;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

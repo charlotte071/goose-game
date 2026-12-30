@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SeedProjectile.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.game</a> &gt; <span class="el_source">SeedProjectile.java</span></div><h1>SeedProjectile.java</h1><pre class="source lang-java linenums">package io.github.goose_game.game;
+
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.math.Vector2;
+import io.github.goose_game.utils.Node;
+
+/**
+ * A seed thrown by the player's {@link SeedWeapon}.
+ *
+ * &lt;p&gt;The seed travels in a straight line to its target position and then lands. Landed seeds can be
+ * targeted and eaten by {@link Enemy} instances, which removes the seed via {@link #consume()}.
+ */
+public class SeedProjectile extends Node {
+  private static final float SPEED = 300f;
+  private final Vector2 targetPosition;
+  private boolean landed;
+  private boolean consumed;
+
+  /**
+   * Creates a seed that will fly towards a target position.
+   *
+   * @param targetPosition where the seed lands; copied, so later changes to it are not reflected
+   * @param texture the sprite used to draw the seed
+   */
+  public SeedProjectile(Vector2 targetPosition, Sprite texture) {
+<span class="nc" id="L26">    super(0, 0, 16, 16, texture);</span>
+<span class="nc" id="L27">    this.targetPosition = targetPosition.cpy();</span>
+<span class="nc" id="L28">  }</span>
+
+  @Override
+  public void update(float deltaTime) {
+<span class="nc bnc" id="L32" title="All 2 branches missed.">    if (!landed) {</span>
+<span class="nc" id="L33">      Vector2 displacement = targetPosition.cpy().sub(position);</span>
+<span class="nc" id="L34">      float distance = displacement.len();</span>
+<span class="nc" id="L35">      float travelDistance = SPEED * deltaTime;</span>
+
+<span class="nc bnc" id="L37" title="All 4 branches missed.">      if (distance &lt;= travelDistance || distance == 0) {</span>
+<span class="nc" id="L38">        position.set(targetPosition);</span>
+<span class="nc" id="L39">        landed = true;</span>
+      } else {
+<span class="nc" id="L41">        position.mulAdd(displacement, travelDistance / distance);</span>
+      }
+    }
+<span class="nc" id="L44">    super.update(deltaTime);</span>
+<span class="nc" id="L45">  }</span>
+
+  /**
+   * @return whether the seed has reached its target position
+   */
+  public boolean isLanded() {
+<span class="nc" id="L51">    return landed;</span>
+  }
+
+  /**
+   * @return whether the seed has been eaten and removed
+   */
+  public boolean isConsumed() {
+<span class="nc" id="L58">    return consumed;</span>
+  }
+
+  /** Marks the seed as eaten and removes it from the scene. Does nothing if already consumed. */
+  public void consume() {
+<span class="nc bnc" id="L63" title="All 2 branches missed.">    if (!consumed) {</span>
+<span class="nc" id="L64">      consumed = true;</span>
+<span class="nc" id="L65">      unlink();</span>
+    }
+<span class="nc" id="L67">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

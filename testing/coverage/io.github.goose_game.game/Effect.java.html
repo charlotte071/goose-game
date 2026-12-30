@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Effect.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.game</a> &gt; <span class="el_source">Effect.java</span></div><h1>Effect.java</h1><pre class="source lang-java linenums">package io.github.goose_game.game;
+
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.utils.Array;
+import io.github.goose_game.utils.Node;
+
+public class Effect extends Node {
+  private final Animation&lt;Sprite&gt; animation;
+  private float stateTime;
+
+  public Effect(
+      float x,
+      float y,
+      TextureAtlas atlas,
+      String regionName,
+      int framesPerAnimation,
+      float frameDuration) {
+<span class="nc" id="L22">    super(x, y, 0, 0);</span>
+<span class="nc bnc" id="L23" title="All 4 branches missed.">    if (framesPerAnimation &lt;= 0 || frameDuration &lt;= 0) {</span>
+<span class="nc" id="L24">      throw new IllegalArgumentException(&quot;Frame count and frame duration must be positive&quot;);</span>
+    }
+
+<span class="nc" id="L27">    Array&lt;Sprite&gt; atlasFrames = atlas.createSprites(regionName);</span>
+<span class="nc" id="L28">    int animationCount = atlasFrames.size / framesPerAnimation;</span>
+<span class="nc bnc" id="L29" title="All 2 branches missed.">    if (animationCount == 0) {</span>
+<span class="nc" id="L30">      throw new IllegalArgumentException(</span>
+          &quot;Effect animation must have at least one complete frame set&quot;);
+    }
+
+<span class="nc" id="L34">    int startFrame = MathUtils.random(animationCount - 1) * framesPerAnimation;</span>
+<span class="nc" id="L35">    Array&lt;Sprite&gt; frames = new Array&lt;&gt;(framesPerAnimation);</span>
+<span class="nc bnc" id="L36" title="All 2 branches missed.">    for (int i = startFrame; i &lt; startFrame + framesPerAnimation; i++) {</span>
+<span class="nc" id="L37">      frames.add(atlasFrames.get(i));</span>
+    }
+<span class="nc" id="L39">    Sprite firstFrame = frames.first();</span>
+<span class="nc" id="L40">    super.bounds.set(x, y, firstFrame.getWidth(), firstFrame.getHeight());</span>
+<span class="nc" id="L41">    this.position.set(x, y);</span>
+<span class="nc" id="L42">    animation = new Animation&lt;&gt;(frameDuration, frames, Animation.PlayMode.NORMAL);</span>
+<span class="nc" id="L43">  }</span>
+
+  @Override
+  public void update(float delta) {
+<span class="nc" id="L47">    stateTime += delta;</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">    if (animation.isAnimationFinished(stateTime)) {</span>
+<span class="nc" id="L49">      unlink();</span>
+<span class="nc" id="L50">      return;</span>
+    }
+<span class="nc" id="L52">    super.update(delta);</span>
+<span class="nc" id="L53">  }</span>
+
+  @Override
+  public void draw(Batch batch) {
+<span class="nc" id="L57">    Sprite frame = animation.getKeyFrame(stateTime);</span>
+<span class="nc" id="L58">    frame.setPosition(position.x - frame.getWidth() / 2, position.y - frame.getHeight() / 2);</span>
+<span class="nc" id="L59">    frame.draw(batch);</span>
+<span class="nc" id="L60">    super.draw(batch);</span>
+<span class="nc" id="L61">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

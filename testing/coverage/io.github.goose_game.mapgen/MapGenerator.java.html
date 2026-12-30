@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MapGenerator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.mapgen</a> &gt; <span class="el_source">MapGenerator.java</span></div><h1>MapGenerator.java</h1><pre class="source lang-java linenums">package io.github.goose_game.mapgen;
+
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Random;
+import java.util.Set;
+
+/**
+ * Generates a random {@link TileMap} from a seed.
+ *
+ * &lt;p&gt;Generation is deterministic: the same seed always produces the same map, because all
+ * randomness is drawn from a single {@link Random} created from that seed.
+ *
+ * &lt;p&gt;A map is built from blocks of uniform terrain, then places spawn and escape points (each
+ * surrounded by a 3x3 patch of grass). Blocks next to water have a boosted chance of being water.
+ */
+public class MapGenerator {
+
+  /** The width and height of a single tile, in pixels. */
+  public static final int TILE_SIZE = 32;
+
+  /** The width and height of each terrain block, in pixels. */
+  public static final int BLOCK_SIZE = 128;
+
+  /** The number of terrain blocks along each side of the map. */
+  public static final int BLOCKS_PER_SIDE = 16;
+
+  /**
+   * The width and height of the (square) map, in pixels. Must be a multiple of {@link #TILE_SIZE}.
+   */
+  public static final int MAP_SIZE = BLOCK_SIZE * BLOCKS_PER_SIDE;
+
+  private final TileDistribution distribution;
+
+  /** Creates a generator that uses {@link TileDistribution#DEFAULT_DISTRIBUTION}. */
+<span class="fc" id="L36">  public MapGenerator() {</span>
+<span class="fc" id="L37">    distribution = new TileDistribution(TileDistribution.DEFAULT_DISTRIBUTION);</span>
+<span class="fc" id="L38">  }</span>
+
+  /**
+   * Generates a map for the given seed.
+   *
+   * @param seed the seed for the random number generator; equal seeds yield equal maps
+   * @return the generated map, with every tile set
+   */
+  public TileMap generate(long seed) {
+<span class="fc" id="L47">    Random rng = new Random(seed);</span>
+
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">    if (!(TileDistribution.POINTS_OF_INTEREST.contains(TileType.SPAWN))) {</span>
+<span class="nc" id="L50">      throw new IllegalStateException(&quot;TileType.SPAWN is not listed as a point of interest.&quot;);</span>
+    }
+
+    // Keep generating maps until one is found which is passable. Doing this inside this loop, with
+    // the same rng, means that seeds are deterministic; even if a given seed isn't valid on the
+    // first go, it will be used again to try and find another layout.
+    while (true) {
+<span class="fc" id="L57">      TileMap map = new TileMap(MAP_SIZE, seed);</span>
+
+      // Fill each block with one sampled terrain type.
+<span class="fc bfc" id="L60" title="All 2 branches covered.">      for (int blockX = 0; blockX &lt; BLOCKS_PER_SIDE; blockX++) {</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (int blockY = 0; blockY &lt; BLOCKS_PER_SIDE; blockY++) {</span>
+<span class="fc" id="L62">          int blockStartX = blockX * (BLOCK_SIZE / TILE_SIZE);</span>
+<span class="fc" id="L63">          int blockStartY = blockY * (BLOCK_SIZE / TILE_SIZE);</span>
+<span class="fc" id="L64">          boolean nearWater = map.nextToTileOfGivenType(blockStartX, blockStartY, TileType.WATER);</span>
+          TileType type =
+<span class="fc bfc" id="L66" title="All 2 branches covered.">              nearWater</span>
+<span class="fc" id="L67">                  ? distribution.boostedSample(rng, TileType.WATER, 2.00f)</span>
+<span class="fc" id="L68">                  : distribution.sample(rng);</span>
+
+<span class="fc bfc" id="L70" title="All 2 branches covered.">          for (int dx = 0; dx &lt; BLOCK_SIZE / TILE_SIZE; dx++) {</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            for (int dy = 0; dy &lt; BLOCK_SIZE / TILE_SIZE; dy++) {</span>
+<span class="fc" id="L72">              map.setTileAtSquare(blockStartX + dx, blockStartY + dy, type);</span>
+            }
+          }
+        }
+      }
+
+      // Place POIs after the terrain so their grass patches are preserved. The +1 offset ensures
+      // the 3x3 patch around each POI fits wholly within the map. Keep patches apart so placing one
+      // POI cannot overwrite another.
+      // This is the player spawn point, snack stand and escape bus stop
+      // The escape bus stop is placed in any corner of the map
+<span class="fc" id="L83">      int escapeTile = (MAP_SIZE / TILE_SIZE) - 1; // calculates last coord</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">      for (TileType poi : TileDistribution.POINTS_OF_INTEREST) {</span>
+        int x;
+        int y;
+        do {
+<span class="fc bfc" id="L88" title="All 2 branches covered.">          if (poi == TileType.ESCAPE) {</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            x = rng.nextBoolean() ? 1 : escapeTile - 1;</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">            y = rng.nextBoolean() ? 1 : escapeTile - 1;</span>
+
+          } else { // if not escape tile
+<span class="fc" id="L93">            x = 1 + rng.nextInt(escapeTile - 1);</span>
+<span class="fc" id="L94">            y = 1 + rng.nextInt(escapeTile - 1);</span>
+          }
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">        } while (!canPlacePoiAt(map, x, y));</span>
+
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (int dx = -1; dx &lt; 2; dx++) {</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">          for (int dy = -1; dy &lt; 2; dy++) {</span>
+<span class="fc" id="L100">            int tileX = x + dx;</span>
+<span class="fc" id="L101">            int tileY = y + dy;</span>
+<span class="pc bpc" id="L102" title="4 of 8 branches missed.">            if (tileX &gt;= 0</span>
+                &amp;&amp; tileX &lt;= escapeTile
+                &amp;&amp; tileY &gt;= 0
+                &amp;&amp; tileY &lt;= escapeTile) { // not beyond left,right,top or bottom edge of map
+<span class="fc" id="L106">              map.setTileAtSquare(tileX, tileY, TileType.GRASS);</span>
+            }
+          }
+        }
+<span class="fc" id="L110">        map.setTileAtSquare(x, y, poi);</span>
+<span class="fc" id="L111">      }</span>
+
+      // Remove incomplete building blocks
+<span class="fc" id="L114">      removeIncompleteBuildingBlocks(map);</span>
+
+      // Validate that a clear path exists between POIs
+<span class="fc bfc" id="L117" title="All 2 branches covered.">      if (isMapPassable(map)) {</span>
+<span class="fc" id="L118">        return map;</span>
+      } else {
+        continue;
+      }
+    }
+  }
+
+  // Removes any building blocks that are incomplete ( where not all tiles in the block are building
+  // tiles)
+  // caused by poi placement overwriting some of the building tiles
+  private void removeIncompleteBuildingBlocks(TileMap map) {
+<span class="fc" id="L129">    int tilesPerBlock = BLOCK_SIZE / TILE_SIZE;</span>
+<span class="fc" id="L130">    int mapSize = map.getMapSizeInSquares();</span>
+
+<span class="fc bfc" id="L132" title="All 2 branches covered.">    for (int x = 0; x &lt; mapSize; x += tilesPerBlock) {</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">      for (int y = 0; y &lt; mapSize; y += tilesPerBlock) {</span>
+<span class="fc" id="L134">        int buildingCount = 0;</span>
+
+        // count building tiles in this block
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        for (int dx = 0; dx &lt; tilesPerBlock; dx++) {</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">          for (int dy = 0; dy &lt; tilesPerBlock; dy++) {</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">            if (map.getTileAtSquare(x + dx, y + dy) == TileType.BUILDING) {</span>
+<span class="fc" id="L140">              buildingCount++;</span>
+            }
+          }
+        }
+        // check if the block is incomplete
+<span class="fc bfc" id="L145" title="All 4 branches covered.">        if (buildingCount &gt; 0 &amp;&amp; buildingCount &lt; tilesPerBlock * tilesPerBlock) {</span>
+          // replace all building tiles in this block with grass
+<span class="fc bfc" id="L147" title="All 2 branches covered.">          for (int dx = 0; dx &lt; tilesPerBlock; dx++) {</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            for (int dy = 0; dy &lt; tilesPerBlock; dy++) {</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">              if (map.getTileAtSquare(x + dx, y + dy) == TileType.BUILDING) {</span>
+<span class="fc" id="L150">                map.setTileAtSquare(x + dx, y + dy, TileType.GRASS);</span>
+              }
+            }
+          }
+        }
+      }
+    }
+<span class="fc" id="L157">  }</span>
+
+  private boolean canPlacePoiAt(TileMap map, int x, int y) {
+<span class="fc bfc" id="L160" title="All 2 branches covered.">    for (TilePosition existingPoi : map.getAllPointsOfInterest().values()) {</span>
+<span class="pc bpc" id="L161" title="1 of 4 branches missed.">      if (Math.abs(existingPoi.x() - x) &lt;= 2 &amp;&amp; Math.abs(existingPoi.y() - y) &lt;= 2) {</span>
+<span class="nc" id="L162">        return false;</span>
+      }
+<span class="fc" id="L164">    }</span>
+<span class="fc" id="L165">    return true;</span>
+  }
+
+  /**
+   * Checks that every given point of interest can be reached from the first one by walking over
+   * tiles the player can pass through, moving only up, down, left and right.
+   *
+   * &lt;p&gt;This is a breadth-first flood fill starting from the first point. Because walking is
+   * symmetric, if every point is reachable from the first, then all points are connected to each
+   * other.
+   *
+   * @param map the map to search
+   * @return {@code true} if every point of interest is reachable from the first
+   * @throws IllegalStateException if a map with zero POIs is given, or if a given POI is not
+   *     passable itself.
+   */
+  public boolean isMapPassable(TileMap map) {
+<span class="fc" id="L182">    Set&lt;TilePosition&gt; pointsOfInterest = Set.copyOf(map.getAllPointsOfInterest().values());</span>
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">    if (pointsOfInterest.size() &lt; 1) {</span>
+<span class="nc" id="L184">      throw new IllegalStateException(&quot;A map was given with no points of interest&quot;);</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">    } else if (pointsOfInterest.size() == 1) {</span>
+<span class="nc" id="L186">      return true;</span>
+    }
+
+<span class="fc bfc" id="L189" title="All 2 branches covered.">    for (TilePosition poi : pointsOfInterest) {</span>
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">      if (map.isSquareSolidForPlayer(poi.x(), poi.y())) {</span>
+<span class="nc" id="L191">        throw new IllegalStateException(</span>
+            &quot;Map tile (&quot;
+<span class="nc" id="L193">                + poi.x()</span>
+                + &quot;, &quot;
+<span class="nc" id="L195">                + poi.y()</span>
+                + &quot;) is listed&quot;
+                + &quot; as a POI, yet is itself not passable by players.&quot;);
+      }
+<span class="fc" id="L199">    }</span>
+
+<span class="fc" id="L201">    int size = map.getMapSizeInSquares();</span>
+<span class="fc" id="L202">    boolean[][] visited = new boolean[size][size];</span>
+
+    // Create a set of unvisited POIs; select the starting point
+<span class="fc" id="L205">    Set&lt;TilePosition&gt; remainingPois = new HashSet&lt;&gt;(pointsOfInterest);</span>
+<span class="fc" id="L206">    TilePosition startPoi =</span>
+<span class="fc" id="L207">        remainingPois.stream()</span>
+<span class="fc" id="L208">            .findAny()</span>
+<span class="fc" id="L209">            .orElseThrow(</span>
+                () -&gt;
+<span class="nc" id="L211">                    new IllegalStateException(</span>
+                        &quot;No pointsOfInterest listed, despite checking&quot;
+                            + &quot; that at least one was present earlier&quot; // Impossible to reach in
+                        // production
+                        ));
+<span class="fc" id="L216">    remainingPois.remove(startPoi);</span>
+
+    // Begin from the startPoi
+<span class="fc" id="L219">    ArrayDeque&lt;TilePosition&gt; queue = new ArrayDeque&lt;&gt;();</span>
+<span class="fc" id="L220">    visited[startPoi.x()][startPoi.y()] = true;</span>
+<span class="fc" id="L221">    queue.add(startPoi);</span>
+
+    // Flood fill algorithm
+<span class="fc bfc" id="L224" title="All 2 branches covered.">    while (queue.size() != 0) {</span>
+<span class="fc" id="L225">      TilePosition currentNode = queue.poll(); // Select node at the head of the queue</span>
+<span class="fc" id="L226">      remainingPois.remove(currentNode); // This is a no-op if currentNode isn't in remainingPois</span>
+<span class="fc bfc" id="L227" title="All 2 branches covered.">      if (remainingPois.size() == 0) {</span>
+<span class="fc" id="L228">        return true; // All POIs have been visited; the map is therefore passable</span>
+      }
+
+<span class="fc" id="L231">      int[][] offsets = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">      for (int[] offset : offsets) {</span>
+<span class="fc" id="L233">        int dx = currentNode.x() + offset[0];</span>
+<span class="fc" id="L234">        int dy = currentNode.y() + offset[1];</span>
+
+        // If target square is out of bounds, skip it
+<span class="fc bfc" id="L237" title="All 8 branches covered.">        if (dx &lt; 0 || dy &lt; 0 || dx &gt;= size || dy &gt;= size) {</span>
+<span class="fc" id="L238">          continue;</span>
+        }
+        // If the target square hasnt yet been visited, and is passable by players, the mark it as
+        // visited, and add it to the queue
+<span class="fc bfc" id="L242" title="All 4 branches covered.">        else if (!visited[dx][dy] &amp;&amp; !map.isSquareSolidForPlayer(dx, dy)) {</span>
+<span class="fc" id="L243">          visited[dx][dy] = true;</span>
+<span class="fc" id="L244">          queue.add(new TilePosition(dx, dy));</span>
+        }
+      }
+<span class="fc" id="L247">    }</span>
+
+    // If this point is reached, then all reachable squares have been exhaused, but there still
+    // remains some POIs to visit.
+<span class="pc bpc" id="L251" title="1 of 2 branches missed.">    if (remainingPois.size() == 0) {</span>
+<span class="nc" id="L252">      throw new IllegalStateException(</span>
+          &quot;Algorithm has managed to terminate, despite all POIs having&quot; + &quot; been reached.&quot;);
+    }
+
+<span class="fc" id="L256">    return false;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

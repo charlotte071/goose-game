@@ -1,0 +1,496 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Enemy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.game</a> &gt; <span class="el_source">Enemy.java</span></div><h1>Enemy.java</h1><pre class="source lang-java linenums">package io.github.goose_game.game;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
+import io.github.goose_game.mapgen.MapGenerator;
+import io.github.goose_game.mapgen.TileMap;
+import io.github.goose_game.mapgen.TileType;
+import io.github.goose_game.utils.Node;
+import java.util.function.Consumer;
+
+/**
+ * A goose that chases the player and damages them on contact.
+ *
+ * &lt;p&gt;An enemy is drawn to the nearest seed projectile and stops to eat it. When its health reaches
+ * zero it is &quot;dispersed&quot;: it flees away from the player and awards points. Once it is far enough
+ * away it either despawns, or respawns near the player with full health.
+ */
+public class Enemy extends Node {
+  /** How long, in seconds, an enemy spends eating a seed before the seed is consumed. */
+  private static final float SEED_EAT_DURATION = 1.25f;
+
+  private final TileMap map;
+  Player target;
+
+  private int health;
+  private int maxHealth;
+  float speed;
+  Vector2 target_pos;
+<span class="fc" id="L35">  Vector2 velocity = new Vector2(0, 0);</span>
+  private final boolean angry;
+
+  private Array&lt;Animation&lt;Sprite&gt;&gt; animations;
+  private float frame;
+<span class="fc" id="L40">  private float flyingTime = 0f;</span>
+
+  float damage;
+  int attackCounter;
+  int attackDelay;
+<span class="fc" id="L45">  boolean fleeing = false;</span>
+<span class="fc" id="L46">  private boolean facingRight = true;</span>
+  private SeedProjectile eatingSeed;
+  private float seedEatTimeRemaining;
+  private final float spriteScale;
+  private final boolean despawnOnDefeat;
+  private final Consumer&lt;Enemy&gt; onDispersed;
+<span class="fc" id="L52">  private float movementPauseTimer = 0f;</span>
+  private boolean golden;
+<span class="fc" id="L54">  private float scaredTimer = 0f;</span>
+
+  /**
+   * Creates an enemy.
+   *
+   * @param x starting x position
+   * @param y starting y position
+   * @param width width of the enemy's bounds
+   * @param height height of the enemy's bounds
+   * @param atlas atlas containing the goose walk and attack animations
+   * @param target the player the enemy chases
+   * @param map the map used for wall collision
+   * @param speed movement acceleration applied each frame
+   * @param damage damage dealt to the player per attack
+   * @param angry whether the goose is one of the 'angry' goose variant
+   * @param attackDelay number of frames between attacks
+   * @param health hit points before the enemy is dispersed
+   * @param spriteScale scale applied to the sprite when drawn
+   * @param despawnOnDefeat whether the enemy is removed, rather than respawned, after fleeing
+   * @param onDispersed callback invoked when the enemy is dispersed
+   */
+  public Enemy(
+      float x,
+      float y,
+      float width,
+      float height,
+      TextureAtlas atlas,
+      Player target,
+      TileMap map,
+      float speed,
+      float damage,
+      boolean angry,
+      int attackDelay,
+      int health,
+      float spriteScale,
+      boolean despawnOnDefeat,
+      Consumer&lt;Enemy&gt; onDispersed) {
+<span class="fc" id="L91">    super(x, y, width, height);</span>
+<span class="fc" id="L92">    this.target = target;</span>
+<span class="fc" id="L93">    this.speed = speed;</span>
+<span class="fc" id="L94">    this.damage = damage;</span>
+<span class="fc" id="L95">    this.attackCounter = 0;</span>
+<span class="fc" id="L96">    this.attackDelay = attackDelay;</span>
+<span class="fc" id="L97">    this.target_pos = target.position;</span>
+<span class="fc" id="L98">    this.health = health;</span>
+<span class="fc" id="L99">    this.angry = angry;</span>
+<span class="fc" id="L100">    this.maxHealth = health;</span>
+<span class="fc" id="L101">    this.spriteScale = spriteScale;</span>
+<span class="fc" id="L102">    this.despawnOnDefeat = despawnOnDefeat;</span>
+<span class="fc" id="L103">    this.onDispersed = onDispersed;</span>
+<span class="fc" id="L104">    this.animations = new Array&lt;&gt;();</span>
+<span class="fc" id="L105">    this.map = map;</span>
+
+    // Animations 0-1 are walking (left, right); 2-3 are attacking (left, right).
+<span class="fc" id="L108">    String[] directions = {&quot;Left&quot;, &quot;Right&quot;};</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">    for (int i = 0; i &lt; 4; i++) {</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">      if (i &lt; 2) {</span>
+<span class="fc" id="L111">        this.animations.add(</span>
+            new Animation&lt;&gt;(
+<span class="fc" id="L113">                0.16f, atlas.createSprites(&quot;GooseWalk&quot; + directions[i]), Animation.PlayMode.LOOP));</span>
+      } else {
+<span class="fc" id="L115">        this.animations.add(</span>
+            new Animation&lt;&gt;(
+                0.16f,
+<span class="fc" id="L118">                atlas.createSprites(&quot;GooseAttack&quot; + directions[i - 2]),</span>
+                Animation.PlayMode.LOOP));
+      }
+    }
+<span class="fc" id="L122">  }</span>
+
+  @Override
+  public void update(float delta) {
+<span class="nc" id="L126">    EnemyManager enemyManager = (EnemyManager) getParent();</span>
+<span class="nc" id="L127">    repelFromForceField();</span>
+
+    // counts down how long angry geese flee from the foghorn before returning.
+<span class="nc bnc" id="L130" title="All 2 branches missed.">    if (scaredTimer &gt; 0) {</span>
+<span class="nc" id="L131">      scaredTimer = Math.max(0, scaredTimer - delta);</span>
+    }
+
+    // While eating, the enemy stands still and skips all other behaviour.
+<span class="nc bnc" id="L135" title="All 2 branches missed.">    if (movementPauseTimer &gt; 0) {</span>
+<span class="nc" id="L136">      movementPauseTimer = Math.max(0, movementPauseTimer - delta);</span>
+    }
+<span class="nc bnc" id="L138" title="All 2 branches missed.">    if (eatingSeed != null) {</span>
+      // Another enemy finished the seed first.
+<span class="nc bnc" id="L140" title="All 2 branches missed.">      if (eatingSeed.isConsumed()) {</span>
+<span class="nc" id="L141">        eatingSeed = null;</span>
+<span class="nc" id="L142">        seedEatTimeRemaining = 0;</span>
+      } else {
+<span class="nc" id="L144">        velocity.setZero();</span>
+<span class="nc" id="L145">        seedEatTimeRemaining -= delta;</span>
+<span class="nc bnc" id="L146" title="All 2 branches missed.">        if (seedEatTimeRemaining &lt;= 0) {</span>
+<span class="nc" id="L147">          eatingSeed.consume();</span>
+<span class="nc" id="L148">          eatingSeed = null;</span>
+        }
+<span class="nc" id="L150">        super.update(delta);</span>
+<span class="nc" id="L151">        return;</span>
+      }
+    }
+
+    // Fleeing enemies ignore seeds
+<span class="nc bnc" id="L156" title="All 2 branches missed.">    SeedProjectile seedTarget = isFleeing() ? null : enemyManager.getClosestSeed(position);</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">    boolean attractedToSeed = seedTarget != null;</span>
+
+<span class="nc" id="L159">    attackCounter +=</span>
+<span class="nc" id="L160">        processAttack(target, overlaps(target), damage, attackCounter, attackDelay, scaredTimer);</span>
+
+    // Head for the nearest seed if there is one, otherwise the player.
+<span class="nc bnc" id="L163" title="All 2 branches missed.">    Vector2 movementTarget = attractedToSeed ? seedTarget.position : target.position;</span>
+<span class="nc bnc" id="L164" title="All 2 branches missed.">    if (attractedToSeed) {</span>
+<span class="nc" id="L165">      updateFacing(movementTarget.x - position.x);</span>
+    }
+<span class="nc" id="L167">    Vector2 dir = movementTarget.cpy().sub(position).nor();</span>
+<span class="nc bnc" id="L168" title="All 4 branches missed.">    if (scaredTimer &gt; 0 &amp;&amp; !fleeing) {</span>
+<span class="nc" id="L169">      dir.scl(-1);</span>
+    }
+
+<span class="nc bnc" id="L172" title="All 2 branches missed.">    if (fleeing) { // Run directly away from the player, then de/respawn.</span>
+<span class="nc" id="L173">      dir.x *= -1;</span>
+<span class="nc" id="L174">      dir.y *= -1;</span>
+
+<span class="nc bnc" id="L176" title="All 8 branches missed.">      if (position.x - target.position.x &gt; 320</span>
+          || position.x - target.position.x &lt; -320
+          || position.y - target.position.y &gt; 320
+          || position.y - target.position.y &lt; -320) {
+<span class="nc bnc" id="L180" title="All 2 branches missed.">        if (despawnOnDefeat) {</span>
+<span class="nc" id="L181">          unlink();</span>
+<span class="nc" id="L182">          return;</span>
+        }
+<span class="nc" id="L184">        fleeing = false;</span>
+<span class="nc" id="L185">        enemyManager.teleportEnemyNearPlayer(this);</span>
+<span class="nc" id="L186">        health = maxHealth;</span>
+      }
+    }
+
+    // Start eating the seed once close enough
+<span class="nc bnc" id="L191" title="All 4 branches missed.">    if (attractedToSeed &amp;&amp; position.dst2(seedTarget.position) &lt;= 12 * 12) {</span>
+<span class="nc" id="L192">      eatingSeed = seedTarget;</span>
+<span class="nc" id="L193">      seedEatTimeRemaining = SEED_EAT_DURATION;</span>
+<span class="nc" id="L194">      velocity.setZero();</span>
+<span class="nc" id="L195">      super.update(delta);</span>
+<span class="nc" id="L196">      return;</span>
+    }
+
+<span class="nc" id="L199">    followTarget(dir, delta, attractedToSeed);</span>
+<span class="nc" id="L200">  }</span>
+
+  /**
+   * Trigger the effect of the forcefield on the geese, preventing any geese from getting within the
+   * players safe bubble.
+   */
+  private void repelFromForceField() {
+
+<span class="pc bpc" id="L208" title="1 of 2 branches missed.">    if (!target.isForceFieldActive()) {</span>
+<span class="fc" id="L209">      return;</span>
+    }
+
+<span class="nc" id="L212">    float gooseRadius =</span>
+<span class="nc" id="L213">        (float) Math.sqrt(bounds.width * bounds.width + bounds.height * bounds.height) / 2f;</span>
+
+<span class="nc" id="L215">    float minimumDistance = target.getForceFieldRadius() + gooseRadius;</span>
+
+<span class="nc" id="L217">    Vector2 direction = position.cpy().sub(target.position);</span>
+
+    // Check whether the goose overlaps the shield
+<span class="nc bnc" id="L220" title="All 2 branches missed.">    if (direction.len2() &lt; minimumDistance * minimumDistance) {</span>
+
+      // if a goose directly on top of the player, push in random direction
+<span class="nc bnc" id="L223" title="All 2 branches missed.">      if (direction.isZero()) {</span>
+<span class="nc" id="L224">        direction.set(1, 0);</span>
+      }
+
+<span class="nc" id="L227">      direction.nor();</span>
+
+      // Push the goose outside the force field
+<span class="nc" id="L230">      position.set(target.position).mulAdd(direction, minimumDistance);</span>
+
+<span class="nc" id="L232">      velocity.setZero();</span>
+    }
+<span class="nc" id="L234">  }</span>
+
+  /**
+   * Checks that a coordinate lies within the map.
+   *
+   * @param target the x or y coordinate to check
+   * @return true if the coordinate is inside the map
+   */
+  private boolean isTargetPosInBounds(float target) {
+<span class="fc" id="L243">    int mapSize = MapGenerator.MAP_SIZE;</span>
+<span class="pc bpc" id="L244" title="2 of 4 branches missed.">    return !(target &lt; 0 || target &gt; mapSize - 1);</span>
+  }
+
+  @Override
+  public void draw(Batch batch) {
+<span class="nc" id="L249">    frame += 2 * Gdx.graphics.getDeltaTime();</span>
+
+    // Face the seed being chased, otherwise face the player
+    SeedProjectile seedTarget =
+<span class="nc bnc" id="L253" title="All 2 branches missed.">        isFleeing() ? null : ((EnemyManager) getParent()).getClosestSeed(position);</span>
+
+<span class="nc bnc" id="L255" title="All 2 branches missed.">    if (seedTarget != null) {</span>
+<span class="nc" id="L256">      updateFacing(seedTarget.position.x - position.x);</span>
+<span class="nc bnc" id="L257" title="All 2 branches missed.">    } else if (target.position.x != position.x) {</span>
+<span class="nc bnc" id="L258" title="All 2 branches missed.">      facingRight = target.position.x &gt; position.x;</span>
+    }
+
+    // Check whether the goose is over water
+<span class="nc bnc" id="L262" title="All 8 branches missed.">    boolean overWater =</span>
+        position.x &gt;= 0
+            &amp;&amp; position.x &lt; MapGenerator.MAP_SIZE
+            &amp;&amp; position.y &gt;= 0
+            &amp;&amp; position.y &lt; MapGenerator.MAP_SIZE
+<span class="nc bnc" id="L267" title="All 2 branches missed.">            &amp;&amp; map.getTileAtPixel((int) position.x, (int) position.y) == TileType.WATER;</span>
+
+    Sprite currentFrame;
+<span class="nc" id="L270">    float flyingHeight = 0f;</span>
+
+<span class="nc bnc" id="L272" title="All 2 branches missed.">    if (overWater) {</span>
+
+      // Update flying animation
+<span class="nc" id="L275">      flyingTime += Gdx.graphics.getDeltaTime();</span>
+
+<span class="nc" id="L277">      EnemyManager enemyManager = (EnemyManager) getParent();</span>
+
+<span class="nc" id="L279">      currentFrame = enemyManager.getFlyingFrame(flyingTime);</span>
+
+      // Mirror the sprite when flying right
+<span class="nc bnc" id="L282" title="All 4 branches missed.">      boolean flyRight = isFleeing() ? !facingRight : facingRight;</span>
+
+<span class="nc" id="L284">      currentFrame.setFlip(flyRight, false);</span>
+
+      // Raise the goose above the water
+<span class="nc" id="L287">      flyingHeight = 6f;</span>
+
+<span class="nc" id="L289">    } else {</span>
+      // Reset flying animation when back on land
+<span class="nc" id="L291">      flyingTime = 0f;</span>
+
+      // Existing walking and attacking animations
+<span class="nc bnc" id="L294" title="All 2 branches missed.">      int i = facingRight ? 1 : 0;</span>
+
+<span class="nc bnc" id="L296" title="All 4 branches missed.">      if (!isFleeing() &amp;&amp; attackCounter != 0) {</span>
+<span class="nc" id="L297">        i += 2;</span>
+      }
+
+      // Mirror fleeing geese
+<span class="nc bnc" id="L301" title="All 2 branches missed.">      if (isFleeing()) {</span>
+<span class="nc bnc" id="L302" title="All 2 branches missed.">        i = facingRight ? 0 : 1;</span>
+      }
+
+<span class="nc" id="L305">      currentFrame = animations.get(i).getKeyFrame(frame);</span>
+    }
+
+<span class="nc" id="L308">    currentFrame.setScale(spriteScale);</span>
+
+<span class="nc" id="L310">    currentFrame.setPosition(</span>
+<span class="nc" id="L311">        position.x - currentFrame.getWidth() * spriteScale / 2,</span>
+<span class="nc" id="L312">        position.y - currentFrame.getHeight() * spriteScale / 2 + flyingHeight);</span>
+
+    // Preserve golden and red goose colours
+<span class="nc bnc" id="L315" title="All 4 branches missed.">    currentFrame.setColor(golden ? Color.GOLD : angry ? Color.RED : Color.WHITE);</span>
+
+<span class="nc" id="L317">    currentFrame.draw(batch);</span>
+
+<span class="nc bnc" id="L319" title="All 2 branches missed.">    for (Node child : children.values()) {</span>
+<span class="nc" id="L320">      child.draw(batch);</span>
+<span class="nc" id="L321">    }</span>
+<span class="nc" id="L322">  }</span>
+
+  /**
+   * Updates which way the enemy faces. A direction of 0 leaves the facing unchanged.
+   *
+   * @param horizontalDirection positive to face right, negative to face left
+   */
+  private void updateFacing(float horizontalDirection) {
+<span class="nc bnc" id="L330" title="All 2 branches missed.">    if (horizontalDirection != 0) {</span>
+<span class="nc bnc" id="L331" title="All 2 branches missed.">      facingRight = horizontalDirection &gt; 0;</span>
+    }
+<span class="nc" id="L333">  }</span>
+
+  /**
+   * Applies damage to the enemy. When health reaches zero the enemy starts fleeing, drops a pickup
+   * and notifies the dispersal callback. Further damage while fleeing has no extra effect.
+   *
+   * @param damage the amount of health to remove
+   */
+  public void damage(int damage) {
+<span class="nc" id="L342">    health -= damage;</span>
+<span class="nc bnc" id="L343" title="All 4 branches missed.">    if (health &lt;= 0 &amp;&amp; !fleeing) {</span>
+<span class="nc" id="L344">      EnemyManager enemyManager = (EnemyManager) getParent();</span>
+<span class="nc" id="L345">      fleeing = true;</span>
+<span class="nc bnc" id="L346" title="All 2 branches missed.">      if (angry) {</span>
+<span class="nc" id="L347">        enemyManager.numAngryGeesePresent -= 1;</span>
+      }
+<span class="nc" id="L349">      enemyManager.queuePickup(position);</span>
+<span class="nc" id="L350">      onDispersed.accept(this);</span>
+    }
+<span class="nc" id="L352">  }</span>
+
+  /**
+   * @return the points awarded for dispersing this enemy
+   */
+  public int getDispersalScore() {
+<span class="nc" id="L358">    int score = 10;</span>
+<span class="nc bnc" id="L359" title="All 2 branches missed.">    if (angry) { // Angry goose XP boost</span>
+<span class="nc" id="L360">      score *= 2;</span>
+    }
+<span class="nc bnc" id="L362" title="All 2 branches missed.">    if (spriteScale &gt; 1) { // Large goose XP boost</span>
+<span class="nc" id="L363">      score *= 5;</span>
+    }
+
+<span class="nc" id="L366">    return score;</span>
+  }
+
+  public void pauseMovement(float duration) {
+<span class="nc" id="L370">    movementPauseTimer = duration;</span>
+<span class="nc" id="L371">  }</span>
+
+  public boolean isFleeing() {
+<span class="pc bpc" id="L374" title="2 of 4 branches missed.">    return fleeing || scaredTimer &gt; 0;</span>
+  }
+
+  public boolean isAngry() {
+<span class="nc" id="L378">    return angry;</span>
+  }
+
+  public void temporarilyScare() {
+<span class="nc" id="L382">    scaredTimer = 5f;</span>
+<span class="nc" id="L383">    eatingSeed = null;</span>
+<span class="nc" id="L384">    seedEatTimeRemaining = 0f;</span>
+<span class="nc" id="L385">    velocity.setZero();</span>
+<span class="nc" id="L386">  }</span>
+
+  public void startFleeing() {
+
+<span class="nc" id="L390">    fleeing = true;</span>
+<span class="nc" id="L391">  }</span>
+
+  public void setGolden(boolean golden) {
+<span class="nc" id="L394">    this.golden = golden;</span>
+<span class="nc" id="L395">  }</span>
+
+  public boolean isGolden() {
+<span class="nc" id="L398">    return golden;</span>
+  }
+
+  public static int processAttack(
+      Player target,
+      boolean overlapsTarget,
+      float damage,
+      int attackCounter,
+      int attackDelay,
+      float scaredTimer) {
+<span class="fc bfc" id="L408" title="All 2 branches covered.">    if (attackCounter != 0) {</span>
+<span class="fc" id="L409">      attackCounter += 1;</span>
+<span class="pc bpc" id="L410" title="1 of 2 branches missed.">      if (attackCounter &gt;= attackDelay) {</span>
+<span class="nc" id="L411">        return 0;</span>
+      }
+<span class="pc bpc" id="L413" title="1 of 4 branches missed.">    } else if (overlapsTarget &amp;&amp; scaredTimer &lt;= 0) {</span>
+<span class="fc" id="L414">      target.damage(damage);</span>
+<span class="fc" id="L415">      return 1;</span>
+    }
+<span class="fc" id="L417">    return 0;</span>
+  }
+
+  public void followTarget(Vector2 dir, float delta, boolean attractedToSeed) {
+<span class="fc" id="L421">    velocity.x *= 0.65F;</span>
+<span class="fc" id="L422">    velocity.y *= 0.65F;</span>
+
+<span class="pc bpc" id="L424" title="1 of 2 branches missed.">    if (movementPauseTimer &gt; 0) {</span>
+<span class="nc" id="L425">      velocity.setZero();</span>
+<span class="nc" id="L426">      return;</span>
+    }
+
+<span class="fc" id="L429">    velocity.x += dir.x * speed;</span>
+<span class="fc" id="L430">    velocity.y += dir.y * speed;</span>
+
+    // Push away from other enemies that are too close so they spread out rather than stacking.
+<span class="fc bfc" id="L433" title="All 2 branches covered.">    for (Node node : getParent().getChildren().values()) {</span>
+<span class="pc bpc" id="L434" title="1 of 2 branches missed.">      if (node instanceof Enemy) {</span>
+<span class="pc bpc" id="L435" title="4 of 6 branches missed.">        if (position.dst(node.position) &lt;= 32 &amp;&amp; position.dst(node.position) != 0 &amp;&amp; node != this) {</span>
+<span class="nc" id="L436">          Vector2 dirToNode =</span>
+              new Vector2(position.x - node.position.x, position.y - node.position.y);
+<span class="nc" id="L438">          velocity.x += 1F * dirToNode.nor().x * speed;</span>
+<span class="nc" id="L439">          velocity.y += 1F * dirToNode.nor().y * speed;</span>
+        }
+      }
+<span class="fc" id="L442">    }</span>
+
+    // Stop on top of the player rather than jittering through them
+<span class="pc bpc" id="L445" title="5 of 6 branches missed.">    if (overlaps(target) &amp;&amp; !isFleeing() &amp;&amp; !attractedToSeed) {</span>
+<span class="nc" id="L446">      velocity = new Vector2(0, 0);</span>
+    }
+
+    // Fleeing or scared enemies run faster
+<span class="pc bpc" id="L450" title="1 of 2 branches missed.">    if (isFleeing()) {</span>
+<span class="nc" id="L451">      velocity.x *= 1.3F;</span>
+<span class="nc" id="L452">      velocity.y *= 1.3F;</span>
+    }
+
+<span class="fc" id="L455">    float targetX = position.x + velocity.x * delta;</span>
+<span class="fc" id="L456">    float targetY = position.y + velocity.y * delta;</span>
+
+    /*
+     * Validate that each direction is within bounds, unless the goose is fleeing. Fleeing geese can
+     * go anywhere.
+     *
+     * Dev note: this is done seperately so that, for example, if the goose is moving downwards and
+     * to the right when there is a wall on their right hand side, they still move downwards, rather
+     * than not at all.
+     *
+     * When a goose collides with a wall, reset velocity in that direction to prevent a 'sticky
+     * wall' effect, where the goose cannot move as their velocity is still positive in the
+     * direction of the wall.
+     */
+
+<span class="pc bpc" id="L471" title="1 of 2 branches missed.">    if (fleeing) {</span>
+<span class="nc" id="L472">      position.x = targetX;</span>
+<span class="nc" id="L473">      position.y = targetY;</span>
+<span class="nc" id="L474">      repelFromForceField();</span>
+<span class="nc" id="L475">      super.update(delta);</span>
+<span class="nc" id="L476">      return;</span>
+    }
+
+<span class="pc bpc" id="L479" title="1 of 2 branches missed.">    if (isTargetPosInBounds(targetX)</span>
+<span class="pc bpc" id="L480" title="1 of 2 branches missed.">        &amp;&amp; !map.isPixelSolidForGeese((int) targetX, (int) position.y)) {</span>
+<span class="fc" id="L481">      position.x = targetX;</span>
+    } else {
+<span class="nc" id="L483">      velocity.x = 0;</span>
+    }
+
+<span class="pc bpc" id="L486" title="1 of 2 branches missed.">    if (isTargetPosInBounds(targetY)</span>
+<span class="pc bpc" id="L487" title="1 of 2 branches missed.">        &amp;&amp; !map.isPixelSolidForGeese((int) position.x, (int) targetY)) {</span>
+<span class="fc" id="L488">      position.y = targetY;</span>
+    } else {
+<span class="nc" id="L490">      velocity.y = 0;</span>
+    }
+<span class="fc" id="L492">    repelFromForceField();</span>
+<span class="fc" id="L493">    super.update(delta);</span>
+<span class="fc" id="L494">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

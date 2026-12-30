@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Inventory.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.game</a> &gt; <span class="el_source">Inventory.java</span></div><h1>Inventory.java</h1><pre class="source lang-java linenums">package io.github.goose_game.game;
+
+import io.github.goose_game.game.items.BoatItem;
+import io.github.goose_game.game.items.BreadItem;
+import io.github.goose_game.game.items.CoffeeItem;
+import io.github.goose_game.game.items.FoghornItem;
+import io.github.goose_game.game.items.ForceFieldItem;
+import io.github.goose_game.game.items.FreezeItem;
+import io.github.goose_game.game.items.Item;
+import io.github.goose_game.game.items.ItemKeyItem;
+import io.github.goose_game.game.items.KeycardItem;
+import io.github.goose_game.game.items.SeedsItem;
+import io.github.goose_game.game.items.TeleportItem;
+
+/**
+ * Class responsible for storing the 10 items, and whether or not they are currently in the
+ * inventory.
+ */
+public class Inventory {
+  private static final int INVENTORY_SLOT_COUNT = 10;
+<span class="fc" id="L21">  private Item[] playerInventory = new Item[INVENTORY_SLOT_COUNT];</span>
+<span class="fc" id="L22">  private int selectedSlot = 0;</span>
+
+<span class="fc" id="L24">  public Inventory() {</span>
+    // Initialise the 5 starting items, and add them to Player Inventory.
+<span class="fc" id="L26">    playerInventory[0] = new BreadItem(&quot;bread&quot;, &quot;item_images/Baguette.png&quot;, true, false);</span>
+<span class="fc" id="L27">    playerInventory[1] = new SeedsItem(&quot;seeds&quot;, &quot;item_images/Seeds.png&quot;, true, false);</span>
+<span class="fc" id="L28">    playerInventory[2] = new FoghornItem(&quot;foghorn&quot;, &quot;item_images/Foghorn.png&quot;, true, false);</span>
+<span class="fc" id="L29">    playerInventory[3] = new TeleportItem(&quot;teleport&quot;, &quot;item_images/Teleport.png&quot;, true, false);</span>
+<span class="fc" id="L30">    playerInventory[4] =</span>
+        new ForceFieldItem(&quot;forceField&quot;, &quot;item_images/Forcefield.png&quot;, true, false);
+
+    // Initialise the 5 extra items, and leave them out of the inventory.
+<span class="fc" id="L34">    playerInventory[5] = new FreezeItem(&quot;freeze&quot;, &quot;item_images/FreezeRay.png&quot;, false, false);</span>
+<span class="fc" id="L35">    playerInventory[6] = new BoatItem(&quot;boat&quot;, &quot;item_images/Boat.png&quot;, false, false);</span>
+<span class="fc" id="L36">    playerInventory[7] = new KeycardItem(&quot;keycard&quot;, &quot;item_images/KeyCard.png&quot;, false, false);</span>
+<span class="fc" id="L37">    playerInventory[8] = new CoffeeItem(&quot;coffee&quot;, &quot;item_images/coffee.png&quot;, false, false);</span>
+
+<span class="fc" id="L39">    playerInventory[9] = new ItemKeyItem(&quot;key&quot;, &quot;item_images/Key.png&quot;, false, false);</span>
+<span class="fc" id="L40">  }</span>
+
+  public void selectSlot(int slot) {
+<span class="nc bnc" id="L43" title="All 4 branches missed.">    if (slot &gt;= 0 &amp;&amp; slot &lt; playerInventory.length) {</span>
+<span class="nc" id="L44">      selectedSlot = slot;</span>
+    }
+<span class="nc" id="L46">  }</span>
+
+  public int getSelectedSlot() {
+<span class="nc" id="L49">    return selectedSlot;</span>
+  }
+
+  public Item getSelectedItem() {
+<span class="nc" id="L53">    return playerInventory[selectedSlot];</span>
+  }
+
+  public Item[] getPlayerInventory() {
+<span class="fc" id="L57">    return playerInventory;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

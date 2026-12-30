@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HowToPlayPage.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.menu</a> &gt; <span class="el_source">HowToPlayPage.java</span></div><h1>HowToPlayPage.java</h1><pre class="source lang-java linenums">package io.github.goose_game.menu;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Interpolation;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
+import com.badlogic.gdx.utils.viewport.FillViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
+import io.github.goose_game.Main;
+import io.github.goose_game.state.GameStateManager;
+import io.github.goose_game.utils.DefaultSkin;
+
+/**
+ * The main How To Play screen. This screen displays the option to select one of the three
+ * instruction options: basics, events, items.
+ */
+public class HowToPlayPage extends ScreenAdapter {
+
+  private final GameStateManager stateManager;
+  private final Music backgroundMusic;
+
+<span class="nc" id="L34">  private final Stage stage = new Stage(new ExtendViewport(640, 480));</span>
+  private final Skin skin;
+
+<span class="nc" id="L37">  private final MenuBackground background = new MenuBackground();</span>
+<span class="nc" id="L38">  private final Viewport bgViewport = new FillViewport(320, 180);</span>
+  private final Batch batch;
+
+  /**
+   * Builds the how to play page's layout.
+   *
+   * @param game the game that owns this screen.
+   * @param stateManager the manager that controls the game.
+   */
+<span class="nc" id="L47">  public HowToPlayPage(Main game, GameStateManager stateManager) {</span>
+<span class="nc" id="L48">    this.stateManager = stateManager;</span>
+<span class="nc" id="L49">    this.skin = DefaultSkin.getSkin();</span>
+<span class="nc" id="L50">    this.batch = game.getBatch();</span>
+
+<span class="nc" id="L52">    this.backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal(&quot;music/GOOSE MAIN MENU.mp3&quot;));</span>
+<span class="nc" id="L53">    backgroundMusic.setLooping(true);</span>
+<span class="nc" id="L54">    backgroundMusic.play();</span>
+
+    // Page title
+<span class="nc" id="L57">    Label title = getTitle();</span>
+
+    // Basics button
+<span class="nc" id="L60">    TextButton basics = getBasics();</span>
+
+    // Items button
+<span class="nc" id="L63">    TextButton items = getItems();</span>
+
+    // Events button
+<span class="nc" id="L66">    TextButton events = getEvents();</span>
+
+    // Back button
+<span class="nc" id="L69">    TextButton back = getBackButton();</span>
+
+    // Page layout
+<span class="nc" id="L72">    Table table = new Table();</span>
+
+<span class="nc" id="L74">    table.setFillParent(true);</span>
+<span class="nc" id="L75">    table.add(title).padBottom(25).row();</span>
+<span class="nc" id="L76">    table.add(basics).width(240).height(60).padBottom(8).row();</span>
+<span class="nc" id="L77">    table.add(items).width(240).height(60).padBottom(12).row();</span>
+<span class="nc" id="L78">    table.add(events).width(240).height(60).padBottom(12).row();</span>
+
+<span class="nc" id="L80">    TextButton achievements = new TextButton(&quot;Achievements&quot;, skin);</span>
+<span class="nc" id="L81">    Table details = buildAchievements(table);</span>
+<span class="nc" id="L82">    achievements.addListener(</span>
+<span class="nc" id="L83">        new ChangeListener() {</span>
+          @Override
+          public void changed(ChangeEvent event, Actor actor) {
+<span class="nc" id="L86">            table.setVisible(false);</span>
+<span class="nc" id="L87">            details.setVisible(true);</span>
+<span class="nc" id="L88">          }</span>
+        });
+<span class="nc" id="L90">    table.add(achievements).width(240).height(60).padBottom(12).row();</span>
+<span class="nc" id="L91">    table.add(back).width(240).height(60);</span>
+
+<span class="nc" id="L93">    stage.addActor(details);</span>
+
+<span class="nc" id="L95">    stage.addActor(table);</span>
+
+    // Animations
+<span class="nc" id="L98">    table.getColor().a = 0f;</span>
+<span class="nc" id="L99">    table.addAction(Actions.fadeIn(0.5f)); // fade the menu in</span>
+
+<span class="nc" id="L101">    title.addAction(</span>
+<span class="nc" id="L102">        Actions.forever(</span>
+<span class="nc" id="L103">            Actions.sequence( // gentle bobbing title</span>
+<span class="nc" id="L104">                Actions.moveBy(0, 6, 1.5f, Interpolation.sine),</span>
+<span class="nc" id="L105">                Actions.moveBy(0, -6, 1.5f, Interpolation.sine))));</span>
+<span class="nc" id="L106">  }</span>
+
+  private Table buildAchievements(Table menu) {
+
+<span class="nc" id="L110">    Table details = new Table();</span>
+
+<span class="nc" id="L112">    details.setFillParent(true);</span>
+<span class="nc" id="L113">    details.setVisible(false);</span>
+
+<span class="nc" id="L115">    details.setBackground(skin.newDrawable(&quot;white&quot;, new Color(0, 0, 0, 0.82f)));</span>
+
+<span class="nc" id="L117">    Label heading =</span>
+<span class="nc" id="L118">        new Label(&quot;Achievements&quot;, new Label.LabelStyle(skin.getFont(&quot;title&quot;), Color.WHITE));</span>
+
+<span class="nc" id="L120">    details.add(heading).colspan(2).padBottom(18).row();</span>
+
+<span class="nc" id="L122">    details</span>
+<span class="nc" id="L123">        .add(new Label(&quot;Each achievement can be earned once per game.&quot;, skin))</span>
+<span class="nc" id="L124">        .colspan(2)</span>
+<span class="nc" id="L125">        .padBottom(16)</span>
+<span class="nc" id="L126">        .row();</span>
+
+    // Positive
+<span class="nc" id="L129">    addRule(details, &quot;+100&quot;, &quot;Encounter all five hidden events.&quot;);</span>
+
+<span class="nc" id="L131">    addRule(details, &quot;+10&quot;, &quot;Collect all five different extra items.&quot;);</span>
+
+<span class="nc" id="L133">    addRule(details, &quot;+70&quot;, &quot;Disperse more than 50 geese.&quot;);</span>
+
+<span class="nc" id="L135">    addRule(details, &quot;+200&quot;, &quot;Escape in under two minutes.&quot;);</span>
+
+    // Negative
+<span class="nc" id="L138">    addRule(details, &quot;-20&quot;, &quot;Swing the baguette more than 35 times.&quot;);</span>
+
+<span class="nc" id="L140">    addRule(details, &quot;-100&quot;, &quot;Take more than four minutes to escape.&quot;);</span>
+
+<span class="nc" id="L142">    Label tip =</span>
+        new Label(
+            &quot;Choose your strategy carefully! The large goose arrives &quot;
+                + &quot;after two minutes and thirty seconds, so you cannot &quot;
+                + &quot;earn both the all-events and fast-escape bonuses &quot;
+                + &quot;in the same game.&quot;,
+            skin);
+
+<span class="nc" id="L150">    tip.setWrap(true);</span>
+
+<span class="nc" id="L152">    details.add(tip).colspan(2).width(490).padTop(10).padBottom(18).row();</span>
+
+<span class="nc" id="L154">    TextButton back = new TextButton(&quot;Back&quot;, skin);</span>
+
+<span class="nc" id="L156">    back.addListener(</span>
+<span class="nc" id="L157">        new ChangeListener() {</span>
+          @Override
+          public void changed(ChangeEvent event, Actor actor) {
+<span class="nc" id="L160">            details.setVisible(false);</span>
+<span class="nc" id="L161">            menu.setVisible(true);</span>
+<span class="nc" id="L162">          }</span>
+        });
+
+<span class="nc" id="L165">    details.add(back).colspan(2).width(240).height(52);</span>
+
+<span class="nc" id="L167">    return details;</span>
+  }
+
+  private void addRule(Table table, String points, String description) {
+
+<span class="nc" id="L172">    Label value = new Label(points, skin);</span>
+
+    // Positive achievements are gold, penalties are red
+<span class="nc bnc" id="L175" title="All 2 branches missed.">    if (points.startsWith(&quot;+&quot;)) {</span>
+<span class="nc" id="L176">      value.setColor(Color.GOLD);</span>
+    } else {
+<span class="nc" id="L178">      value.setColor(Color.SALMON);</span>
+    }
+
+<span class="nc" id="L181">    table.add(value).width(60).left().padBottom(10);</span>
+
+<span class="nc" id="L183">    table.add(new Label(description, skin)).width(430).left().padBottom(10).row();</span>
+<span class="nc" id="L184">  }</span>
+
+  private Label getTitle() {
+<span class="nc" id="L187">    return new Label(&quot;How To Play&quot;, new Label.LabelStyle(skin.getFont(&quot;title&quot;), Color.WHITE));</span>
+  }
+
+  private TextButton getBackButton() {
+<span class="nc" id="L191">    TextButton back = new TextButton(&quot;Back&quot;, skin);</span>
+<span class="nc" id="L192">    back.addListener(</span>
+<span class="nc" id="L193">        new ChangeListener() {</span>
+          @Override
+          public void changed(ChangeEvent event, Actor actor) {
+            // rewrites the leaderboard.txt to account for any player name changes.
+<span class="nc" id="L197">            stateManager.mainMenu(HowToPlayPage.this);</span>
+<span class="nc" id="L198">          }</span>
+        });
+<span class="nc" id="L200">    return back;</span>
+  }
+
+  private TextButton getBasics() {
+<span class="nc" id="L204">    TextButton basics = new TextButton(&quot;Basics&quot;, skin);</span>
+<span class="nc" id="L205">    basics.addListener(</span>
+<span class="nc" id="L206">        new ChangeListener() {</span>
+          @Override
+          public void changed(ChangeEvent event, Actor actor) {
+<span class="nc" id="L209">            stateManager.basics(HowToPlayPage.this);</span>
+<span class="nc" id="L210">          }</span>
+        });
+<span class="nc" id="L212">    return basics;</span>
+  }
+
+  private TextButton getItems() {
+<span class="nc" id="L216">    TextButton items = new TextButton(&quot;Items&quot;, skin);</span>
+<span class="nc" id="L217">    items.addListener(</span>
+<span class="nc" id="L218">        new ChangeListener() {</span>
+          @Override
+          public void changed(ChangeEvent event, Actor actor) {
+<span class="nc" id="L221">            stateManager.items(HowToPlayPage.this);</span>
+<span class="nc" id="L222">          }</span>
+        });
+<span class="nc" id="L224">    return items;</span>
+  }
+
+  private TextButton getEvents() {
+<span class="nc" id="L228">    TextButton events = new TextButton(&quot;Events&quot;, skin);</span>
+<span class="nc" id="L229">    events.addListener(</span>
+<span class="nc" id="L230">        new ChangeListener() {</span>
+          @Override
+          public void changed(ChangeEvent event, Actor actor) {
+<span class="nc" id="L233">            stateManager.events(HowToPlayPage.this);</span>
+<span class="nc" id="L234">          }</span>
+        });
+<span class="nc" id="L236">    return events;</span>
+  }
+
+  @Override
+  public void show() {
+<span class="nc" id="L241">    Gdx.input.setInputProcessor(stage);</span>
+<span class="nc" id="L242">  }</span>
+
+  @Override
+  public void hide() {
+<span class="nc" id="L246">    backgroundMusic.stop();</span>
+<span class="nc" id="L247">    Gdx.input.setInputProcessor(null);</span>
+<span class="nc" id="L248">  }</span>
+
+  @Override
+  public void render(float delta) {
+<span class="nc" id="L252">    ScreenUtils.clear(0, 0, 0, 1);</span>
+
+<span class="nc" id="L254">    background.update(delta);</span>
+<span class="nc" id="L255">    bgViewport.apply();</span>
+<span class="nc" id="L256">    batch.setProjectionMatrix(bgViewport.getCamera().combined);</span>
+<span class="nc" id="L257">    batch.begin();</span>
+<span class="nc" id="L258">    background.draw(batch);</span>
+<span class="nc" id="L259">    batch.end();</span>
+
+<span class="nc" id="L261">    stage.getViewport().apply();</span>
+<span class="nc" id="L262">    stage.act(delta);</span>
+<span class="nc" id="L263">    stage.draw();</span>
+<span class="nc" id="L264">  }</span>
+
+  @Override
+  public void resize(int width, int height) {
+<span class="nc" id="L268">    bgViewport.update(width, height, true);</span>
+<span class="nc" id="L269">    stage.getViewport().update(width, height, true);</span>
+<span class="nc" id="L270">  }</span>
+
+  @Override
+  public void dispose() {
+<span class="nc" id="L274">    background.dispose();</span>
+<span class="nc" id="L275">    stage.dispose();</span>
+<span class="nc" id="L276">    skin.dispose();</span>
+<span class="nc" id="L277">    backgroundMusic.dispose();</span>
+<span class="nc" id="L278">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

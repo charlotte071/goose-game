@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DefaultSkin.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.utils</a> &gt; <span class="el_source">DefaultSkin.java</span></div><h1>DefaultSkin.java</h1><pre class="source lang-java linenums">package io.github.goose_game.utils;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
+import com.badlogic.gdx.scenes.scene2d.ui.Window;
+import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
+import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
+
+/**
+ * Factory for the game's default Scene2D UI {@link Skin}.
+ *
+ * &lt;p&gt;The skin is built entirely in code, so it needs no asset files. It is intended as a
+ * placeholder until real button artwork is available. It registers the following resources, each
+ * under the name {@code &quot;default&quot;} unless noted:
+ *
+ * &lt;ul&gt;
+ *   &lt;li&gt;{@code &quot;white&quot;}: a 1x1 white {@link Texture}, tinted via {@link Skin#newDrawable} to draw
+ *       solid-colour rectangles
+ *   &lt;li&gt;a {@link BitmapFont} (libGDX's built-in font, scaled 2x) for titles and buttons
+ *   &lt;li&gt;a {@link TextButton.TextButtonStyle} with dark grey ({@code up}), grey ({@code over}) and
+ *       black ({@code down}) backgrounds
+ *   &lt;li&gt;a second, unscaled {@link BitmapFont} and a white {@link Label.LabelStyle} that uses it,
+ *       for body text such as credits
+ * &lt;/ul&gt;
+ *
+ * &lt;p&gt;Because the styles are named {@code &quot;default&quot;}, widgets constructed with just the skin, such
+ * as {@code new TextButton(&quot;Play&quot;, skin)} or {@code new Label(&quot;text&quot;, skin)}, pick them up
+ * automatically.
+ */
+<span class="nc" id="L39">public class DefaultSkin {</span>
+
+  /** Default background colour of a TextField, darker than DARK_GRAY */
+<span class="nc" id="L42">  private static final Color TEXT_FIELD_FILL = new Color(0.08f, 0.08f, 0.08f, 1f);</span>
+
+  /**
+   * Creates a new default skin.
+   *
+   * &lt;p&gt;Each call builds a new skin with its own native resources (texture and fonts). The caller
+   * owns the returned skin and must call {@link Skin#dispose()} when finished, which also disposes
+   * the texture and fonts that it contains.
+   *
+   * @return a new skin, containing the game's default UI styles
+   */
+  public static Skin getSkin() {
+<span class="nc" id="L54">    Skin skin = new Skin();</span>
+
+    // 1x1 white pixel, tinted per state
+<span class="nc" id="L57">    Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGBA8888);</span>
+<span class="nc" id="L58">    pm.setColor(Color.WHITE);</span>
+<span class="nc" id="L59">    pm.fill();</span>
+<span class="nc" id="L60">    skin.add(&quot;white&quot;, new Texture(pm));</span>
+<span class="nc" id="L61">    pm.dispose();</span>
+
+    // Default font
+<span class="nc" id="L64">    BitmapFont font = new BitmapFont();</span>
+<span class="nc" id="L65">    font.getData().setScale(2f);</span>
+<span class="nc" id="L66">    skin.add(&quot;default&quot;, font);</span>
+
+    // Larger font for title text
+<span class="nc" id="L69">    BitmapFont titleFont = new BitmapFont();</span>
+<span class="nc" id="L70">    titleFont.getData().setScale(3f);</span>
+<span class="nc" id="L71">    skin.add(&quot;title&quot;, titleFont);</span>
+
+    // Small font for text labels
+<span class="nc" id="L74">    BitmapFont smallerFont = new BitmapFont();</span>
+<span class="nc" id="L75">    smallerFont.getData().setScale(1f);</span>
+<span class="nc" id="L76">    skin.add(&quot;small&quot;, smallerFont);</span>
+
+    // Button styles for each stage
+<span class="nc" id="L79">    TextButton.TextButtonStyle buttonStyle = getButtonStyle(skin, font);</span>
+<span class="nc" id="L80">    skin.add(&quot;default&quot;, buttonStyle);</span>
+
+    // Text label style
+<span class="nc" id="L83">    Label.LabelStyle labelStyle = new Label.LabelStyle(smallerFont, Color.WHITE);</span>
+<span class="nc" id="L84">    skin.add(&quot;default&quot;, labelStyle);</span>
+
+    // Text field style
+<span class="nc" id="L87">    TextField.TextFieldStyle textFieldStyle = getDefaultTextFieldStyle(skin, smallerFont);</span>
+<span class="nc" id="L88">    skin.add(&quot;default&quot;, textFieldStyle);</span>
+
+    // Hover style for the text field
+<span class="nc" id="L91">    TextField.TextFieldStyle hoverStyle = getHoverTextFieldStyle(skin, textFieldStyle);</span>
+<span class="nc" id="L92">    skin.add(&quot;hover&quot;, hoverStyle);</span>
+
+    // Window style for username dialog
+<span class="nc" id="L95">    Window.WindowStyle windowStyle = new Window.WindowStyle();</span>
+
+<span class="nc" id="L97">    windowStyle.titleFont = smallerFont;</span>
+<span class="nc" id="L98">    windowStyle.titleFontColor = Color.WHITE;</span>
+
+<span class="nc" id="L100">    windowStyle.background = skin.newDrawable(&quot;white&quot;, Color.DARK_GRAY);</span>
+
+<span class="nc" id="L102">    windowStyle.stageBackground = skin.newDrawable(&quot;white&quot;, new Color(0, 0, 0, 0.6f));</span>
+
+<span class="nc" id="L104">    skin.add(&quot;default&quot;, windowStyle);</span>
+
+<span class="nc" id="L106">    return skin;</span>
+  }
+
+  private static TextButton.TextButtonStyle getButtonStyle(Skin skin, BitmapFont font) {
+<span class="nc" id="L110">    TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();</span>
+<span class="nc" id="L111">    style.up = skin.newDrawable(&quot;white&quot;, Color.DARK_GRAY);</span>
+<span class="nc" id="L112">    style.down = skin.newDrawable(&quot;white&quot;, Color.BLACK);</span>
+<span class="nc" id="L113">    style.over = skin.newDrawable(&quot;white&quot;, Color.GRAY);</span>
+<span class="nc" id="L114">    style.font = font;</span>
+
+<span class="nc" id="L116">    return style;</span>
+  }
+
+  private static TextField.TextFieldStyle getDefaultTextFieldStyle(Skin skin, BitmapFont font) {
+<span class="nc" id="L120">    BaseDrawable cursor = (BaseDrawable) skin.newDrawable(&quot;white&quot;, Color.WHITE);</span>
+<span class="nc" id="L121">    cursor.setMinWidth(2);</span>
+
+<span class="nc" id="L123">    TextField.TextFieldStyle textFieldStyle = new TextField.TextFieldStyle();</span>
+<span class="nc" id="L124">    textFieldStyle.font = font;</span>
+<span class="nc" id="L125">    textFieldStyle.fontColor = Color.WHITE;</span>
+<span class="nc" id="L126">    textFieldStyle.messageFont = font;</span>
+<span class="nc" id="L127">    textFieldStyle.messageFontColor = Color.GRAY; // dim hint text</span>
+<span class="nc" id="L128">    textFieldStyle.background = box(skin, &quot;fieldBox&quot;, Color.GRAY, TEXT_FIELD_FILL);</span>
+<span class="nc" id="L129">    textFieldStyle.focusedBackground = box(skin, &quot;fieldBoxFocused&quot;, Color.WHITE, TEXT_FIELD_FILL);</span>
+<span class="nc" id="L130">    textFieldStyle.cursor = cursor;</span>
+<span class="nc" id="L131">    textFieldStyle.selection = skin.newDrawable(&quot;white&quot;, new Color(1f, 1f, 1f, 0.3f));</span>
+
+<span class="nc" id="L133">    return textFieldStyle;</span>
+  }
+
+  private static TextField.TextFieldStyle getHoverTextFieldStyle(
+      Skin skin, TextField.TextFieldStyle defaultStyle) {
+<span class="nc" id="L138">    TextField.TextFieldStyle hoverStyle = new TextField.TextFieldStyle(defaultStyle);</span>
+<span class="nc" id="L139">    hoverStyle.background = box(skin, &quot;fieldBoxHover&quot;, Color.LIGHT_GRAY, TEXT_FIELD_FILL);</span>
+<span class="nc" id="L140">    skin.add(&quot;hover&quot;, hoverStyle);</span>
+
+<span class="nc" id="L142">    return hoverStyle;</span>
+  }
+
+  /** A box with a solid border and a flat fill, which stretches to any size. */
+  private static Drawable box(Skin skin, String name, Color border, Color fill) {
+<span class="nc" id="L147">    int borderSize = 2; // border thickness in pixels</span>
+
+<span class="nc" id="L149">    Pixmap pixmap = new Pixmap(borderSize * 2 + 1, borderSize * 2 + 1, Pixmap.Format.RGBA8888);</span>
+<span class="nc" id="L150">    pixmap.setColor(border);</span>
+<span class="nc" id="L151">    pixmap.fill();</span>
+<span class="nc" id="L152">    pixmap.setColor(fill);</span>
+<span class="nc" id="L153">    pixmap.fillRectangle(borderSize, borderSize, 1, 1);</span>
+
+<span class="nc" id="L155">    Texture tex = new Texture(pixmap);</span>
+<span class="nc" id="L156">    pixmap.dispose();</span>
+
+<span class="nc" id="L158">    tex.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);</span>
+<span class="nc" id="L159">    skin.add(name, tex); // registered so skin.dispose() cleans it up</span>
+
+<span class="nc" id="L161">    NinePatch patch =</span>
+        new NinePatch(new TextureRegion(tex), borderSize, borderSize, borderSize, borderSize);
+<span class="nc" id="L163">    patch.setPadding(12, 12, 8, 8); // keeps text off the border</span>
+
+<span class="nc" id="L165">    return new NinePatchDrawable(patch);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

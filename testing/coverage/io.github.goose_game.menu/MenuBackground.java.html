@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MenuBackground.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.menu</a> &gt; <span class="el_source">MenuBackground.java</span></div><h1>MenuBackground.java</h1><pre class="source lang-java linenums">package io.github.goose_game.menu;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.utils.Disposable;
+
+/**
+ * Animated parallax background for the main menu.
+ *
+ * &lt;p&gt;Six 320x180 layers are drawn back to front (sky, mountains, hills, trees, and two cloud
+ * layers). Each layer scrolls horizontally at its own speed, in pixels per second, and wraps
+ * seamlessly.
+ *
+ * &lt;p&gt;This class does not own a {@link Batch} or viewport; the caller supplies both when drawing. It
+ * does own its textures, so {@link #dispose()} must be called when it is no longer needed.
+ */
+public class MenuBackground implements Disposable {
+
+  private static final int WIDTH = 320;
+  private static final int HEIGHT = 180;
+
+<span class="nc" id="L23">  private final Texture[] layers = new Texture[6];</span>
+<span class="nc" id="L24">  private final float[] speeds = new float[6];</span>
+<span class="nc" id="L25">  private final float[] offsets = {0, 0, 0, 0, 0, 0};</span>
+
+  /**
+   * Loads the layer textures from {@code assets/main_menu} and sets each layer's scroll speed.
+   *
+   * &lt;p&gt;Must be called after libGDX has started, as it creates textures.
+   */
+<span class="nc" id="L32">  public MenuBackground() {</span>
+    // Sky
+<span class="nc" id="L34">    layers[0] = new Texture(Gdx.files.internal(&quot;main_menu/clear_day_sky.png&quot;));</span>
+<span class="nc" id="L35">    speeds[0] = 0;</span>
+
+    // Mountains
+<span class="nc" id="L38">    layers[1] = new Texture(Gdx.files.internal(&quot;main_menu/clear_day_far.png&quot;));</span>
+<span class="nc" id="L39">    speeds[1] = 3;</span>
+
+    // Hills
+<span class="nc" id="L42">    layers[2] = new Texture(Gdx.files.internal(&quot;main_menu/clear_day_mid.png&quot;));</span>
+<span class="nc" id="L43">    speeds[2] = 6;</span>
+
+    // Trees
+<span class="nc" id="L46">    layers[3] = new Texture(Gdx.files.internal(&quot;main_menu/clear_day_near.png&quot;));</span>
+<span class="nc" id="L47">    speeds[3] = 12;</span>
+
+    // Far clouds
+<span class="nc" id="L50">    layers[4] = new Texture(Gdx.files.internal(&quot;main_menu/clear_day_clouds_far.png&quot;));</span>
+<span class="nc" id="L51">    speeds[4] = 2;</span>
+
+    // Near clouds
+<span class="nc" id="L54">    layers[5] = new Texture(Gdx.files.internal(&quot;main_menu/clear_day_clouds_near.png&quot;));</span>
+<span class="nc" id="L55">    speeds[5] = 4;</span>
+
+    // Set wrap mode for each layer
+<span class="nc bnc" id="L58" title="All 2 branches missed.">    for (Texture t : layers) {</span>
+<span class="nc" id="L59">      t.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.ClampToEdge);</span>
+    }
+<span class="nc" id="L61">  }</span>
+
+  /**
+   * Adjust positioning of each layer in the background art.
+   *
+   * @param delta the time in seconds that has passed since the previous frame
+   */
+  public void update(float delta) {
+<span class="nc bnc" id="L69" title="All 2 branches missed.">    for (int i = 0; i &lt; layers.length; i++) {</span>
+<span class="nc" id="L70">      offsets[i] = (offsets[i] + speeds[i] * delta) % WIDTH;</span>
+    }
+<span class="nc" id="L72">  }</span>
+
+  /**
+   * Draws the background image.
+   *
+   * &lt;p&gt;Note that the caller is responsible for calling {@link Batch#begin()} before, and {@link
+   * Batch#end()} after this method, and for setting the batch's projection matrix.
+   *
+   * @param batch the batch to draw with. The batch instance is shared, so it is not disposed of
+   *     here.
+   */
+  public void draw(Batch batch) {
+<span class="nc bnc" id="L84" title="All 2 branches missed.">    for (int i = 0; i &lt; layers.length; i++) {</span>
+<span class="nc" id="L85">      batch.draw(layers[i], 0, 0, WIDTH, HEIGHT, (int) offsets[i], 0, WIDTH, HEIGHT, false, false);</span>
+    }
+<span class="nc" id="L87">  }</span>
+
+  @Override
+  public void dispose() {
+<span class="nc bnc" id="L91" title="All 2 branches missed.">    for (Texture t : layers) {</span>
+<span class="nc" id="L92">      t.dispose();</span>
+    }
+<span class="nc" id="L94">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

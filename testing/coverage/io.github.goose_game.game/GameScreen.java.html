@@ -1,0 +1,981 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameScreen.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.game</a> &gt; <span class="el_source">GameScreen.java</span></div><h1>GameScreen.java</h1><pre class="source lang-java linenums">package io.github.goose_game.game;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
+import io.github.goose_game.Main;
+import io.github.goose_game.game.items.AchievementTracker;
+import io.github.goose_game.game.items.FoghornItem;
+import io.github.goose_game.game.items.ForceFieldItem;
+import io.github.goose_game.game.items.TeleportItem;
+import io.github.goose_game.mapgen.MapGenerator;
+import io.github.goose_game.mapgen.TileMap;
+import io.github.goose_game.mapgen.TileMapRenderer;
+import io.github.goose_game.mapgen.TileType;
+import io.github.goose_game.state.GameState;
+import io.github.goose_game.state.GameStateManager;
+import io.github.goose_game.utils.DefaultSkin;
+import io.github.goose_game.utils.Node;
+import java.util.ArrayList;
+import java.util.Iterator;
+
+/**
+ * Main gameplay screen, which owns the scene graph (player, enemies, weapons), the world camera,
+ * and the HUD (timer, score, attack warning, health bar), and drives the 5 minute survival round.
+ *
+ * &lt;p&gt;The round is won by surviving until the timer reaches zero, or lost if the player's health
+ * reaches zero. Halfway through the round a large enemy spawns. Win, lose and pause transitions are
+ * delegated to the {@link GameStateManager}.
+ */
+public class GameScreen extends ScreenAdapter {
+
+  // Gameplay values
+  private static final int INVENTORY_SLOT_COUNT = 10;
+  private static final float WORLD_WIDTH = 320f;
+  private static final float WORLD_HEIGHT = 320f;
+  private static final float GAME_DURATION_SECONDS = 5 * 60;
+  private static final float ESCAPE_SCORE = 500; // PLACEHOLDER SCORE VALUE, CHANGE LATER!!
+  private static final float ATTACK_MESSAGE_DURATION_SECONDS = 3f;
+
+  // Framework
+  private final GameStateManager stateManager;
+
+  private final Batch batch;
+  private final TextureAtlas atlas;
+<span class="nc" id="L68">  private final Viewport viewport = new ExtendViewport(WORLD_WIDTH, WORLD_HEIGHT);</span>
+<span class="nc" id="L69">  private final OrthographicCamera camera = new OrthographicCamera();</span>
+
+  // HUD
+<span class="nc" id="L72">  private final Stage hudStage = new Stage(new ScreenViewport());</span>
+
+  private final Label timerLabel;
+  private final Label scoreBoostLabel;
+  private final Label scoreLabel;
+  private final Label seedsLabel;
+  private final Label swingLabel;
+  private final Label eventsLabel;
+  private final Label freezeLabel;
+  private final Label attackTitle;
+  private final Label attackLabel;
+  private final Label lectureLabel;
+<span class="nc" id="L84">  private final Image[] inventorySlotImages = new Image[INVENTORY_SLOT_COUNT];</span>
+<span class="nc" id="L85">  private final Texture[] inventoryTextures = new Texture[INVENTORY_SLOT_COUNT];</span>
+<span class="nc" id="L86">  private final Table[] inventorySlots = new Table[INVENTORY_SLOT_COUNT];</span>
+<span class="nc" id="L87">  private final Label[] inventoryQuantityLabels = new Label[INVENTORY_SLOT_COUNT];</span>
+<span class="nc" id="L88">  private final Label[] inventoryPositionLabels = new Label[INVENTORY_SLOT_COUNT];</span>
+<span class="nc" id="L89">  private float scoreBoostLabelCounter = 0f;</span>
+<span class="nc" id="L90">  private boolean isScoreBoostLabel = false;</span>
+<span class="nc" id="L91">  private boolean firstBuilding = true;</span>
+
+<span class="nc" id="L93">  private final ArrayList&lt;ScorePopup&gt; scorePopups = new ArrayList&lt;&gt;();</span>
+
+  // Scene &amp; Rendering
+  private final Skin skin;
+<span class="nc" id="L97">  private final Node root = new Node(0, 0, 0, 0);</span>
+
+  private final TileMap map;
+  private final TileMapRenderer renderer;
+
+  private final Texture seedTexture;
+  private final SeedWeapon seedWeapon;
+  private final Animation&lt;Sprite&gt; stickAttackTexture;
+  Player player;
+
+  // Game state
+  private EnemyManager enemyManager;
+  private boolean largeEnemySpawned;
+<span class="nc" id="L110">  private boolean towerDefenceEventSpawned = false;</span>
+<span class="nc" id="L111">  private boolean towerDefenceXpAwarded = false;</span>
+<span class="nc" id="L112">  private boolean showAttackLabel = true;</span>
+<span class="nc" id="L113">  private float remainingTime = GAME_DURATION_SECONDS;</span>
+<span class="nc" id="L114">  private float attackMessageTime = ATTACK_MESSAGE_DURATION_SECONDS;</span>
+  private float scoreRemainder;
+<span class="nc" id="L116">  private int score = 0;</span>
+  private int displayedSwingCount;
+  private int eventsEncountered;
+  private int displayedEventsEncountered;
+<span class="nc" id="L120">  private int displayedSeconds = -1;</span>
+<span class="nc" id="L121">  private Inventory playerInventory = new Inventory();</span>
+<span class="nc" id="L122">  private boolean keyStandVisited = false;</span>
+<span class="nc" id="L123">  private final AchievementTracker achievements = new AchievementTracker();</span>
+  private final Label achievementLabel;
+<span class="nc" id="L125">  private float achievementTime = 0f;</span>
+
+  // Debug
+  private boolean showEntityBounds;
+<span class="nc" id="L129">  private final ShapeRenderer debugShapeRenderer = new ShapeRenderer();</span>
+
+  /**
+   * Creates the game screen, builds the HUD, and sets up the player, enemy manager and weapon.
+   *
+   * @param game application instance providing the shared sprite batch
+   * @param stateManager the current {@link GameStateManager} instance
+   * @param map the generated map of the game
+   */
+<span class="nc" id="L138">  public GameScreen(Main game, GameStateManager stateManager, TileMap map) {</span>
+<span class="nc" id="L139">    this.stateManager = stateManager;</span>
+<span class="nc" id="L140">    this.batch = game.getBatch();</span>
+<span class="nc" id="L141">    this.atlas = new TextureAtlas(Gdx.files.internal(&quot;spritesheet.atlas&quot;));</span>
+<span class="nc" id="L142">    this.seedTexture = new Texture(Gdx.files.internal(&quot;seeds.png&quot;));</span>
+<span class="nc" id="L143">    this.seedTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);</span>
+<span class="nc" id="L144">    this.skin = DefaultSkin.getSkin();</span>
+
+    // Initialise HUD elements
+<span class="nc" id="L147">    timerLabel = new Label(&quot;&quot;, new Label.LabelStyle(skin.getFont(&quot;title&quot;), Color.WHITE));</span>
+<span class="nc" id="L148">    scoreBoostLabel = new Label(&quot;&quot;, new Label.LabelStyle(skin.getFont(&quot;default&quot;), Color.WHITE));</span>
+<span class="nc" id="L149">    scoreLabel =</span>
+        new Label(
+<span class="nc" id="L151">            &quot;Score: 0/&quot; + ESCAPE_SCORE, new Label.LabelStyle(skin.getFont(&quot;default&quot;), Color.WHITE));</span>
+<span class="nc" id="L152">    seedsLabel = new Label(&quot;Seeds: 0&quot;, new Label.LabelStyle(skin.getFont(&quot;default&quot;), Color.WHITE));</span>
+<span class="nc" id="L153">    seedsLabel.setVisible(false);</span>
+<span class="nc" id="L154">    swingLabel =</span>
+<span class="nc" id="L155">        new Label(&quot;Baguette Swipes: 0&quot;, new Label.LabelStyle(skin.getFont(&quot;default&quot;), Color.WHITE));</span>
+<span class="nc" id="L156">    eventsLabel =</span>
+        new Label(
+<span class="nc" id="L158">            &quot;Events Encountered: 0/5&quot;, new Label.LabelStyle(skin.getFont(&quot;default&quot;), Color.WHITE));</span>
+<span class="nc" id="L159">    freezeLabel =</span>
+        new Label(
+            &quot;Freeze Rays: 0   (Left to activate, F to use)&quot;,
+<span class="nc" id="L162">            new Label.LabelStyle(skin.getFont(&quot;default&quot;), Color.WHITE));</span>
+<span class="nc" id="L163">    freezeLabel.setVisible(false);</span>
+<span class="nc" id="L164">    attackTitle =</span>
+        new Label(
+            &quot;Escape the university campus!&quot;,
+<span class="nc" id="L167">            new Label.LabelStyle(skin.getFont(&quot;title&quot;), Color.WHITE));</span>
+<span class="nc" id="L168">    attackTitle.setAlignment(Align.center);</span>
+<span class="nc" id="L169">    attackLabel =</span>
+        new Label(
+            &quot;Press 1 to equip your baguette or 2 to equip seeds. &quot;
+                + &quot;press left click to use your equipped item!&quot;
+                + &quot;Earn enough points and reach the bus stop to escape!&quot;,
+<span class="nc" id="L174">            new Label.LabelStyle(skin.getFont(&quot;default&quot;), Color.WHITE));</span>
+<span class="nc" id="L175">    attackLabel.setWrap(true);</span>
+<span class="nc" id="L176">    attackLabel.setAlignment(Align.center);</span>
+
+<span class="nc" id="L178">    Table timerTable = new Table();</span>
+<span class="nc" id="L179">    timerTable.setFillParent(true);</span>
+<span class="nc" id="L180">    timerTable.top();</span>
+<span class="nc" id="L181">    timerTable.add(timerLabel).padTop(12);</span>
+<span class="nc" id="L182">    hudStage.addActor(timerTable);</span>
+
+<span class="nc" id="L184">    Table scoreBoostTable = new Table();</span>
+<span class="nc" id="L185">    scoreBoostTable.setFillParent(true);</span>
+<span class="nc" id="L186">    scoreBoostTable.top();</span>
+<span class="nc" id="L187">    scoreBoostTable.add(scoreBoostLabel).padTop(100);</span>
+<span class="nc" id="L188">    hudStage.addActor(scoreBoostTable);</span>
+
+    // Achievement notification
+<span class="nc" id="L191">    achievementLabel = new Label(&quot;&quot;, new Label.LabelStyle(skin.getFont(&quot;default&quot;), Color.GOLD));</span>
+
+<span class="nc" id="L193">    Table achievementTable = new Table();</span>
+<span class="nc" id="L194">    achievementTable.setFillParent(true);</span>
+<span class="nc" id="L195">    achievementTable.top();</span>
+
+<span class="nc" id="L197">    achievementTable.add(achievementLabel).padTop(145);</span>
+
+<span class="nc" id="L199">    hudStage.addActor(achievementTable);</span>
+
+<span class="nc" id="L201">    Table scoreTable = new Table();</span>
+<span class="nc" id="L202">    scoreTable.setFillParent(true);</span>
+<span class="nc" id="L203">    scoreTable.top().left();</span>
+<span class="nc" id="L204">    scoreTable.add(scoreLabel).padTop(12).padLeft(12);</span>
+<span class="nc" id="L205">    hudStage.addActor(scoreTable);</span>
+
+<span class="nc" id="L207">    Table seedsTable = new Table();</span>
+<span class="nc" id="L208">    seedsTable.setFillParent(true);</span>
+<span class="nc" id="L209">    seedsTable.bottom().left();</span>
+<span class="nc" id="L210">    seedsTable.add(seedsLabel).padBottom(64).padLeft(12);</span>
+<span class="nc" id="L211">    hudStage.addActor(seedsTable);</span>
+
+<span class="nc" id="L213">    Table swingTable = new Table();</span>
+<span class="nc" id="L214">    swingTable.setFillParent(true);</span>
+<span class="nc" id="L215">    swingTable.top().left();</span>
+<span class="nc" id="L216">    swingTable.add(swingLabel).padTop(50).padLeft(12).row();</span>
+<span class="nc" id="L217">    hudStage.addActor(swingTable);</span>
+
+<span class="nc" id="L219">    Table eventsTable = new Table();</span>
+<span class="nc" id="L220">    eventsTable.setFillParent(true);</span>
+<span class="nc" id="L221">    eventsTable.top().left();</span>
+<span class="nc" id="L222">    eventsTable.add(eventsLabel).padTop(88).padLeft(12).row();</span>
+<span class="nc" id="L223">    hudStage.addActor(eventsTable);</span>
+
+<span class="nc" id="L225">    Table freezeTable = new Table();</span>
+<span class="nc" id="L226">    freezeTable.setFillParent(true);</span>
+<span class="nc" id="L227">    freezeTable.top().left();</span>
+<span class="nc" id="L228">    freezeTable.add(freezeLabel).padTop(126).padLeft(12).row();</span>
+<span class="nc" id="L229">    hudStage.addActor(freezeTable);</span>
+
+<span class="nc" id="L231">    Table attackTable = new Table();</span>
+<span class="nc" id="L232">    attackTable.setFillParent(true);</span>
+<span class="nc" id="L233">    attackTable.center();</span>
+<span class="nc" id="L234">    attackTable.add(attackTitle).width(500).padLeft(12).padRight(12).padBottom(16).row();</span>
+<span class="nc" id="L235">    attackTable.add(attackLabel).width(500).padLeft(12).padRight(12).row();</span>
+<span class="nc" id="L236">    hudStage.addActor(attackTable);</span>
+<span class="nc" id="L237">    lectureLabel = new Label(&quot;&quot;, new Label.LabelStyle(skin.getFont(&quot;default&quot;), Color.WHITE));</span>
+
+<span class="nc" id="L239">    lectureLabel.setAlignment(Align.center);</span>
+<span class="nc" id="L240">    lectureLabel.setWrap(true);</span>
+<span class="nc" id="L241">    lectureLabel.setVisible(false);</span>
+
+<span class="nc" id="L243">    Table lectureTable = new Table();</span>
+<span class="nc" id="L244">    lectureTable.setFillParent(true);</span>
+<span class="nc" id="L245">    lectureTable.center();</span>
+
+<span class="nc" id="L247">    lectureTable.add(lectureLabel).width(500).padBottom(100);</span>
+
+<span class="nc" id="L249">    hudStage.addActor(lectureTable);</span>
+
+    // Inventory Bar
+<span class="nc" id="L252">    Table inventoryLayout = new Table();</span>
+<span class="nc" id="L253">    inventoryLayout.setFillParent(true);</span>
+<span class="nc" id="L254">    inventoryLayout.bottom();</span>
+
+<span class="nc" id="L256">    Table inventoryBar = new Table();</span>
+<span class="nc" id="L257">    inventoryBar.setBackground(skin.newDrawable(&quot;white&quot;, new Color(0f, 0f, 0f, 0.8f)));</span>
+<span class="nc" id="L258">    inventoryBar.pad(6);</span>
+
+    // Set up the template of the inventory bar.
+
+<span class="nc bnc" id="L262" title="All 2 branches missed.">    for (int i = 0; i &lt; INVENTORY_SLOT_COUNT; i++) {</span>
+<span class="nc" id="L263">      Table slot = new Table();</span>
+<span class="nc" id="L264">      slot.setBackground(skin.newDrawable(&quot;white&quot;, Color.GRAY));</span>
+<span class="nc" id="L265">      inventorySlots[i] = slot;</span>
+
+<span class="nc" id="L267">      Table emptySlot = new Table();</span>
+<span class="nc" id="L268">      emptySlot.setBackground(skin.newDrawable(&quot;white&quot;, Color.DARK_GRAY));</span>
+<span class="nc" id="L269">      Image itemImage = new Image();</span>
+<span class="nc" id="L270">      itemImage.setVisible(false);</span>
+<span class="nc" id="L271">      inventorySlotImages[i] = itemImage;</span>
+
+<span class="nc" id="L273">      Label quantityLabel = new Label(&quot;&quot;, new Label.LabelStyle(skin.getFont(&quot;small&quot;), Color.WHITE));</span>
+<span class="nc" id="L274">      quantityLabel.setAlignment(Align.center);</span>
+<span class="nc" id="L275">      quantityLabel.setVisible(false);</span>
+
+<span class="nc" id="L277">      inventoryQuantityLabels[i] = quantityLabel;</span>
+
+      Label slotLabel;
+
+      // Add corresponding number to the inventory slot.
+
+<span class="nc bnc" id="L283" title="All 2 branches missed.">      if (i == 9) {</span>
+<span class="nc" id="L284">        slotLabel = new Label(&quot;0&quot;, new Label.LabelStyle(skin.getFont(&quot;small&quot;), Color.WHITE));</span>
+      } else {
+<span class="nc" id="L286">        slotLabel =</span>
+            new Label(
+<span class="nc" id="L288">                String.valueOf(i + 1), new Label.LabelStyle(skin.getFont(&quot;small&quot;), Color.WHITE));</span>
+<span class="nc" id="L289">        slotLabel.setAlignment(Align.center);</span>
+<span class="nc" id="L290">        slotLabel.setVisible(true);</span>
+      }
+
+<span class="nc" id="L293">      inventoryPositionLabels[i] = slotLabel;</span>
+
+<span class="nc" id="L295">      emptySlot.add(itemImage).size(34, 34).pad(2);</span>
+<span class="nc" id="L296">      emptySlot.row();</span>
+<span class="nc" id="L297">      emptySlot.add(quantityLabel).height(14).center().padBottom(2);</span>
+      // Main slot
+<span class="nc" id="L299">      slot.add(emptySlot).size(38, 54).pad(2);</span>
+
+      // Container for slot + position label
+<span class="nc" id="L302">      Table slotContainer = new Table();</span>
+<span class="nc" id="L303">      slotContainer.add(slot).size(42, 58).row();</span>
+<span class="nc" id="L304">      slotContainer.add(slotLabel).height(16).center();</span>
+
+      // Add container to inventory bar
+<span class="nc" id="L307">      inventoryBar.add(slotContainer).size(42, 74).pad(2);</span>
+    }
+
+<span class="nc" id="L310">    inventoryLayout.add(inventoryBar).padBottom(10);</span>
+<span class="nc" id="L311">    hudStage.addActor(inventoryLayout);</span>
+
+    // Render map
+<span class="nc" id="L314">    this.map = map;</span>
+<span class="nc" id="L315">    this.renderer = new TileMapRenderer(this.map, stateManager);</span>
+
+    // styling 2d image textures to look sharp and not blurry.
+
+<span class="nc bnc" id="L319" title="All 2 branches missed.">    for (Texture texture : atlas.getTextures()) {</span>
+<span class="nc" id="L320">      texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);</span>
+<span class="nc" id="L321">    }</span>
+
+    // creates the animation texture for the baguette swipe.
+
+<span class="nc" id="L325">    this.stickAttackTexture =</span>
+<span class="nc" id="L326">        new Animation&lt;&gt;(1, atlas.createSprites(&quot;sheet_6_katana_slash&quot;), Animation.PlayMode.NORMAL);</span>
+
+<span class="nc" id="L328">    float spawnX = map.getSpawnPosition().x;</span>
+<span class="nc" id="L329">    float spawnY = map.getSpawnPosition().y;</span>
+
+    // creates the player object and spawns it.
+
+<span class="nc" id="L333">    this.root.addChild(</span>
+        &quot;player&quot;, new Player(spawnX, spawnY, 16, 20, atlas, map, 64, 200, camera, playerInventory));
+
+    // adds the baguette swipe animation to the player.
+
+<span class="nc" id="L338">    this.root</span>
+<span class="nc" id="L339">        .get_child(&quot;player&quot;)</span>
+<span class="nc" id="L340">        .addChild(</span>
+            &quot;weapon_test&quot;, new Weapon(0, 0, 32, 32, stickAttackTexture, atlas, 1, 20, 5, 120));
+
+<span class="nc" id="L343">    this.seedWeapon = new SeedWeapon(new Sprite(seedTexture), map);</span>
+<span class="nc" id="L344">    this.root.get_child(&quot;player&quot;).addChild(&quot;seed_weapon&quot;, seedWeapon);</span>
+
+    // Spawn enemies
+<span class="nc" id="L347">    enemyManager =</span>
+        new EnemyManager(
+<span class="nc" id="L349">            atlas, (Player) this.root.get_child(&quot;player&quot;), map, this::onEnemyDispersed);</span>
+<span class="nc" id="L350">    this.root.addChild(&quot;enemyManager&quot;, enemyManager);</span>
+
+    // Initialise camera
+<span class="nc" id="L353">    viewport.setCamera(camera);</span>
+<span class="nc" id="L354">    camera.position.set(spawnX, spawnY, 0);</span>
+<span class="nc" id="L355">  }</span>
+
+  @Override
+  public void resize(int width, int height) {
+<span class="nc" id="L359">    viewport.update(width, height, false);</span>
+<span class="nc" id="L360">    hudStage.getViewport().update(width, height, true);</span>
+<span class="nc" id="L361">  }</span>
+
+  @Override
+  public void render(float delta) {
+<span class="nc" id="L365">    ScreenUtils.clear(0, 0, 0.1f, 1);</span>
+<span class="nc" id="L366">    update(delta);</span>
+
+    // Keep the camera within the map and bush border
+<span class="nc" id="L369">    float border = MapGenerator.TILE_SIZE * 2;</span>
+
+<span class="nc" id="L371">    float halfWidth = camera.viewportWidth / 2;</span>
+<span class="nc" id="L372">    float halfHeight = camera.viewportHeight / 2;</span>
+
+<span class="nc" id="L374">    float mapSize = MapGenerator.MAP_SIZE;</span>
+
+<span class="nc" id="L376">    camera.position.x =</span>
+<span class="nc" id="L377">        MathUtils.clamp(camera.position.x, halfWidth - border, mapSize - halfWidth + border);</span>
+
+<span class="nc" id="L379">    camera.position.y =</span>
+<span class="nc" id="L380">        MathUtils.clamp(camera.position.y, halfHeight - border, mapSize - halfHeight + border);</span>
+
+<span class="nc" id="L382">    viewport.apply();</span>
+<span class="nc" id="L383">    batch.setProjectionMatrix(viewport.getCamera().combined);</span>
+<span class="nc" id="L384">    batch.begin();</span>
+<span class="nc" id="L385">    renderer.render(batch, camera);</span>
+<span class="nc" id="L386">    root.draw(batch);</span>
+
+<span class="nc" id="L388">    drawScorePopups();</span>
+
+<span class="nc" id="L390">    batch.end();</span>
+
+<span class="nc bnc" id="L392" title="All 2 branches missed.">    if (showEntityBounds) {</span>
+<span class="nc" id="L393">      debugShapeRenderer.setProjectionMatrix(camera.combined);</span>
+<span class="nc" id="L394">      debugShapeRenderer.begin(ShapeRenderer.ShapeType.Line);</span>
+<span class="nc" id="L395">      debugShapeRenderer.setColor(Color.GREEN);</span>
+<span class="nc" id="L396">      root.drawDebugBounds(debugShapeRenderer);</span>
+<span class="nc" id="L397">      debugShapeRenderer.end();</span>
+    }
+
+<span class="nc" id="L400">    drawPlayerHealthBar();</span>
+
+    // Draw the items that can be picked up on the screen from playerInventory
+
+<span class="nc" id="L404">    hudStage.act(delta);</span>
+<span class="nc" id="L405">    seedsLabel.setText(&quot;Seeds: &quot; + seedWeapon.getAmmo());</span>
+<span class="nc" id="L406">    hudStage.draw();</span>
+<span class="nc" id="L407">  }</span>
+
+  /**
+   * Retrieves the counter/quantity left for a given item.
+   *
+   * @param slot the item to retrieve the quantity of.
+   * @return a string representation of the quantity to display in the item's slot.
+   */
+  private String getInventoryQuantity(int slot) {
+<span class="nc" id="L416">    Player player = (Player) root.get_child(&quot;player&quot;);</span>
+
+<span class="nc bnc" id="L418" title="All 11 branches missed.">    return switch (slot) {</span>
+<span class="nc" id="L419">      case 0 -&gt; &quot;-&quot;;</span>
+<span class="nc" id="L420">      case 1 -&gt; String.valueOf(seedWeapon.getAmmo());</span>
+      case 2 -&gt;
+<span class="nc" id="L422">          String.valueOf(</span>
+<span class="nc" id="L423">              ((FoghornItem) playerInventory.getPlayerInventory()[2]).getActivationLeft());</span>
+      case 3 -&gt;
+<span class="nc" id="L425">          String.valueOf(</span>
+<span class="nc" id="L426">              ((TeleportItem) playerInventory.getPlayerInventory()[3]).getActivationLeft());</span>
+      case 4 -&gt;
+<span class="nc" id="L428">          String.valueOf(</span>
+<span class="nc" id="L429">              ((ForceFieldItem) playerInventory.getPlayerInventory()[4]).getActivationLeft());</span>
+<span class="nc" id="L430">      case 5 -&gt; String.valueOf(enemyManager.getFreezeRayCounter());</span>
+<span class="nc" id="L431">      case 6 -&gt; String.valueOf(player.getBoatCounter());</span>
+<span class="nc" id="L432">      case 7 -&gt; String.valueOf(player.getKeyCardCounter());</span>
+<span class="nc" id="L433">      case 8 -&gt; &quot;1&quot;;</span>
+<span class="nc" id="L434">      case 9 -&gt; String.valueOf(player.getKeysCounter());</span>
+<span class="nc" id="L435">      default -&gt; &quot;&quot;;</span>
+    };
+  }
+
+  /**
+   * Updates the inventory bar to show which items are currently in the inventory, and the quantity
+   * of each item in the inventory.
+   */
+  void updateInventoryBar() {
+<span class="nc" id="L444">    var items = playerInventory.getPlayerInventory();</span>
+
+<span class="nc bnc" id="L446" title="All 2 branches missed.">    for (int i = 0; i &lt; INVENTORY_SLOT_COUNT; i++) {</span>
+<span class="nc" id="L447">      var item = items[i];</span>
+<span class="nc" id="L448">      Image image = inventorySlotImages[i];</span>
+<span class="nc" id="L449">      Label quantityLabel = inventoryQuantityLabels[i];</span>
+
+      // display the item icon if there is an item in that slot, otherwise hide the
+      // image
+<span class="nc bnc" id="L453" title="All 2 branches missed.">      if (item.getInventoryState()) {</span>
+<span class="nc bnc" id="L454" title="All 2 branches missed.">        if (inventoryTextures[i] == null) {</span>
+<span class="nc" id="L455">          inventoryTextures[i] = new Texture(Gdx.files.internal(item.getFilePath()));</span>
+
+<span class="nc" id="L457">          image.setDrawable(new TextureRegionDrawable(new TextureRegion(inventoryTextures[i])));</span>
+        }
+<span class="nc" id="L459">        image.setVisible(true);</span>
+<span class="nc" id="L460">        quantityLabel.setText(getInventoryQuantity(i));</span>
+
+<span class="nc" id="L462">        quantityLabel.setVisible(true);</span>
+      } else {
+<span class="nc" id="L464">        image.setVisible(false);</span>
+<span class="nc" id="L465">        quantityLabel.setVisible(false);</span>
+      }
+
+      // highlight the selected slot
+<span class="nc bnc" id="L469" title="All 2 branches missed.">      if (i == playerInventory.getSelectedSlot()) {</span>
+<span class="nc" id="L470">        inventorySlots[i].setBackground(skin.newDrawable(&quot;white&quot;, Color.GOLD));</span>
+      } else {
+<span class="nc" id="L472">        inventorySlots[i].setBackground(skin.newDrawable(&quot;white&quot;, Color.GRAY));</span>
+      }
+    }
+<span class="nc" id="L475">  }</span>
+
+  /** Draws a health bar beneath the player in world space. */
+  private void drawPlayerHealthBar() {
+<span class="nc" id="L479">    Player player = (Player) root.get_child(&quot;player&quot;);</span>
+<span class="nc" id="L480">    float width = 24f;</span>
+<span class="nc" id="L481">    float height = 3f;</span>
+<span class="nc" id="L482">    float x = player.position.x - width / 2;</span>
+<span class="nc" id="L483">    float y = player.position.y - 14f;</span>
+
+<span class="nc" id="L485">    debugShapeRenderer.setProjectionMatrix(camera.combined);</span>
+<span class="nc" id="L486">    debugShapeRenderer.begin(ShapeRenderer.ShapeType.Filled);</span>
+<span class="nc" id="L487">    debugShapeRenderer.setColor(Color.DARK_GRAY);</span>
+<span class="nc" id="L488">    debugShapeRenderer.rect(x, y, width, height);</span>
+<span class="nc" id="L489">    debugShapeRenderer.setColor(Color.GREEN);</span>
+<span class="nc" id="L490">    debugShapeRenderer.rect(x, y, width * player.getHealth() / player.getMaxHealth(), height);</span>
+<span class="nc" id="L491">    debugShapeRenderer.end();</span>
+<span class="nc" id="L492">  }</span>
+
+  /** Draws score popups, flashing them on and off while they are active. */
+  private void drawScorePopups() {
+<span class="nc bnc" id="L496" title="All 2 branches missed.">    for (ScorePopup popup : scorePopups) {</span>
+<span class="nc" id="L497">      float elapsed = 0.5f - popup.timeRemaining;</span>
+<span class="nc bnc" id="L498" title="All 2 branches missed.">      if (((int) (elapsed / 0.1f)) % 2 == 0) {</span>
+<span class="nc" id="L499">        skin.getFont(&quot;small&quot;).draw(batch, popup.text, popup.x, popup.y + 18);</span>
+      }
+<span class="nc" id="L501">    }</span>
+<span class="nc" id="L502">  }</span>
+
+  /**
+   * Awards the enemies dispersal score and spawns a score popup at its position.
+   *
+   * @param enemy the enemy that was dispersed
+   */
+  private void onEnemyDispersed(Enemy enemy) {
+<span class="nc" id="L510">    int points = enemy.getDispersalScore();</span>
+<span class="nc" id="L511">    enemyManager.incrementGeeseDispersed();</span>
+<span class="nc" id="L512">    score += points;</span>
+<span class="nc bnc" id="L513" title="All 2 branches missed.">    if (points == 50) {</span>
+<span class="nc" id="L514">      updateScoreBoostLabel(points, 2);</span>
+    }
+<span class="nc" id="L516">    updateScoreLabel();</span>
+<span class="nc" id="L517">    scorePopups.add(new ScorePopup(&quot;+&quot; + points, enemy.position.x, enemy.position.y));</span>
+<span class="nc" id="L518">  }</span>
+
+  /**
+   * Awards one point per second survived.
+   *
+   * @param delta time elapsed since the last frame, in seconds
+   */
+  private void updateScore(float delta) {
+<span class="nc" id="L526">    scoreRemainder += delta;</span>
+<span class="nc" id="L527">    int earnedPoints = (int) scoreRemainder;</span>
+<span class="nc" id="L528">    Player player = (Player) root.get_child(&quot;player&quot;);</span>
+<span class="nc bnc" id="L529" title="All 2 branches missed.">    if (earnedPoints &gt; 0) {</span>
+<span class="nc" id="L530">      score += earnedPoints;</span>
+
+      // If there is a pending score from the building event add this to the main score.
+<span class="nc" id="L533">      score += player.getBuildingEventScore();</span>
+<span class="nc bnc" id="L534" title="All 2 branches missed.">      if (player.getBuildingEventScore() != 0) {</span>
+
+        // Ensure eventsEncountered only increases once for the building event.
+<span class="nc bnc" id="L537" title="All 2 branches missed.">        if (firstBuilding) {</span>
+<span class="nc" id="L538">          eventsEncountered++;</span>
+<span class="nc" id="L539">          firstBuilding = false;</span>
+        }
+
+        // Inform the user that their score has been changed due to the event.
+<span class="nc" id="L543">        updateScoreBoostLabel(player.getBuildingEventScore(), 3);</span>
+      }
+
+      // Ensure the minus score doesn't take the players score below 0.
+<span class="nc" id="L547">      score = Math.max(score, 0);</span>
+<span class="nc" id="L548">      player.setBuildingEventScore(0);</span>
+<span class="nc" id="L549">      updateScoreLabel();</span>
+<span class="nc" id="L550">      scoreRemainder -= earnedPoints;</span>
+<span class="nc" id="L551">      updateScoreLabel();</span>
+    }
+<span class="nc" id="L553">  }</span>
+
+  /** Refreshes the score label text. */
+  private void updateScoreLabel() {
+<span class="nc" id="L557">    scoreLabel.setText(</span>
+        &quot;Score: &quot;
+            + score
+            + &quot; / &quot;
+            + ESCAPE_SCORE); // player knows how many points they need to escape
+<span class="nc" id="L562">  }</span>
+
+  /**
+   * Inform the user of a change in their score based on the given event.
+   *
+   * @param score the change in score caused by the event.
+   * @param event a number to identify which event has been triggered.
+   */
+  private void updateScoreBoostLabel(int score, int event) {
+<span class="nc bnc" id="L571" title="All 2 branches missed.">    if (event == 1) {</span>
+<span class="nc" id="L572">      scoreBoostLabel.setText(&quot;Snack Stand Defended: +&quot; + score);</span>
+    }
+
+<span class="nc bnc" id="L575" title="All 2 branches missed.">    if (event == 2) {</span>
+<span class="nc" id="L576">      scoreBoostLabel.setText(&quot;Large Goose Dispersed: +&quot; + score);</span>
+    }
+
+<span class="nc bnc" id="L579" title="All 2 branches missed.">    if (event == 3) {</span>
+<span class="nc bnc" id="L580" title="All 2 branches missed.">      if (score == 50) {</span>
+<span class="nc" id="L581">        scoreBoostLabel.setText(&quot;Building entered safely: +&quot; + score);</span>
+      } else {
+<span class="nc" id="L583">        scoreBoostLabel.setText(&quot;You are stuck:&quot; + score);</span>
+      }
+    }
+
+<span class="nc bnc" id="L587" title="All 2 branches missed.">    if (event == 4) {</span>
+<span class="nc" id="L588">      scoreBoostLabel.setText(&quot;Key Used: +&quot; + score);</span>
+<span class="nc" id="L589">      System.out.println(&quot;key event&quot;);</span>
+    }
+
+<span class="nc bnc" id="L592" title="All 2 branches missed.">    if (event == 5) {</span>
+<span class="nc" id="L593">      scoreBoostLabel.setText(&quot;Golden Goose Triggered: +&quot; + score);</span>
+    }
+
+    // trigger the score boost label to be shown for 2 seconds.
+<span class="nc" id="L597">    scoreBoostLabelCounter = 2f;</span>
+<span class="nc" id="L598">    isScoreBoostLabel = true;</span>
+<span class="nc" id="L599">  }</span>
+
+  /**
+   * Ticks down popup lifetimes and removes expired ones.
+   *
+   * @param delta time elapsed since the last frame, in seconds
+   */
+  private void updateScorePopups(float delta) {
+<span class="nc" id="L607">    Iterator&lt;ScorePopup&gt; iterator = scorePopups.iterator();</span>
+<span class="nc bnc" id="L608" title="All 2 branches missed.">    while (iterator.hasNext()) {</span>
+<span class="nc" id="L609">      ScorePopup popup = iterator.next();</span>
+<span class="nc" id="L610">      popup.timeRemaining -= delta;</span>
+<span class="nc bnc" id="L611" title="All 2 branches missed.">      if (popup.timeRemaining &lt;= 0) {</span>
+<span class="nc" id="L612">        iterator.remove();</span>
+      }
+<span class="nc" id="L614">    }</span>
+<span class="nc" id="L615">  }</span>
+
+  /**
+   * Advances the game by one frame
+   *
+   * &lt;p&gt;Handles the debug toggle and pause key, updates the timer, score, the large enemy event,
+   * scene nodes, win/lose checks and the camera.
+   *
+   * @param delta time elapsed since the last frame, in seconds
+   */
+  private void update(float delta) {
+
+    // if there is a score boost being displayed, tick down the counter each frame.
+<span class="nc bnc" id="L628" title="All 2 branches missed.">    if (isScoreBoostLabel) {</span>
+<span class="nc bnc" id="L629" title="All 2 branches missed.">      if (scoreBoostLabelCounter &gt; 0) {</span>
+<span class="nc" id="L630">        scoreBoostLabelCounter -= delta;</span>
+      } else {
+<span class="nc" id="L632">        isScoreBoostLabel = false;</span>
+<span class="nc" id="L633">        scoreBoostLabel.setText(&quot;&quot;);</span>
+      }
+    }
+
+<span class="nc" id="L637">    Player player = (Player) root.get_child(&quot;player&quot;);</span>
+
+<span class="nc bnc" id="L639" title="All 2 branches missed.">    if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) {</span>
+<span class="nc bnc" id="L640" title="All 2 branches missed.">      showEntityBounds = !showEntityBounds;</span>
+    }
+
+    // For each number key 1 - 0, when it's pressed activate the relevant item
+
+    // Updates which should only take place while game is in action should be placed
+    // within this if statement:
+<span class="nc bnc" id="L647" title="All 2 branches missed.">    if (stateManager.getGameState() == GameState.GAME</span>
+<span class="nc bnc" id="L648" title="All 2 branches missed.">        || stateManager.getGameState() == GameState.TOWER_DEFENCE) {</span>
+<span class="nc" id="L649">      freezeLabel.setText(&quot;Freeze Rays: &quot; + enemyManager.getFreezeRayCounter());</span>
+<span class="nc bnc" id="L650" title="All 2 branches missed.">      if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {</span>
+<span class="nc" id="L651">        stateManager.pause(this);</span>
+      }
+
+<span class="nc" id="L654">      updateSelectedSlot();</span>
+
+<span class="nc" id="L656">      updateScore(Math.min(delta, remainingTime));</span>
+<span class="nc" id="L657">      updateScorePopups(delta);</span>
+<span class="nc" id="L658">      remainingTime = Math.max(0, remainingTime - delta);</span>
+<span class="nc" id="L659">      updateTimerLabel();</span>
+<span class="nc" id="L660">      updateAttackMessage(delta);</span>
+
+      // Halfway through the game; trigger large goose attack event
+<span class="nc bnc" id="L663" title="All 4 branches missed.">      if (remainingTime &lt;= GAME_DURATION_SECONDS / 2 &amp;&amp; !largeEnemySpawned) {</span>
+<span class="nc" id="L664">        largeEnemySpawned = true;</span>
+<span class="nc" id="L665">        enemyManager.spawnLargeEnemy();</span>
+<span class="nc" id="L666">        eventsEncountered++;</span>
+<span class="nc" id="L667">        attackMessageTime = ATTACK_MESSAGE_DURATION_SECONDS;</span>
+<span class="nc" id="L668">        attackTitle.setText(&quot;Large Goose Attack!&quot;);</span>
+<span class="nc" id="L669">        attackTitle.setVisible(true);</span>
+<span class="nc" id="L670">        showAttackLabel = false;</span>
+      }
+
+      // If the tower defence event has been triggered, initiate it
+<span class="nc bnc" id="L674" title="All 4 branches missed.">      if (stateManager.getGameState() == GameState.TOWER_DEFENCE &amp;&amp; !towerDefenceEventSpawned) {</span>
+<span class="nc" id="L675">        enemyManager.spawnTowerAttackGeese();</span>
+<span class="nc" id="L676">        eventsEncountered++;</span>
+<span class="nc" id="L677">        attackMessageTime = ATTACK_MESSAGE_DURATION_SECONDS;</span>
+<span class="nc" id="L678">        attackTitle.setText(&quot;Defend the base!&quot;);</span>
+<span class="nc" id="L679">        attackLabel.setText(&quot;Defend the snack stand against the swarm of angry geese&quot;);</span>
+<span class="nc" id="L680">        attackTitle.setVisible(true);</span>
+<span class="nc" id="L681">        attackLabel.setVisible(true);</span>
+<span class="nc" id="L682">        showAttackLabel = true;</span>
+<span class="nc" id="L683">        towerDefenceEventSpawned = true;</span>
+      }
+
+      // If the tower defence attack has been dealt with, award a bonus +200xp
+<span class="nc bnc" id="L687" title="All 6 branches missed.">      if (towerDefenceEventSpawned</span>
+          &amp;&amp; !towerDefenceXpAwarded
+          &amp;&amp; enemyManager.numAngryGeesePresent == 0) {
+<span class="nc" id="L690">        updateScoreBoostLabel(50, 1);</span>
+
+<span class="nc" id="L692">        score += 50;</span>
+<span class="nc" id="L693">        towerDefenceXpAwarded = true;</span>
+      }
+
+      // check if the golden goose event should be triggered, and action it if it should.
+<span class="nc" id="L697">      boolean atGoldenGoose =</span>
+<span class="nc bnc" id="L698" title="All 2 branches missed.">          map.getTileAtPixel((int) player.position.x, (int) player.position.y) == TileType.EVENT3;</span>
+<span class="nc bnc" id="L699" title="All 2 branches missed.">      if (atGoldenGoose) {</span>
+<span class="nc" id="L700">        eventsEncountered++;</span>
+
+        // change golden goose event tile back to grass.
+<span class="nc" id="L703">        map.setTileAtPixel((int) player.position.x, (int) player.position.y, TileType.GRASS);</span>
+<span class="nc" id="L704">        enemyManager.spawnGoldenGoose();</span>
+<span class="nc" id="L705">        updateScoreBoostLabel(25, 5);</span>
+<span class="nc" id="L706">        score += 25;</span>
+<span class="nc" id="L707">        updateScoreLabel();</span>
+      }
+
+      // check if a key has been used in the last frame, and update score if it has.
+<span class="nc bnc" id="L711" title="All 2 branches missed.">      if (player.getKeyUsed()) {</span>
+<span class="nc" id="L712">        updateScoreBoostLabel(25, 4);</span>
+<span class="nc" id="L713">        score += 25;</span>
+<span class="nc" id="L714">        updateScoreLabel();</span>
+<span class="nc" id="L715">        player.setKeyUsed(false);</span>
+      }
+
+      /**
+       * Check if the player is currently at the keystand and update the keystand variable in player
+       * accordingly. If it is the first time visiting, then update the events encountered counter.
+       */
+<span class="nc" id="L722">      boolean atKeyStand =</span>
+<span class="nc bnc" id="L723" title="All 2 branches missed.">          map.getTileAtPixel((int) player.position.x, (int) player.position.y)</span>
+              == TileType.KEY_CHECKPOINT_EVENT;
+<span class="nc bnc" id="L725" title="All 2 branches missed.">      if (atKeyStand) {</span>
+<span class="nc bnc" id="L726" title="All 2 branches missed.">        if (!keyStandVisited) {</span>
+<span class="nc" id="L727">          eventsEncountered++;</span>
+<span class="nc" id="L728">          keyStandVisited = true;</span>
+        }
+<span class="nc" id="L730">        player.setKeyStand(true);</span>
+      } else {
+<span class="nc" id="L732">        player.setKeyStand(false);</span>
+      }
+
+      // For each item in the player's inventory but in it's texture region
+      // Win condition: If the player has reached the escape score, and are at the bus
+      // stop, they have escaped and won the game
+      /* Only update nodes while game is active */
+<span class="nc" id="L739">      root.update(delta);</span>
+<span class="nc bnc" id="L740" title="All 2 branches missed.">      if (player.getKickedOutTimer() &gt; 0) {</span>
+
+<span class="nc" id="L742">        lectureLabel.setText(&quot;You've been kicked out of the building!&quot;);</span>
+
+<span class="nc" id="L744">        lectureLabel.setVisible(true);</span>
+
+<span class="nc bnc" id="L746" title="All 2 branches missed.">      } else if (player.getStuckTimer() &gt; 0) {</span>
+
+<span class="nc" id="L748">        lectureLabel.setText(</span>
+            &quot;You got stopped by a lecture!\n&quot;
+<span class="nc" id="L750">                + (int) Math.ceil(player.getStuckTimer())</span>
+                + &quot; seconds remaining&quot;);
+
+<span class="nc" id="L753">        lectureLabel.setVisible(true);</span>
+
+      } else {
+<span class="nc" id="L756">        lectureLabel.setVisible(false);</span>
+      }
+      // Updates the inventory bar displayed with current items
+<span class="nc" id="L759">      updateInventoryBar();</span>
+<span class="nc" id="L760">      updateSwingLabel();</span>
+<span class="nc" id="L761">      updateEventsLabel();</span>
+
+<span class="nc" id="L763">      Vector2 escapePosition = map.getPositionOfPoi(TileType.ESCAPE);</span>
+
+<span class="nc" id="L765">      float halfSize = MapGenerator.TILE_SIZE * 1.5f;</span>
+
+      // check if the player has won or lost the game.
+
+<span class="nc bnc" id="L769" title="All 8 branches missed.">      boolean atEscapeTile =</span>
+          player.position.x &gt;= escapePosition.x - halfSize
+              &amp;&amp; player.position.x &lt; escapePosition.x + halfSize
+              &amp;&amp; player.position.y &gt;= escapePosition.y - halfSize
+              &amp;&amp; player.position.y &lt; escapePosition.y + halfSize;
+
+      // Check for achievements before checking win/loss conditions
+<span class="nc" id="L776">      updateAchievements(delta);</span>
+
+<span class="nc" id="L778">      checkLossCondition(player.getHealth(), stateManager, this, remainingTime);</span>
+
+<span class="nc bnc" id="L780" title="All 4 branches missed.">      if (player.getHealth() &gt; 0 &amp;&amp; remainingTime &gt; 0) {</span>
+<span class="nc" id="L781">        checkWinConditions(atEscapeTile, stateManager, this, score);</span>
+      }
+
+      // If neither win or lose, the camera is updated
+<span class="nc" id="L785">      camera.position.lerp(new Vector3(player.position.x, player.position.y, 0), 0.02f);</span>
+    }
+<span class="nc" id="L787">  }</span>
+
+  /** Moves the current slot to the new selected slot. */
+  private void updateSelectedSlot() {
+<span class="nc" id="L791">    int[] numberKeys = {</span>
+      Input.Keys.NUM_1,
+      Input.Keys.NUM_2,
+      Input.Keys.NUM_3,
+      Input.Keys.NUM_4,
+      Input.Keys.NUM_5,
+      Input.Keys.NUM_6,
+      Input.Keys.NUM_7,
+      Input.Keys.NUM_8,
+      Input.Keys.NUM_9,
+      Input.Keys.NUM_0
+    };
+<span class="nc bnc" id="L803" title="All 2 branches missed.">    for (int i = 0; i &lt; numberKeys.length; i++) {</span>
+<span class="nc bnc" id="L804" title="All 2 branches missed.">      if (Gdx.input.isKeyJustPressed(numberKeys[i])) {</span>
+<span class="nc" id="L805">        playerInventory.selectSlot(i);</span>
+      }
+    }
+<span class="nc" id="L808">  }</span>
+
+  /**
+   * Counts down the attack warning and hides it when expired.
+   *
+   * @param delta time elapsed since the last frame, in seconds
+   */
+  private void updateAttackMessage(float delta) {
+<span class="nc bnc" id="L816" title="All 2 branches missed.">    if (attackMessageTime &gt; 0) {</span>
+<span class="nc" id="L817">      attackMessageTime = Math.max(0, attackMessageTime - delta);</span>
+<span class="nc bnc" id="L818" title="All 4 branches missed.">      attackLabel.setVisible(attackMessageTime &gt; 0 &amp;&amp; showAttackLabel);</span>
+<span class="nc bnc" id="L819" title="All 2 branches missed.">      attackTitle.setVisible(attackMessageTime &gt; 0);</span>
+    }
+<span class="nc" id="L821">  }</span>
+
+  /** Updates the timer label. */
+  private void updateTimerLabel() {
+<span class="nc" id="L825">    int seconds = (int) Math.ceil(remainingTime);</span>
+<span class="nc bnc" id="L826" title="All 2 branches missed.">    if (seconds != displayedSeconds) {</span>
+<span class="nc" id="L827">      displayedSeconds = seconds;</span>
+<span class="nc" id="L828">      timerLabel.setText(String.format(&quot;%02d:%02d&quot;, seconds / 60, seconds % 60));</span>
+    }
+<span class="nc" id="L830">  }</span>
+
+  /** Refreshes the weapon swing label when the swing count changes. */
+  private void updateSwingLabel() {
+<span class="nc" id="L834">    int swingCount = ((Weapon) root.get_child(&quot;player&quot;).get_child(&quot;weapon_test&quot;)).getSwingCount();</span>
+<span class="nc bnc" id="L835" title="All 2 branches missed.">    if (swingCount != displayedSwingCount) {</span>
+<span class="nc" id="L836">      displayedSwingCount = swingCount;</span>
+<span class="nc" id="L837">      swingLabel.setText(&quot;Baguette Swipes: &quot; + swingCount);</span>
+    }
+<span class="nc" id="L839">  }</span>
+
+  /** Refreshes the event label when an event is encountered. */
+  private void updateEventsLabel() {
+<span class="nc bnc" id="L843" title="All 2 branches missed.">    if (eventsEncountered != displayedEventsEncountered) {</span>
+<span class="nc" id="L844">      displayedEventsEncountered = eventsEncountered;</span>
+<span class="nc" id="L845">      eventsLabel.setText(&quot;Events Encountered: &quot; + eventsEncountered + &quot;/5&quot;);</span>
+    }
+<span class="nc" id="L847">  }</span>
+
+  @Override
+  public void dispose() {
+<span class="nc" id="L851">    debugShapeRenderer.dispose();</span>
+<span class="nc" id="L852">    seedTexture.dispose();</span>
+<span class="nc bnc" id="L853" title="All 2 branches missed.">    for (Texture texture : inventoryTextures) {</span>
+<span class="nc bnc" id="L854" title="All 2 branches missed.">      if (texture != null) {</span>
+<span class="nc" id="L855">        texture.dispose();</span>
+      }
+    }
+<span class="nc" id="L858">    hudStage.dispose();</span>
+<span class="nc" id="L859">    renderer.dispose();</span>
+<span class="nc" id="L860">    enemyManager.disposeFlyingTexture();</span>
+
+<span class="nc" id="L862">    ((Player) root.get_child(&quot;player&quot;)).disposeForceFieldTexture();</span>
+<span class="nc" id="L863">    ((FoghornItem) playerInventory.getPlayerInventory()[2]).dispose();</span>
+<span class="nc" id="L864">    ((Weapon) root.get_child(&quot;player&quot;).get_child(&quot;weapon_test&quot;)).dispose();</span>
+<span class="nc" id="L865">  }</span>
+
+  /** Text showing points earned at a world position. */
+  private static class ScorePopup {
+    private final String text;
+    private final float x;
+    private final float y;
+<span class="nc" id="L872">    private float timeRemaining = 0.5f;</span>
+
+<span class="nc" id="L874">    private ScorePopup(String text, float x, float y) {</span>
+<span class="nc" id="L875">      this.text = text;</span>
+<span class="nc" id="L876">      this.x = x;</span>
+<span class="nc" id="L877">      this.y = y;</span>
+<span class="nc" id="L878">    }</span>
+  }
+
+  /**
+   * @return the player's score
+   */
+  public int getPlayerScore() {
+<span class="nc" id="L885">    return score;</span>
+  }
+
+  public static void checkLossCondition(
+      float health, GameStateManager manager, GameScreen screen, float remainingTime) {
+<span class="fc bfc" id="L890" title="All 4 branches covered.">    if (health &lt;= 0 || remainingTime &lt;= 0) {</span>
+<span class="fc" id="L891">      manager.lose(screen);</span>
+    }
+<span class="fc" id="L893">  }</span>
+
+  public static void checkWinConditions(
+      boolean atEscapeTile, GameStateManager manager, GameScreen screen, int score) {
+<span class="fc bfc" id="L897" title="All 4 branches covered.">    if (atEscapeTile &amp;&amp; score &gt;= ESCAPE_SCORE) {</span>
+<span class="fc" id="L898">      manager.victory(screen);</span>
+    }
+<span class="fc" id="L900">  }</span>
+
+  // Checks for newly completed achievements during gameplay
+  private void updateAchievements(float delta) {
+
+<span class="nc" id="L905">    int collected = 0;</span>
+
+<span class="nc" id="L907">    var items = playerInventory.getPlayerInventory();</span>
+
+<span class="nc bnc" id="L909" title="All 2 branches missed.">    for (int slot = 5; slot &lt; items.length; slot++) {</span>
+<span class="nc bnc" id="L910" title="All 2 branches missed.">      if (items[slot].wasCollected()) {</span>
+<span class="nc" id="L911">        collected++;</span>
+      }
+    }
+<span class="nc" id="L914">    Weapon weapon = (Weapon) root.get_child(&quot;player&quot;).get_child(&quot;weapon_test&quot;);</span>
+
+<span class="nc" id="L916">    int change =</span>
+<span class="nc" id="L917">        achievements.update(</span>
+<span class="nc" id="L918">            eventsEncountered, collected, weapon.getSwingCount(), enemyManager.getGeeseDispered());</span>
+
+<span class="nc bnc" id="L920" title="All 2 branches missed.">    if (change != 0) {</span>
+<span class="nc" id="L921">      score = Math.max(0, score + change);</span>
+<span class="nc" id="L922">      updateScoreLabel();</span>
+    }
+
+<span class="nc" id="L925">    achievementTime -= delta;</span>
+
+<span class="nc bnc" id="L927" title="All 2 branches missed.">    if (achievementTime &lt;= 0) {</span>
+
+<span class="nc" id="L929">      String message = achievements.nextMessage();</span>
+
+<span class="nc bnc" id="L931" title="All 2 branches missed.">      if (message != null) {</span>
+<span class="nc" id="L932">        achievementLabel.setText(&quot;Achievement: &quot; + message);</span>
+<span class="nc" id="L933">        achievementTime = 2.5f;</span>
+      } else {
+<span class="nc" id="L935">        achievementLabel.setText(&quot;&quot;);</span>
+      }
+    }
+<span class="nc" id="L938">  }</span>
+
+  // Applies time-based achievements and returns all earned achievements
+  public String[] checkForAchievements(boolean hasGameWon) {
+
+<span class="nc" id="L943">    int adjustment = achievements.finish(hasGameWon, GAME_DURATION_SECONDS - remainingTime);</span>
+
+<span class="nc" id="L945">    score = Math.max(0, score + adjustment);</span>
+
+<span class="nc" id="L947">    updateScoreLabel();</span>
+
+<span class="nc" id="L949">    achievementLabel.setText(&quot;&quot;);</span>
+
+<span class="nc" id="L951">    return achievements.messages();</span>
+  }
+
+  public float testScore(float delta) {
+<span class="nc" id="L955">    updateScore(delta);</span>
+<span class="nc" id="L956">    return score;</span>
+  }
+
+  public Node getRoot() {
+<span class="nc" id="L960">    return root;</span>
+  }
+
+  public EnemyManager getEnemyManager() {
+<span class="nc" id="L964">    return enemyManager;</span>
+  }
+
+  public float testAchievements(int events, int items, float remainingTime, boolean hasGameWon) {
+
+<span class="nc" id="L969">    AchievementTracker tracker = new AchievementTracker();</span>
+
+<span class="nc" id="L971">    Weapon weapon = (Weapon) root.get_child(&quot;player&quot;).get_child(&quot;weapon_test&quot;);</span>
+
+<span class="nc" id="L973">    int points =</span>
+<span class="nc" id="L974">        tracker.update(events, items, weapon.getSwingCount(), enemyManager.getGeeseDispered());</span>
+
+<span class="nc" id="L976">    points += tracker.finish(hasGameWon, GAME_DURATION_SECONDS - remainingTime);</span>
+
+<span class="nc" id="L978">    return points;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

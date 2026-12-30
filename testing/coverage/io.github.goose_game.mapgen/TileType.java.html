@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TileType.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.mapgen</a> &gt; <span class="el_source">TileType.java</span></div><h1>TileType.java</h1><pre class="source lang-java linenums">package io.github.goose_game.mapgen;
+
+/** Represents the different types of tile on the map. */
+<span class="fc" id="L4">public enum TileType {</span>
+
+  /** The player spawn point. */
+<span class="fc" id="L7">  SPAWN(true, true),</span>
+
+  /**
+   * The player's escape point. The player must reach this bus stop tile to win the game.
+   *
+   * &lt;p&gt;The escape point was previously used as a POI to ensure that the player-reachable area of
+   * the map is large enough.
+   */
+<span class="fc" id="L15">  ESCAPE(true, true),</span>
+
+  /** The POI which triggers the goose defence event. */
+<span class="fc" id="L18">  DEFENCE_EVENT_TILE(true, true),</span>
+
+  /** A plain, grassy tile. Passable by all. */
+<span class="fc" id="L21">  GRASS(true, true),</span>
+
+  /** A water tile, which geese can swim across, but players cannot. */
+<span class="fc" id="L24">  WATER(false, true),</span>
+
+  /** An impassible tile occupied by a university building. */
+<span class="fc" id="L27">  BUILDING(false, false),</span>
+
+<span class="fc" id="L29">  PICKUPITEM1(true, true),</span>
+
+<span class="fc" id="L31">  PICKUPITEM2(true, true),</span>
+
+<span class="fc" id="L33">  PICKUPITEM3(true, true),</span>
+
+<span class="fc" id="L35">  PICKUPITEM4(true, true),</span>
+
+<span class="fc" id="L37">  PICKUPITEM5(true, true),</span>
+
+<span class="fc" id="L39">  KEY_CHECKPOINT_EVENT(true, true),</span>
+
+<span class="fc" id="L41">  EVENT3(true, true),</span>
+
+<span class="fc" id="L43">  EVENT5(true, true),</span>
+
+<span class="fc" id="L45">  TELEPORTLOCATION(true, true),</span>
+
+  /** An impassible tile occupied by vegetation. */
+<span class="fc" id="L48">  BUSH(false, false);</span>
+
+  /** Whether the player can walk over this tile. */
+  public final boolean playerPassable;
+
+  /** Whether geese can move over this tile. */
+  public final boolean goosePassable;
+
+  /**
+   * Creates a tile type.
+   *
+   * @param playerPassable whether the player can walk over this tile
+   * @param goosePassable whether geese can move over this tile
+   */
+<span class="fc" id="L62">  private TileType(boolean playerPassable, boolean goosePassable) {</span>
+<span class="fc" id="L63">    this.playerPassable = playerPassable;</span>
+<span class="fc" id="L64">    this.goosePassable = goosePassable;</span>
+<span class="fc" id="L65">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

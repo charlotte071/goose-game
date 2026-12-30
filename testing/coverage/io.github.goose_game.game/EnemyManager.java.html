@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EnemyManager.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.game</a> &gt; <span class="el_source">EnemyManager.java</span></div><h1>EnemyManager.java</h1><pre class="source lang-java linenums">package io.github.goose_game.game;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
+import io.github.goose_game.game.items.FreezeItem;
+import io.github.goose_game.mapgen.MapGenerator;
+import io.github.goose_game.mapgen.TileMap;
+import io.github.goose_game.utils.Node;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Random;
+import java.util.function.Consumer;
+
+/**
+ * Node responsible for spawning and tracking {@link Enemy} instances.
+ *
+ * &lt;p&gt;Enemies are added as children of this node and spawn in a ring around the {@link Player}. A
+ * first wave is spawned on construction; further waves and large enemies are triggered externally
+ * (e.g. by time based events).
+ */
+public class EnemyManager extends Node {
+
+  private final TextureAtlas atlas;
+  //  flying animation for geese
+  private Texture flyingTexture;
+  private Animation&lt;Sprite&gt; flyingAnimation;
+  private final Player player;
+  private final TileMap map;
+  private final Random rng;
+<span class="fc" id="L35">  private final ArrayList&lt;Vector2&gt; pendingPickups = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L36">  private float gooseFreezeTimer = 0f;</span>
+<span class="fc" id="L37">  private int freezeRayCounter = 0;</span>
+<span class="fc" id="L38">  private int keyCardCounter = 0;</span>
+
+<span class="fc" id="L40">  private boolean goldenGooseActive = false;</span>
+<span class="fc" id="L41">  private float goldenGooseTimer = 0f;</span>
+  private Enemy goldenGoose;
+
+  /** Timer used for wave scheduling. */
+  int wave_timer;
+
+  /** Number of waves spawned so far. Each wave adds one extra enemy. */
+<span class="fc" id="L48">  int waves = 0;</span>
+
+  /** Callback passed to each spawned enemy, invoked when it is dispersed. */
+  private final Consumer&lt;Enemy&gt; onEnemyDispersed;
+
+  /** Running count of enemies spawned used to generate unique child names. */
+<span class="fc" id="L54">  int enemyCounter = 0;</span>
+
+  /** Running count of pickups spawned used to generate unique child names. */
+  private int PickupCounter;
+
+  /** Running count of the number of angry geese present on the map at any given time. */
+  public int numAngryGeesePresent;
+
+<span class="fc" id="L62">  private int geeseDispered = 0;</span>
+
+  /**
+   * Creates the manager and immediately spawns the first wave of enemies.
+   *
+   * @param atlas atlas containing the goose animations
+   * @param player the player enemies chase and spawn around
+   * @param map the map used for spawn validation and collision; its seed seeds spawn randomness
+   * @param onEnemyDispersed callback invoked whenever a spawned enemy is dispersed
+   */
+  public EnemyManager(
+<span class="fc" id="L73">      TextureAtlas atlas, Player player, TileMap map, Consumer&lt;Enemy&gt; onEnemyDispersed) {</span>
+<span class="fc" id="L74">    this.atlas = atlas;</span>
+<span class="fc" id="L75">    this.player = player;</span>
+<span class="fc" id="L76">    this.map = map;</span>
+<span class="fc" id="L77">    this.rng = new Random(map.seed);</span>
+<span class="fc" id="L78">    this.onEnemyDispersed = onEnemyDispersed;</span>
+<span class="fc" id="L79">    this.numAngryGeesePresent = 0;</span>
+<span class="fc" id="L80">    spawnWave();</span>
+<span class="fc" id="L81">  }</span>
+
+  private void createFlyingAnimation() {
+<span class="nc" id="L84">    flyingTexture = new Texture(Gdx.files.internal(&quot;GooseFlyLeft.png&quot;));</span>
+<span class="nc" id="L85">    flyingTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);</span>
+
+<span class="nc" id="L87">    TextureRegion[][] flyingSheet = TextureRegion.split(flyingTexture, 32, 32);</span>
+<span class="nc" id="L88">    Sprite[] flyingFrames = new Sprite[8];</span>
+
+<span class="nc bnc" id="L90" title="All 2 branches missed.">    for (int i = 0; i &lt; flyingFrames.length; i++) {</span>
+<span class="nc" id="L91">      flyingFrames[i] = new Sprite(flyingSheet[0][i]);</span>
+    }
+
+<span class="nc" id="L94">    Animation&lt;Sprite&gt; animation = new Animation&lt;&gt;(0.08f, flyingFrames);</span>
+<span class="nc" id="L95">    animation.setPlayMode(Animation.PlayMode.LOOP);</span>
+<span class="nc" id="L96">    flyingAnimation = animation;</span>
+<span class="nc" id="L97">  }</span>
+
+  /** Spawns a wave of standard enemies; the wave size is {@code waves + 10}. */
+  public void spawnWave() {
+<span class="fc" id="L101">    int count = 0;</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">    while (count != waves + 10) {</span>
+<span class="fc" id="L103">      spawnEnemy();</span>
+<span class="fc" id="L104">      count += 1;</span>
+    }
+<span class="fc" id="L106">  }</span>
+
+  /** Spawns a single standard enemy (small, 100 health) near the player. */
+  public void spawnEnemy() {
+<span class="fc" id="L110">    spawnEnemy(false);</span>
+<span class="fc" id="L111">  }</span>
+
+  /**
+   * Spawns a single enemy (small, 100 health) near the player.
+   *
+   * @param angry whether or not the goose is 'angry'. Angry geese run slightly faster, and are red
+   *     in colour. They are spawned by the tower defence event.
+   */
+  public void spawnEnemy(boolean angry) {
+    // Positional values are assigned by teleportEnemyNearPlayer(), these are temporary
+<span class="fc" id="L121">    float x = 1000;</span>
+<span class="fc" id="L122">    float y = 1000;</span>
+
+<span class="fc" id="L124">    float gooseWidth = 20;</span>
+<span class="fc" id="L125">    float gooseHeight = 20;</span>
+<span class="fc" id="L126">    float spriteScale = 1;</span>
+
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">    float speed = angry ? 25 : 20;</span>
+<span class="fc" id="L129">    float damage = 20;</span>
+<span class="fc" id="L130">    int attackDelay = 270;</span>
+<span class="fc" id="L131">    int health = 100;</span>
+<span class="fc" id="L132">    boolean despawnOnDefeat = angry; // Despawn if angry, respawn if standard</span>
+
+<span class="fc" id="L134">    Enemy enemy =</span>
+        new Enemy(
+            x,
+            y,
+            gooseWidth,
+            gooseHeight,
+            atlas,
+            player,
+            map,
+            speed,
+            damage,
+            angry,
+            attackDelay,
+            health,
+            spriteScale,
+            despawnOnDefeat,
+            onEnemyDispersed);
+
+<span class="fc" id="L152">    teleportEnemyNearPlayer(enemy);</span>
+
+<span class="fc" id="L154">    enemyCounter += 1;</span>
+<span class="fc" id="L155">    addChild(String.valueOf(enemyCounter), enemy);</span>
+
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">    if (angry) { // Keep track of the number of angry geese on the map</span>
+<span class="nc" id="L158">      numAngryGeesePresent += 1;</span>
+    }
+<span class="fc" id="L160">  }</span>
+
+  /**
+   * Spawns a single large enemy near the player. Large enemies have more health and damage, a
+   * longer attack delay, and despawn when defeated.
+   */
+  public void spawnLargeEnemy() {
+    // Positional values are assigned by teleportEnemyNearPlayer(), these are temporary
+<span class="nc" id="L168">    float x = 1000;</span>
+<span class="nc" id="L169">    float y = 1000;</span>
+
+<span class="nc" id="L171">    float gooseWidth = 40;</span>
+<span class="nc" id="L172">    float gooseHeight = 40;</span>
+<span class="nc" id="L173">    float spriteScale = 2;</span>
+
+<span class="nc" id="L175">    float speed = 20;</span>
+<span class="nc" id="L176">    float damage = 30;</span>
+<span class="nc" id="L177">    int attackDelay = 270;</span>
+<span class="nc" id="L178">    int health = 200;</span>
+<span class="nc" id="L179">    boolean despawnOnDefeat = true;</span>
+
+<span class="nc" id="L181">    Enemy enemy =</span>
+        new Enemy(
+            x,
+            y,
+            gooseWidth,
+            gooseHeight,
+            atlas,
+            player,
+            map,
+            speed,
+            damage,
+            false,
+            attackDelay,
+            health,
+            spriteScale,
+            despawnOnDefeat,
+            onEnemyDispersed);
+
+<span class="nc" id="L199">    teleportEnemyNearPlayer(enemy);</span>
+
+<span class="nc" id="L201">    enemyCounter += 1;</span>
+<span class="nc" id="L202">    addChild(String.valueOf(enemyCounter), enemy);</span>
+<span class="nc" id="L203">  }</span>
+
+  /** Spawn a wave of angry geese around the player. */
+  public void spawnTowerAttackGeese() {
+<span class="nc bnc" id="L207" title="All 2 branches missed.">    for (int i = 0; i &lt; 10; i++) {</span>
+<span class="nc" id="L208">      spawnEnemy(true);</span>
+    }
+<span class="nc" id="L210">  }</span>
+
+  public void spawnGoldenGoose() {
+<span class="nc" id="L213">    goldenGoose =</span>
+        new Enemy(
+            1000,
+            1000,
+            40,
+            40,
+            atlas,
+            player,
+            map,
+            20,
+            0,
+            false,
+            270,
+            200,
+            2,
+            true,
+            onEnemyDispersed);
+
+<span class="nc" id="L231">    goldenGoose.setGolden(true);</span>
+<span class="nc" id="L232">    teleportEnemyNearPlayer(goldenGoose);</span>
+<span class="nc" id="L233">    this.goldenGooseTimer = 10f;</span>
+<span class="nc" id="L234">    this.goldenGooseActive = true;</span>
+
+<span class="nc" id="L236">    enemyCounter += 1;</span>
+<span class="nc" id="L237">    addChild(String.valueOf(enemyCounter), goldenGoose);</span>
+<span class="nc" id="L238">  }</span>
+
+  /**
+   * Positions the enemy at a random angle and a distance of 360-370 units from the player.
+   *
+   * @param enemy the enemy to position
+   */
+  // Gameplay calls this overload with an Enemy.
+  public void teleportEnemyNearPlayer(Enemy enemy) {
+    float targetX;
+    float targetY;
+
+    while (true) { // Find a random spawn point near the player where geese can spawn
+      // Seeded random ensures geese spawn in the same place every time on the same seed
+<span class="fc" id="L252">      int rndDir = rng.nextInt(360);</span>
+<span class="fc" id="L253">      int rndDist = rng.nextInt(360, 370);</span>
+
+<span class="fc" id="L255">      Vector2 randomRotatedVector = new Vector2(1, 0).rotateDeg(rndDir);</span>
+<span class="fc" id="L256">      randomRotatedVector.scl(rndDist);</span>
+
+<span class="fc" id="L258">      targetX = player.position.x + randomRotatedVector.x;</span>
+<span class="fc" id="L259">      targetY = player.position.y + randomRotatedVector.y;</span>
+
+<span class="fc" id="L261">      int mapSize = MapGenerator.MAP_SIZE;</span>
+<span class="pc bpc" id="L262" title="2 of 8 branches missed.">      if (targetX &lt;= 0 || targetY &lt;= 0 || targetX &gt;= mapSize || targetY &gt;= mapSize) {</span>
+<span class="nc" id="L263">        continue;</span>
+      }
+
+<span class="pc bpc" id="L266" title="1 of 2 branches missed.">      if (!map.isPixelSolidForGeese((int) targetX, (int) targetY)) {</span>
+<span class="fc" id="L267">        break;</span>
+      }
+<span class="nc" id="L269">    }</span>
+
+<span class="fc" id="L271">    enemy.position.x = targetX;</span>
+<span class="fc" id="L272">    enemy.position.y = targetY;</span>
+<span class="fc" id="L273">  }</span>
+
+  /**
+   * Finds the seed nearest to a position that enemies can still be attracted to.
+   *
+   * &lt;p&gt;Only seeds that have landed and have not yet been consumed are considered.
+   *
+   * @param position the position to measure distance from
+   * @return the closest eligible seed, or {@code null} if there is none or the player has no seed
+   *     weapon
+   */
+  public SeedProjectile getClosestSeed(Vector2 position) {
+<span class="nc" id="L285">    Node seedWeapon = player.get_child(&quot;seed_weapon&quot;);</span>
+<span class="nc bnc" id="L286" title="All 2 branches missed.">    if (seedWeapon == null) {</span>
+<span class="nc" id="L287">      return null;</span>
+    }
+
+<span class="nc" id="L290">    SeedProjectile closestSeed = null;</span>
+<span class="nc" id="L291">    float closestDistance2 = Float.MAX_VALUE;</span>
+<span class="nc bnc" id="L292" title="All 2 branches missed.">    for (Node child : seedWeapon.getChildren().values()) {</span>
+<span class="nc bnc" id="L293" title="All 2 branches missed.">      if (child instanceof SeedProjectile) {</span>
+<span class="nc" id="L294">        SeedProjectile seed = (SeedProjectile) child;</span>
+<span class="nc bnc" id="L295" title="All 4 branches missed.">        if (seed.isLanded() &amp;&amp; !seed.isConsumed()) {</span>
+<span class="nc" id="L296">          float distance2 = position.dst2(seed.position);</span>
+<span class="nc bnc" id="L297" title="All 2 branches missed.">          if (distance2 &lt; closestDistance2) {</span>
+<span class="nc" id="L298">            closestSeed = seed;</span>
+<span class="nc" id="L299">            closestDistance2 = distance2;</span>
+          }
+        }
+      }
+<span class="nc" id="L303">    }</span>
+<span class="nc" id="L304">    return closestSeed;</span>
+  }
+
+  /**
+   * Queues a possible pickup drop at a position. The drop is resolved on the next {@link
+   * #update()}, where it has a chance of spawning a heart or seed pickup.
+   *
+   * @param position the position to drop at
+   */
+  void queuePickup(Vector2 position) {
+<span class="nc" id="L314">    pendingPickups.add(position.cpy());</span>
+<span class="nc" id="L315">  }</span>
+
+  /**
+   * Flees every geese within range of the player when the foghorn is triggered. Normal geese are
+   * fleed normally, whereas angry geese are fleed for 5 seconds before returning.
+   *
+   * @return whether any geese were fleed by the foghorn.
+   */
+  public boolean foghornFlee() {
+<span class="nc" id="L324">    ArrayList&lt;Enemy&gt; eligible = new ArrayList&lt;&gt;();</span>
+
+<span class="nc bnc" id="L326" title="All 2 branches missed.">    for (Node child : getChildren().values()) {</span>
+<span class="nc bnc" id="L327" title="All 2 branches missed.">      if (child instanceof Enemy enemy</span>
+<span class="nc bnc" id="L328" title="All 2 branches missed.">          &amp;&amp; !enemy.isFleeing()</span>
+<span class="nc bnc" id="L329" title="All 2 branches missed.">          &amp;&amp; enemy.position.dst(player.position) &lt;= 200f) {</span>
+
+<span class="nc" id="L331">        eligible.add(enemy);</span>
+      }
+<span class="nc" id="L333">    }</span>
+
+<span class="nc" id="L335">    Collections.shuffle(eligible, rng);</span>
+
+<span class="nc" id="L337">    int count = Math.min(10, eligible.size());</span>
+
+<span class="nc bnc" id="L339" title="All 2 branches missed.">    for (int i = 0; i &lt; count; i++) {</span>
+<span class="nc" id="L340">      Enemy enemy = eligible.get(i);</span>
+
+<span class="nc bnc" id="L342" title="All 2 branches missed.">      if (enemy.isAngry()) {</span>
+<span class="nc" id="L343">        enemy.temporarilyScare();</span>
+      } else {
+<span class="nc" id="L345">        enemy.startFleeing();</span>
+      }
+    }
+
+<span class="nc bnc" id="L349" title="All 2 branches missed.">    return count &gt; 0;</span>
+  }
+
+  /**
+   * Freezes all geese on the map for a set amount of time.
+   *
+   * @param duration the amount of time to freeze the geese for.
+   */
+  public void freezeGeese(float duration) {
+
+<span class="nc" id="L359">    gooseFreezeTimer = duration;</span>
+
+<span class="nc bnc" id="L361" title="All 2 branches missed.">    for (Node child : getChildren().values()) {</span>
+<span class="nc bnc" id="L362" title="All 2 branches missed.">      if (child instanceof Enemy) {</span>
+<span class="nc" id="L363">        ((Enemy) child).pauseMovement(gooseFreezeTimer);</span>
+      }
+<span class="nc" id="L365">    }</span>
+<span class="nc" id="L366">  }</span>
+
+  public int getFreezeRayCounter() {
+<span class="nc" id="L369">    return freezeRayCounter;</span>
+  }
+
+  public void updateFreezeRayCounter(int value) {
+<span class="nc" id="L373">    freezeRayCounter += value;</span>
+<span class="nc" id="L374">  }</span>
+
+  public void incrementGeeseDispersed() {
+<span class="nc" id="L377">    geeseDispered += 1;</span>
+<span class="nc" id="L378">  }</span>
+
+  public int getGeeseDispered() {
+<span class="nc" id="L381">    return geeseDispered;</span>
+  }
+
+  public void setGeeseDispersed(int value) {
+<span class="nc" id="L385">    geeseDispered = value;</span>
+<span class="nc" id="L386">  }</span>
+
+  public int getEnemyNum() {
+<span class="fc" id="L389">    return enemyCounter;</span>
+  }
+
+  public int getKeyCardCounter() {
+<span class="nc" id="L393">    return keyCardCounter;</span>
+  }
+
+  public void setKeyCardCounter(int value) {
+<span class="nc bnc" id="L397" title="All 2 branches missed.">    if (value &lt; 0) {</span>
+<span class="nc" id="L398">      keyCardCounter += value;</span>
+<span class="nc bnc" id="L399" title="All 2 branches missed.">    } else if (keyCardCounter &lt; 1) {</span>
+<span class="nc" id="L400">      keyCardCounter++;</span>
+    }
+<span class="nc" id="L402">  }</span>
+
+  @Override
+  public void update(float delta) {
+<span class="nc" id="L406">    goldenGooseTimer = Math.max(0, goldenGooseTimer - delta);</span>
+
+    /** When the golden goose is active, all geese should start fleeing from the player. */
+<span class="nc bnc" id="L409" title="All 2 branches missed.">    if (goldenGooseActive) {</span>
+<span class="nc bnc" id="L410" title="All 2 branches missed.">      for (Node child : getChildren().values()) {</span>
+<span class="nc bnc" id="L411" title="All 6 branches missed.">        if (child instanceof Enemy enemy &amp;&amp; !enemy.isGolden() &amp;&amp; gooseFreezeTimer != 0) {</span>
+<span class="nc" id="L412">          ((Enemy) child).startFleeing();</span>
+<span class="nc bnc" id="L413" title="All 6 branches missed.">        } else if (child instanceof Enemy enemy &amp;&amp; enemy.isGolden() &amp;&amp; goldenGooseTimer == 0) {</span>
+<span class="nc" id="L414">          ((Enemy) child).startFleeing();</span>
+<span class="nc" id="L415">          goldenGooseActive = false;</span>
+        }
+<span class="nc" id="L417">      }</span>
+    }
+
+    /** For each pending pickup, randomly choose which item to drop/give the player. */
+<span class="nc bnc" id="L421" title="All 2 branches missed.">    for (Vector2 position : pendingPickups) {</span>
+<span class="nc" id="L422">      double dropChance = Math.random();</span>
+
+<span class="nc bnc" id="L424" title="All 2 branches missed.">      if (dropChance &lt; 0.25) {</span>
+<span class="nc" id="L425">        addChild(</span>
+            &quot;pickup_&quot; + PickupCounter++, new HeartPickup(position.x, position.y, 16, 16, player));
+
+<span class="nc bnc" id="L428" title="All 2 branches missed.">      } else if (dropChance &lt; 0.50) {</span>
+<span class="nc" id="L429">        addChild(</span>
+            &quot;pickup_&quot; + PickupCounter++, new SeedPickup(position.x, position.y, 16, 16, player));
+
+<span class="nc bnc" id="L432" title="All 2 branches missed.">      } else if (dropChance &lt; 0.60) {</span>
+<span class="nc" id="L433">        ((FreezeItem) player.getInventory().getPlayerInventory()[5]).collectFreeze(this);</span>
+
+<span class="nc bnc" id="L435" title="All 2 branches missed.">      } else if (dropChance &lt; 0.70) {</span>
+<span class="nc" id="L436">        player.getInventory().getPlayerInventory()[6].collect(player);</span>
+
+<span class="nc bnc" id="L438" title="All 2 branches missed.">      } else if (dropChance &lt; 0.80) {</span>
+<span class="nc" id="L439">        player.getInventory().getPlayerInventory()[7].collect(player);</span>
+
+<span class="nc bnc" id="L441" title="All 2 branches missed.">      } else if (dropChance &lt; 0.90) {</span>
+<span class="nc" id="L442">        player.getInventory().getPlayerInventory()[8].collect(player);</span>
+
+      } else {
+<span class="nc" id="L445">        player.getInventory().getPlayerInventory()[9].collect(player);</span>
+      }
+<span class="nc" id="L447">    }</span>
+<span class="nc" id="L448">    pendingPickups.clear();</span>
+<span class="nc" id="L449">    super.update(delta);</span>
+<span class="nc" id="L450">  }</span>
+
+  public Sprite getFlyingFrame(float time) {
+<span class="nc bnc" id="L453" title="All 2 branches missed.">    if (flyingAnimation == null) {</span>
+<span class="nc" id="L454">      createFlyingAnimation();</span>
+    }
+<span class="nc" id="L456">    return flyingAnimation.getKeyFrame(time);</span>
+  }
+
+  public void disposeFlyingTexture() {
+<span class="nc bnc" id="L460" title="All 2 branches missed.">    if (flyingTexture != null) {</span>
+<span class="nc" id="L461">      flyingTexture.dispose();</span>
+    }
+<span class="nc" id="L463">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

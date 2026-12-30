@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Node.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.utils</a> &gt; <span class="el_source">Node.java</span></div><h1>Node.java</h1><pre class="source lang-java linenums">package io.github.goose_game.utils;
+
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
+public class Node {
+  protected Rectangle bounds;
+  protected Sprite texture;
+<span class="pc" id="L15">  public Vector2 position = new Vector2();</span>
+<span class="pc" id="L16">  public int zIndex = 0;</span>
+<span class="pc" id="L17">  private Node parent = null;</span>
+<span class="pc" id="L18">  protected Map&lt;String, Node&gt; children = new HashMap&lt;&gt;();</span>
+<span class="pc" id="L19">  public String key = &quot;&quot;;</span>
+
+<span class="fc" id="L21">  public Node(float x, float y, float width, float height) {</span>
+<span class="fc" id="L22">    this.bounds = new Rectangle(x, y, width, height);</span>
+<span class="fc" id="L23">    this.position.set(x, y);</span>
+<span class="fc" id="L24">    this.texture = null;</span>
+<span class="fc" id="L25">  }</span>
+
+<span class="nc" id="L27">  public Node(float x, float y, float width, float height, Sprite texture) {</span>
+<span class="nc" id="L28">    this.bounds = new Rectangle(x, y, width, height);</span>
+<span class="nc" id="L29">    this.position.set(x, y);</span>
+<span class="nc" id="L30">    this.texture = texture;</span>
+<span class="nc" id="L31">  }</span>
+
+<span class="fc" id="L33">  public Node() {</span>
+<span class="fc" id="L34">    this.bounds = new Rectangle(0, 0, 0, 0);</span>
+<span class="fc" id="L35">    this.position.set(0, 0);</span>
+<span class="fc" id="L36">    this.texture = null;</span>
+<span class="fc" id="L37">  }</span>
+
+  public void draw(Batch batch) {
+<span class="nc bnc" id="L40" title="All 2 branches missed.">    for (Node child : children.values()) {</span>
+<span class="nc" id="L41">      child.draw(batch);</span>
+<span class="nc" id="L42">    }</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">    if (texture == null) return;</span>
+
+<span class="nc" id="L45">    texture.setPosition(position.x - texture.getWidth() / 2, position.y - texture.getHeight() / 2);</span>
+<span class="nc" id="L46">    texture.draw(batch);</span>
+<span class="nc" id="L47">  }</span>
+
+  public void drawDebugBounds(ShapeRenderer shapeRenderer) {
+<span class="nc bnc" id="L50" title="All 4 branches missed.">    if (bounds.width &gt; 0 &amp;&amp; bounds.height &gt; 0) {</span>
+<span class="nc" id="L51">      shapeRenderer.rect(bounds.x, bounds.y, bounds.width, bounds.height);</span>
+    }
+<span class="nc bnc" id="L53" title="All 2 branches missed.">    for (Node child : children.values()) {</span>
+<span class="nc" id="L54">      child.drawDebugBounds(shapeRenderer);</span>
+<span class="nc" id="L55">    }</span>
+<span class="nc" id="L56">  }</span>
+
+  public void update(float delta) {
+<span class="fc" id="L59">    bounds.setCenter(position.x, position.y);</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">    for (Node child : new ArrayList&lt;&gt;(children.values())) {</span>
+<span class="nc" id="L61">      child.update(delta);</span>
+<span class="nc" id="L62">    }</span>
+<span class="fc" id="L63">  }</span>
+
+  public Node getParent() {
+<span class="fc" id="L66">    return parent;</span>
+  }
+
+  public boolean overlaps(Node node) {
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">    if (node == null) return false;</span>
+<span class="fc" id="L71">    return this.bounds.overlaps(node.bounds);</span>
+  }
+
+  /**
+   * Adds a child and marks this node as its parent.
+   *
+   * @param id the id with which to refer to the child
+   * @param entity the node to add to this node
+   */
+  public void addChild(String id, Node entity) {
+<span class="fc" id="L81">    entity.parent = this;</span>
+<span class="fc" id="L82">    entity.key = id;</span>
+<span class="fc" id="L83">    children.put(id, entity);</span>
+<span class="fc" id="L84">  }</span>
+
+  public Node get_child(String id) {
+<span class="fc" id="L87">    return children.get(id);</span>
+  }
+
+  /** Removes this child from its parent's children. */
+  public void unlink() {
+<span class="nc" id="L92">    getParent().children.remove(key, this);</span>
+<span class="nc" id="L93">  }</span>
+
+  public Vector2 getPosition() {
+<span class="nc" id="L96">    return position;</span>
+  }
+
+  public Map&lt;String, Node&gt; getChildren() {
+<span class="fc" id="L100">    return children;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Weapon.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.game</a> &gt; <span class="el_source">Weapon.java</span></div><h1>Weapon.java</h1><pre class="source lang-java linenums">package io.github.goose_game.game;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
+import io.github.goose_game.utils.Node;
+
+/** A node responsible for triggering the effects of a baguette swipe. */
+public class Weapon extends Node {
+  private int range;
+  private int damage;
+<span class="nc" id="L19">  float stateTime = 0;</span>
+  Animation&lt;Sprite&gt; animation;
+  float attackTime;
+  float attackCounter;
+  float attackAngle;
+  private float knockback;
+  private final TextureAtlas atlas;
+  private int effectCounter;
+  private int swingCount;
+<span class="nc" id="L28">  private final Sound whooshSound = Gdx.audio.newSound(Gdx.files.internal(&quot;Sounds/whoosh.mp3&quot;));</span>
+
+<span class="nc" id="L30">  private Vector2 dv = new Vector2();</span>
+
+  /**
+   * Constructs a new {@code Weapon} instance.
+   *
+   * @param x the x position of the baguette.
+   * @param y the y position of the baguette.
+   * @param width the width of the baguette.
+   * @param height the height of the baguette.
+   * @param texture texture containing the weapon animation.
+   * @param atlas atlas containing the weapon animations.
+   * @param range the range of the baguette.
+   * @param damage the damage inflicted on the geese by the baguette.
+   * @param knockback how far away geese are pushed back.
+   * @param attackTime total duration of the attack.
+   */
+  public Weapon(
+      float x,
+      float y,
+      float width,
+      float height,
+      Animation&lt;Sprite&gt; texture,
+      TextureAtlas atlas,
+      int range,
+      int damage,
+      float knockback,
+<span class="nc" id="L56">      int attackTime) {</span>
+<span class="nc" id="L57">    this.bounds = new Rectangle(x, y, width, height);</span>
+<span class="nc" id="L58">    this.position.set(x, y);</span>
+<span class="nc" id="L59">    this.animation = texture;</span>
+<span class="nc" id="L60">    this.atlas = atlas;</span>
+<span class="nc" id="L61">    this.attackTime = attackTime;</span>
+<span class="nc" id="L62">    this.attackCounter = attackTime;</span>
+<span class="nc" id="L63">    this.range = range;</span>
+<span class="nc" id="L64">    this.damage = damage;</span>
+<span class="nc" id="L65">    this.knockback = knockback;</span>
+<span class="nc" id="L66">  }</span>
+
+  @Override
+  public void draw(Batch batch) {
+<span class="nc bnc" id="L70" title="All 2 branches missed.">    for (Node child : children.values()) {</span>
+<span class="nc" id="L71">      child.draw(batch);</span>
+<span class="nc" id="L72">    }</span>
+
+    // when the baguette is mid swing, decide the next animation to display and update it.
+<span class="nc bnc" id="L75" title="All 2 branches missed.">    if (attackCounter != attackTime) {</span>
+<span class="nc" id="L76">      int i = (int) (attackCounter / (attackTime / animation.getAnimationDuration()));</span>
+<span class="nc" id="L77">      Sprite currentFrame = animation.getKeyFrame(i);</span>
+<span class="nc" id="L78">      currentFrame.setPosition(</span>
+<span class="nc" id="L79">          position.x - currentFrame.getWidth() / 2, position.y - currentFrame.getHeight() / 2);</span>
+<span class="nc" id="L80">      currentFrame.setRotation(MathUtils.radiansToDegrees * attackAngle);</span>
+<span class="nc" id="L81">      currentFrame.draw(batch);</span>
+<span class="nc" id="L82">      bounds = currentFrame.getBoundingRectangle();</span>
+    }
+<span class="nc" id="L84">  }</span>
+
+  public void update(float delta) {
+<span class="nc" id="L87">    super.update(delta);</span>
+
+    // modify the attack counter based on the attack time.
+<span class="nc bnc" id="L90" title="All 2 branches missed.">    if (attackTime &gt; attackCounter) {</span>
+<span class="nc" id="L91">      attackCounter += 240 * delta;</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">    } else if (attackCounter &gt; attackTime) {</span>
+<span class="nc" id="L93">      attackCounter = attackTime;</span>
+    }
+
+    // moves the weapon with the player.
+<span class="nc" id="L97">    Vector2 playerPosition = getParent().position;</span>
+<span class="nc" id="L98">    position.set(playerPosition.x + dv.x * 30, playerPosition.y + dv.y * 30);</span>
+<span class="nc" id="L99">  }</span>
+
+  public void attack() {
+<span class="nc bnc" id="L102" title="All 2 branches missed.">    if (attackTime == attackCounter) {</span>
+<span class="nc" id="L103">      swingCount++;</span>
+<span class="nc" id="L104">      whooshSound.play(0.7f);</span>
+<span class="nc" id="L105">      attackCounter = 0;</span>
+
+      // set the animation ready to play.
+<span class="nc" id="L108">      animation.setPlayMode(Animation.PlayMode.NORMAL);</span>
+
+      // gets the current mouse position and converts into in-game coordinates.
+<span class="nc" id="L111">      Vector3 temp =</span>
+<span class="nc" id="L112">          ((Player) getParent())</span>
+<span class="nc" id="L113">              .getCamera()</span>
+<span class="nc" id="L114">              .unproject(new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0));</span>
+<span class="nc" id="L115">      Vector2 mousePosition = new Vector2(temp.x, temp.y);</span>
+<span class="nc" id="L116">      Vector2 playerPosition = getParent().position;</span>
+
+      // calculates the attack direction.
+<span class="nc" id="L119">      dv = mousePosition.cpy().sub(playerPosition).nor();</span>
+
+      // calculates the attack rotation.
+<span class="nc" id="L122">      attackAngle = MathUtils.atan2(dv.y, dv.x) - 1.5f;</span>
+
+      // positions the baguette in the attack direction, still next to the player.
+<span class="nc" id="L125">      position.set(playerPosition.x + dv.x * 30, playerPosition.y + dv.y * 30);</span>
+
+      // checks which geese are in the swipe zone of the baguette and lowers
+      // their health.
+      for (Node child :
+<span class="nc bnc" id="L130" title="All 2 branches missed.">          ((EnemyManager) getParent().getParent().get_child(&quot;enemyManager&quot;))</span>
+<span class="nc" id="L131">              .getChildren()</span>
+<span class="nc" id="L132">              .values()) {</span>
+<span class="nc bnc" id="L133" title="All 2 branches missed.">        if (this.overlaps(child)) {</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">          if (child instanceof Enemy) {</span>
+<span class="nc" id="L135">            Enemy enemy = (Enemy) child;</span>
+<span class="nc" id="L136">            enemy.damage(damage);</span>
+<span class="nc" id="L137">            effectCounter += 1;</span>
+<span class="nc" id="L138">            enemy.addChild(</span>
+                &quot;hit_effect_&quot; + effectCounter,
+                new Effect(enemy.position.x, enemy.position.y, atlas, &quot;hit_effect&quot;, 4, 0.06f));
+<span class="nc" id="L141">            enemy.velocity.y = -enemy.velocity.y * knockback;</span>
+<span class="nc" id="L142">            enemy.velocity.x = -enemy.velocity.x * knockback;</span>
+          }
+        }
+<span class="nc" id="L145">      }</span>
+    }
+<span class="nc" id="L147">  }</span>
+
+  public int getSwingCount() {
+<span class="nc" id="L150">    return swingCount;</span>
+  }
+
+  public void setSwingCount(int value) {
+<span class="nc" id="L154">    swingCount = value;</span>
+<span class="nc" id="L155">  }</span>
+
+  public void dispose() {
+<span class="nc" id="L158">    whooshSound.dispose();</span>
+<span class="nc" id="L159">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

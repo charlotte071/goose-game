@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TileMapRenderer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.mapgen</a> &gt; <span class="el_source">TileMapRenderer.java</span></div><h1>TileMapRenderer.java</h1><pre class="source lang-java linenums">package io.github.goose_game.mapgen;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.utils.Disposable;
+import io.github.goose_game.state.GameStateManager;
+import java.util.Arrays;
+import java.util.Random;
+
+/**
+ * Draws a {@link TileMap} as flat coloured squares, one per tile, as a placeholder until real tile
+ * artwork exists.
+ *
+ * &lt;p&gt;Only the tiles inside the camera's view are drawn each frame, so the cost depends on the size
+ * of the window and not on the size of the map.
+ *
+ * &lt;p&gt;This renderer owns a native {@link Texture}, so {@link #dispose()} must be called when it is
+ * no longer needed. The {@link Batch} it draws with belongs to the caller and is not disposed here.
+ */
+public class TileMapRenderer implements Disposable {
+
+  /** The map to draw. */
+  private final TileMap map;
+
+  /** The game's state manager instance, used to trigger the tower defence event. */
+  private final GameStateManager stateManager;
+
+<span class="nc" id="L36">  private final TextureAtlas atlas = new TextureAtlas(&quot;floorspritesheet/floorspritesheet.atlas&quot;);</span>
+<span class="nc" id="L37">  private final Sprite borderBush = atlas.createSprite(&quot;floor&quot;, 19);</span>
+<span class="nc" id="L38">  private final Sprite borderGrass = atlas.createSprite(&quot;floor&quot;, 9);</span>
+<span class="nc" id="L39">  private final Sprite snackstand = new Sprite(new Texture(Gdx.files.internal(&quot;snackstand.png&quot;)));</span>
+<span class="nc" id="L40">  private final Sprite keyStand = new Sprite(new Texture(Gdx.files.internal(&quot;keystand.png&quot;)));</span>
+<span class="nc" id="L41">  private final Sprite pickupItem1Sprite =</span>
+<span class="nc" id="L42">      new Sprite(new Texture(Gdx.files.internal(&quot;FreezeRay.png&quot;)));</span>
+<span class="nc" id="L43">  private final Sprite pickupItem2Sprite = new Sprite(new Texture(Gdx.files.internal(&quot;Boat.png&quot;)));</span>
+<span class="nc" id="L44">  private final Sprite pickupItem3Sprite =</span>
+<span class="nc" id="L45">      new Sprite(new Texture(Gdx.files.internal(&quot;keycard.png&quot;)));</span>
+<span class="nc" id="L46">  private final Sprite pickupItem4Sprite =</span>
+<span class="nc" id="L47">      new Sprite(new Texture(Gdx.files.internal(&quot;coffee.png&quot;)));</span>
+<span class="nc" id="L48">  private final Sprite pickupItem5Sprite = new Sprite(new Texture(Gdx.files.internal(&quot;keys.png&quot;)));</span>
+
+  // Draws the bus stop sprite for the escape tile
+<span class="nc" id="L51">  private final Texture busStopTexture = new Texture(Gdx.files.internal(&quot;Busstop.png&quot;));</span>
+<span class="nc" id="L52">  private final Sprite busStop = new Sprite(busStopTexture);</span>
+
+  // Animated water
+<span class="nc" id="L55">  private final Texture waterTexture = new Texture(Gdx.files.internal(&quot;water-sheet.png&quot;));</span>
+  private final Animation&lt;TextureRegion&gt; waterAnimation;
+<span class="nc" id="L57">  private float waterTime = 0f;</span>
+<span class="nc" id="L58">  private final Sprite waterBase = atlas.createSprite(&quot;floor&quot;, 3);</span>
+
+  // buildingChoices is a 2D array that stores the index of the building texture
+  // to use for each building block
+  private static final int BUILDING_COUNT = 8;
+<span class="nc" id="L63">  private final Texture[] buildingTextures = new Texture[BUILDING_COUNT];</span>
+<span class="nc" id="L64">  private final Sprite[] buildingSprites = new Sprite[BUILDING_COUNT];</span>
+  private int[][] buildingChoices;
+
+  /** A 1x1 white texture, which is tinted and stretched to draw each tile as a solid square. */
+  private final Texture pixel;
+
+  /**
+   * Creates a renderer for the given map.
+   *
+   * &lt;p&gt;Must be called after libGDX has started, as it creates a texture.
+   *
+   * @param map the map to draw
+   * @param stateManager the current {@link GameStateManager} instance
+   */
+<span class="nc" id="L78">  public TileMapRenderer(TileMap map, GameStateManager stateManager) {</span>
+<span class="nc" id="L79">    this.map = map;</span>
+<span class="nc" id="L80">    this.stateManager = stateManager;</span>
+
+<span class="nc" id="L82">    pickupItem1Sprite.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);</span>
+<span class="nc" id="L83">    pickupItem2Sprite.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);</span>
+<span class="nc" id="L84">    pickupItem3Sprite.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);</span>
+<span class="nc" id="L85">    pickupItem4Sprite.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);</span>
+<span class="nc" id="L86">    pickupItem5Sprite.setSize(MapGenerator.TILE_SIZE, MapGenerator.TILE_SIZE);</span>
+
+    // loops through the 8 building textures and creates a sprite for each one
+<span class="nc bnc" id="L89" title="All 2 branches missed.">    for (int i = 0; i &lt; BUILDING_COUNT; i++) {</span>
+<span class="nc" id="L90">      buildingTextures[i] = new Texture(Gdx.files.internal(&quot;building&quot; + (i + 1) + &quot;.png&quot;));</span>
+<span class="nc" id="L91">      buildingSprites[i] = new Sprite(buildingTextures[i]);</span>
+    }
+<span class="nc" id="L93">    assignBuildingChoices();</span>
+
+<span class="nc" id="L95">    waterTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);</span>
+
+    // Split the sprite sheet into 32x32 frames
+<span class="nc" id="L98">    TextureRegion[][] waterSheet = TextureRegion.split(waterTexture, 32, 32);</span>
+
+    // Store all 32 frames
+<span class="nc" id="L101">    TextureRegion[] waterFrames = new TextureRegion[32];</span>
+
+<span class="nc" id="L103">    int frameIndex = 0;</span>
+
+<span class="nc bnc" id="L105" title="All 2 branches missed.">    for (int row = 0; row &lt; 4; row++) {</span>
+<span class="nc bnc" id="L106" title="All 2 branches missed.">      for (int col = 0; col &lt; 8; col++) {</span>
+<span class="nc" id="L107">        waterFrames[frameIndex] = waterSheet[row][col];</span>
+<span class="nc" id="L108">        frameIndex++;</span>
+      }
+    }
+
+    // loop animation for water, with a frame duration of 0.08 seconds
+<span class="nc" id="L113">    waterAnimation = new Animation&lt;&gt;(0.08f, waterFrames);</span>
+<span class="nc" id="L114">    waterAnimation.setPlayMode(Animation.PlayMode.LOOP);</span>
+
+<span class="nc" id="L116">    atlas</span>
+<span class="nc" id="L117">        .getTextures()</span>
+<span class="nc" id="L118">        .forEach(</span>
+            texture -&gt;
+<span class="nc" id="L120">                texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest));</span>
+
+<span class="nc" id="L122">    Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGBA8888);</span>
+<span class="nc" id="L123">    pm.setColor(Color.WHITE);</span>
+<span class="nc" id="L124">    pm.fill();</span>
+<span class="nc" id="L125">    pixel = new Texture(pm);</span>
+<span class="nc" id="L126">    pm.dispose();</span>
+<span class="nc" id="L127">  }</span>
+
+  /**
+   * Draws every tile that is inside the camera's view.
+   *
+   * &lt;p&gt;Must be called between {@link Batch#begin()} and {@link Batch#end()}, and with the batch's
+   * projection matrix already set to the camera's, so that tile positions are interpreted as world
+   * coordinates. Call it before drawing entities so that they appear on top of the tiles.
+   *
+   * @param batch the batch to draw with
+   * @param camera the camera whose view determines which tiles are drawn
+   */
+  public void render(Batch batch, OrthographicCamera camera) {
+    // Update water animation timer
+<span class="nc" id="L141">    waterTime += Gdx.graphics.getDeltaTime();</span>
+    // Calculate which tiles are in view to avoid drawing ones that are off screen
+<span class="nc" id="L143">    float camX = camera.position.x;</span>
+<span class="nc" id="L144">    float camY = camera.position.y;</span>
+
+<span class="nc" id="L146">    float halfViewWidth = camera.viewportWidth / 2;</span>
+<span class="nc" id="L147">    float halfViewHeight = camera.viewportHeight / 2;</span>
+
+    // These are the pixel coordinates of the view area
+<span class="nc" id="L150">    int minX = (int) Math.floor(camX - halfViewWidth);</span>
+<span class="nc" id="L151">    int maxX = (int) Math.floor(camX + halfViewWidth);</span>
+<span class="nc" id="L152">    int minY = (int) Math.floor(camY - halfViewHeight);</span>
+<span class="nc" id="L153">    int maxY = (int) Math.floor(camY + halfViewHeight);</span>
+
+    // Convert the pixel coordinates into tile coordinates; clamp at map edges
+<span class="nc" id="L156">    int mapSize = map.getMapSizeInSquares();</span>
+<span class="nc" id="L157">    int tileSize = MapGenerator.TILE_SIZE;</span>
+
+<span class="nc" id="L159">    int minTileX = Math.floorDiv(minX, tileSize);</span>
+<span class="nc" id="L160">    int maxTileX = Math.floorDiv(maxX, tileSize);</span>
+<span class="nc" id="L161">    int minTileY = Math.floorDiv(minY, tileSize);</span>
+<span class="nc" id="L162">    int maxTileY = Math.floorDiv(maxY, tileSize);</span>
+
+    // Draw all tiles in view
+    // Draw all tiles in view
+<span class="nc bnc" id="L166" title="All 2 branches missed.">    for (int x = minTileX; x &lt;= maxTileX; x++) {</span>
+<span class="nc bnc" id="L167" title="All 2 branches missed.">      for (int y = minTileY; y &lt;= maxTileY; y++) {</span>
+
+        // Draw bushes outside the playable map
+<span class="nc bnc" id="L170" title="All 8 branches missed.">        if (x &lt; 0 || y &lt; 0 || x &gt;= mapSize || y &gt;= mapSize) {</span>
+
+<span class="nc" id="L172">          borderGrass.setPosition(x * tileSize, y * tileSize);</span>
+<span class="nc" id="L173">          borderGrass.draw(batch);</span>
+
+<span class="nc" id="L175">          borderBush.setPosition(x * tileSize, y * tileSize);</span>
+<span class="nc" id="L176">          borderBush.draw(batch);</span>
+
+<span class="nc" id="L178">          continue;</span>
+        }
+
+<span class="nc bnc" id="L181" title="All 13 branches missed.">        switch (map.getTileAtSquare(x, y)) {</span>
+          case BUILDING -&gt; {
+<span class="nc" id="L183">            drawGrass(batch, x, y, mapSize);</span>
+<span class="nc" id="L184">          }</span>
+          case BUSH -&gt; {
+<span class="nc" id="L186">            drawGrass(batch, x, y, mapSize);</span>
+<span class="nc" id="L187">            Sprite bush = atlas.createSprite(&quot;floor&quot;, 19);</span>
+<span class="nc" id="L188">            bush.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);</span>
+<span class="nc" id="L189">            bush.draw(batch);</span>
+<span class="nc" id="L190">          }</span>
+          case WATER -&gt; {
+<span class="nc" id="L192">            drawWater(batch, x, y, mapSize);</span>
+<span class="nc" id="L193">          }</span>
+          case GRASS, SPAWN, TELEPORTLOCATION, EVENT3, EVENT5 -&gt; {
+<span class="nc" id="L195">            drawGrass(batch, x, y, mapSize);</span>
+<span class="nc" id="L196">          }</span>
+          case ESCAPE -&gt; {
+<span class="nc" id="L198">            drawGrass(batch, x, y, mapSize);</span>
+<span class="nc" id="L199">          }</span>
+          case DEFENCE_EVENT_TILE -&gt; {
+<span class="nc" id="L201">            drawGrass(batch, x, y, mapSize);</span>
+<span class="nc" id="L202">            snackstand.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);</span>
+<span class="nc" id="L203">            snackstand.draw(batch);</span>
+<span class="nc" id="L204">            stateManager.towerDefenceEvent();</span>
+<span class="nc" id="L205">          }</span>
+          case PICKUPITEM1 -&gt; {
+<span class="nc" id="L207">            drawGrass(batch, x, y, mapSize);</span>
+<span class="nc" id="L208">            pickupItem1Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);</span>
+<span class="nc" id="L209">            pickupItem1Sprite.draw(batch);</span>
+<span class="nc" id="L210">          }</span>
+          case PICKUPITEM2 -&gt; {
+<span class="nc" id="L212">            drawGrass(batch, x, y, mapSize);</span>
+<span class="nc" id="L213">            pickupItem2Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);</span>
+<span class="nc" id="L214">            pickupItem2Sprite.draw(batch);</span>
+<span class="nc" id="L215">          }</span>
+          case PICKUPITEM3 -&gt; {
+<span class="nc" id="L217">            drawGrass(batch, x, y, mapSize);</span>
+<span class="nc" id="L218">            pickupItem3Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);</span>
+<span class="nc" id="L219">            pickupItem3Sprite.draw(batch);</span>
+<span class="nc" id="L220">          }</span>
+          case PICKUPITEM4 -&gt; {
+<span class="nc" id="L222">            drawGrass(batch, x, y, mapSize);</span>
+<span class="nc" id="L223">            pickupItem4Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);</span>
+<span class="nc" id="L224">            pickupItem4Sprite.draw(batch);</span>
+<span class="nc" id="L225">          }</span>
+          case PICKUPITEM5 -&gt; {
+<span class="nc" id="L227">            drawGrass(batch, x, y, mapSize);</span>
+<span class="nc" id="L228">            pickupItem5Sprite.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);</span>
+<span class="nc" id="L229">            pickupItem5Sprite.draw(batch);</span>
+<span class="nc" id="L230">          }</span>
+          case KEY_CHECKPOINT_EVENT -&gt; {
+<span class="nc" id="L232">            drawGrass(batch, x, y, mapSize);</span>
+<span class="nc" id="L233">            keyStand.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);</span>
+<span class="nc" id="L234">            keyStand.draw(batch);</span>
+          }
+        }
+      }
+    }
+
+<span class="nc" id="L240">    drawLargeBuildings(batch);</span>
+    // Draw a bigger bus stop across a 3x3 tile area
+<span class="nc" id="L242">    TilePosition escape = map.getPoiTile(TileType.ESCAPE);</span>
+
+<span class="nc" id="L244">    busStop.setPosition((escape.x() - 1) * tileSize, (escape.y() - 1) * tileSize);</span>
+
+<span class="nc" id="L246">    busStop.setSize(tileSize * 3, tileSize * 3);</span>
+<span class="nc" id="L247">    busStop.draw(batch);</span>
+<span class="nc" id="L248">  }</span>
+
+  // Need to check if all tiles in a building block are of type BUILDING, if so
+  // then draw the
+  // building sprite on top of it.
+  // Needed as map generator sometimes replaces individual tiles with grass
+  // (spawn, snackstand)
+  private boolean isBuildingBlock(int startX, int startY) {
+<span class="nc" id="L256">    int tilesPerBlock = MapGenerator.BLOCK_SIZE / MapGenerator.TILE_SIZE;</span>
+
+<span class="nc bnc" id="L258" title="All 2 branches missed.">    for (int dx = 0; dx &lt; tilesPerBlock; dx++) {</span>
+<span class="nc bnc" id="L259" title="All 2 branches missed.">      for (int dy = 0; dy &lt; tilesPerBlock; dy++) {</span>
+<span class="nc bnc" id="L260" title="All 2 branches missed.">        if (map.getTileAtSquare(startX + dx, startY + dy) != TileType.BUILDING) {</span>
+<span class="nc" id="L261">          return false;</span>
+        }
+      }
+    }
+<span class="nc" id="L265">    return true;</span>
+  }
+
+  // Randomly assigns a building texture to each building block in the map, so
+  // that not all
+  // buildings look the same
+  // also ensures that no two adjacent building blocks have the same texture, to
+  // avoid repetition
+  private void assignBuildingChoices() {
+<span class="nc" id="L274">    Random random = new Random();</span>
+<span class="nc" id="L275">    int tilesPerBlock = MapGenerator.BLOCK_SIZE / MapGenerator.TILE_SIZE;</span>
+<span class="nc" id="L276">    int blocksPerSide = map.getMapSizeInSquares() / tilesPerBlock;</span>
+<span class="nc" id="L277">    buildingChoices =</span>
+        new int[blocksPerSide]
+            [blocksPerSide]; // maps building block coords to index of building tetxure
+
+<span class="nc bnc" id="L281" title="All 2 branches missed.">    for (int[] row : buildingChoices) {</span>
+<span class="nc" id="L282">      Arrays.fill(</span>
+          row, -1); // Every block initialized with -1 to indicate no large building assigned yet
+    }
+<span class="nc bnc" id="L285" title="All 2 branches missed.">    for (int x = 0; x &lt; blocksPerSide; x++) {</span>
+<span class="nc bnc" id="L286" title="All 2 branches missed.">      for (int y = 0; y &lt; blocksPerSide; y++) {</span>
+<span class="nc bnc" id="L287" title="All 2 branches missed.">        if (isBuildingBlock(x * tilesPerBlock, y * tilesPerBlock)) {</span>
+          int choice;
+          do {
+<span class="nc" id="L290">            choice = random.nextInt(BUILDING_COUNT);</span>
+<span class="nc bnc" id="L291" title="All 8 branches missed.">          } while ((x &gt; 0 &amp;&amp; buildingChoices[x - 1][y] == choice)</span>
+              || // checks left and below, as above and right havent been assigned yet
+              (y &gt; 0 &amp;&amp; buildingChoices[x][y - 1] == choice));
+<span class="nc" id="L294">          buildingChoices[x][y] = choice;</span>
+        }
+      }
+    }
+<span class="nc" id="L298">  }</span>
+
+  // Draws the large building sprite on top
+  private void drawLargeBuildings(Batch batch) {
+<span class="nc" id="L302">    int tilesPerBlock = MapGenerator.BLOCK_SIZE / MapGenerator.TILE_SIZE;</span>
+<span class="nc" id="L303">    int mapSize = map.getMapSizeInSquares();</span>
+    // move a block at a time to check if all tiles are building
+<span class="nc bnc" id="L305" title="All 2 branches missed.">    for (int x = 0; x &lt; mapSize; x += tilesPerBlock) {</span>
+<span class="nc bnc" id="L306" title="All 2 branches missed.">      for (int y = 0; y &lt; mapSize; y += tilesPerBlock) {</span>
+<span class="nc bnc" id="L307" title="All 2 branches missed.">        if (isBuildingBlock(x, y)) {</span>
+
+<span class="nc" id="L309">          int choice = buildingChoices[x / tilesPerBlock][y / tilesPerBlock];</span>
+<span class="nc" id="L310">          Sprite largeBuilding = buildingSprites[choice];</span>
+<span class="nc" id="L311">          largeBuilding.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);</span>
+<span class="nc" id="L312">          largeBuilding.setSize(MapGenerator.BLOCK_SIZE, MapGenerator.BLOCK_SIZE);</span>
+<span class="nc" id="L313">          largeBuilding.draw(batch);</span>
+        }
+      }
+    }
+<span class="nc" id="L317">  }</span>
+
+  public void drawGrass(Batch batch, int x, int y, int mapSize) {
+<span class="nc" id="L320">    int index = 9;</span>
+<span class="nc bnc" id="L321" title="All 2 branches missed.">    if (isWaterAt(x, y + 1, mapSize)) {</span>
+<span class="nc" id="L322">      index = 1;</span>
+    }
+<span class="nc bnc" id="L324" title="All 2 branches missed.">    if (isWaterAt(x + 1, y, mapSize)) {</span>
+<span class="nc" id="L325">      index = 10;</span>
+    }
+<span class="nc bnc" id="L327" title="All 2 branches missed.">    if (isWaterAt(x, y - 1, mapSize)) {</span>
+<span class="nc" id="L328">      index = 17;</span>
+    }
+<span class="nc bnc" id="L330" title="All 2 branches missed.">    if (isWaterAt(x - 1, y, mapSize)) {</span>
+<span class="nc" id="L331">      index = 8;</span>
+    }
+<span class="nc bnc" id="L333" title="All 4 branches missed.">    if (isWaterAt(x + 1, y, mapSize) &amp;&amp; isWaterAt(x, y + 1, mapSize)) {</span>
+<span class="nc" id="L334">      index = 2;</span>
+    }
+<span class="nc bnc" id="L336" title="All 4 branches missed.">    if (isWaterAt(x + 1, y, mapSize) &amp;&amp; isWaterAt(x, y - 1, mapSize)) {</span>
+<span class="nc" id="L337">      index = 18;</span>
+    }
+<span class="nc bnc" id="L339" title="All 4 branches missed.">    if (isWaterAt(x - 1, y, mapSize) &amp;&amp; isWaterAt(x, y + 1, mapSize)) {</span>
+<span class="nc" id="L340">      index = 0;</span>
+    }
+<span class="nc bnc" id="L342" title="All 4 branches missed.">    if (isWaterAt(x - 1, y, mapSize) &amp;&amp; isWaterAt(x, y - 1, mapSize)) {</span>
+<span class="nc" id="L343">      index = 16;</span>
+    }
+<span class="nc" id="L345">    Sprite grass = atlas.createSprite(&quot;floor&quot;, index);</span>
+<span class="nc" id="L346">    grass.setPosition(x * MapGenerator.TILE_SIZE, y * MapGenerator.TILE_SIZE);</span>
+<span class="nc" id="L347">    grass.draw(batch);</span>
+<span class="nc" id="L348">  }</span>
+
+  private boolean isWaterAt(int x, int y, int mapSize) {
+<span class="nc bnc" id="L351" title="All 8 branches missed.">    return x &gt;= 0</span>
+        &amp;&amp; y &gt;= 0
+        &amp;&amp; x &lt; mapSize
+        &amp;&amp; y &lt; mapSize
+<span class="nc bnc" id="L355" title="All 2 branches missed.">        &amp;&amp; map.getTileAtSquare(x, y) == TileType.WATER;</span>
+  }
+
+  public void drawWater(Batch batch, int x, int y, int mapSize) {
+
+<span class="nc" id="L360">    int tileSize = MapGenerator.TILE_SIZE;</span>
+<span class="nc" id="L361">    waterBase.setPosition(x * tileSize, y * tileSize);</span>
+<span class="nc" id="L362">    waterBase.draw(batch);</span>
+
+    // Get the current animation frame
+<span class="nc" id="L365">    TextureRegion currentFrame = waterAnimation.getKeyFrame(waterTime);</span>
+
+    // Draw animated ripples
+<span class="nc" id="L368">    batch.draw(currentFrame, x * tileSize, y * tileSize, tileSize, tileSize);</span>
+<span class="nc" id="L369">  }</span>
+
+  /** Disposes the texture used to draw tiles. The renderer must not be used afterwards. */
+  @Override
+  public void dispose() {
+<span class="nc" id="L374">    pixel.dispose();</span>
+<span class="nc" id="L375">    busStopTexture.dispose();</span>
+<span class="nc" id="L376">    waterTexture.dispose();</span>
+<span class="nc bnc" id="L377" title="All 2 branches missed.">    for (Texture texture : buildingTextures) {</span>
+<span class="nc" id="L378">      texture.dispose();</span>
+    }
+<span class="nc" id="L380">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

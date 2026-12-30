@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Item.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_game.game.items</a> &gt; <span class="el_source">Item.java</span></div><h1>Item.java</h1><pre class="source lang-java linenums">package io.github.goose_game.game.items;
+
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import io.github.goose_game.game.Player;
+
+/** A blueprint for an item that the player can use to gain an advantage. */
+public abstract class Item {
+  String name;
+  String filePath;
+  TextureRegionDrawable icon;
+  Sprite mapIcon;
+  boolean inInventory;
+  boolean pickupItem;
+  boolean hasBeenCollected;
+
+  /**
+   * Constructs a new {@code Item} instance.
+   *
+   * @param nameOfItem the name of the item.
+   * @param filePath a path to the items image.
+   * @param in_Inventory whether the item is currently in the players inventory.
+   * @param pickup_Item whether the item has been picked up.
+   */
+<span class="fc" id="L25">  protected Item(String nameOfItem, String filePath, boolean in_Inventory, boolean pickup_Item) {</span>
+<span class="fc" id="L26">    this.name = nameOfItem;</span>
+<span class="fc" id="L27">    this.filePath = filePath;</span>
+<span class="fc" id="L28">    this.inInventory = in_Inventory;</span>
+<span class="fc" id="L29">    this.pickupItem = pickup_Item;</span>
+<span class="fc" id="L30">    this.hasBeenCollected = false;</span>
+<span class="fc" id="L31">  }</span>
+
+  public boolean getInventoryState() {
+<span class="fc" id="L34">    return inInventory;</span>
+  }
+
+  public boolean wasCollected() {
+<span class="nc" id="L38">    return hasBeenCollected;</span>
+  }
+
+  public void setInventoryState() {
+<span class="fc" id="L42">    inInventory = false;</span>
+<span class="fc" id="L43">  }</span>
+
+  public String getFilePath() {
+<span class="nc" id="L46">    return filePath;</span>
+  }
+
+  /**
+   * An abstract function that details what should happen for each item when the player uses it.
+   *
+   * @param player the player object that has used the item.
+   */
+  public abstract void use(Player player);
+
+  public void collect(Player player) {
+<span class="fc" id="L57">    inInventory = true;</span>
+<span class="fc" id="L58">    hasBeenCollected = true;</span>
+<span class="fc" id="L59">  }</span>
+  ;
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
