@@ -210,11 +210,37 @@ class Inventory {
   +selectSlot(slot)
 }
 
+class GameGenerationPage {
+   -stage: Stage
+   -skin: Skin
+}
+
+class VictoryPage {
+   -stage: Stage
+   -skin: Skin
+   -leaderboard: String[]
+   -stateManager: GameStateManager
+   -gameWon: GameScreen
+}
+
+class GameLostPage{
+   -stage: Stage
+   -skin: Skin
+   -leaderboard: String[]
+   -stateManager: GameStateManager
+   -lostGame: GameScreen
+}
+
 Main *-- GameStateManager
+Main --> VictoryPage: Creates
+Main --> GameLostPage: Creates
 GameScreen ..> GameStateManager: calls pause, victory, lose
 GameStateManager ..> gameStateGraph: validates with
 GameStateManager --> GameScreen: switches to
 GameScreen --|> ScreenAdapter
+GameGenerationPage --|> ScreenAdapter
+GameStateManager --> GameGenerationPage: creates
+GameStateManager --> WorkerThread: starts
 GameScreen *-- TileMap
 GameScreen *-- "EnemyManager \n(extends Node)"
 "EnemyManager \n(extends Node)" *-- "Enemy \n(extends Node)"
@@ -250,6 +276,3 @@ Item o-- TeleportItem
 Inventory *-- Item
 "SeedWeapon \n(extends Node)" ..> "Effect \n(extends Node)": needs a
 @enduml
-
-
-
