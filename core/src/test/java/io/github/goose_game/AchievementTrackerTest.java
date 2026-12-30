@@ -1,13 +1,14 @@
 package io.github.goose_game;
-import io.github.goose_game.game.items.AchievementTracker;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import io.github.goose_game.game.items.AchievementTracker;
 import org.junit.jupiter.api.Test;
 
 class AchievementTrackerTest {
   @Test
-  //Five events award 100 points exactly once
+  // Five events award 100 points exactly once
   void fiveEventsAwardOneHundredOnce() {
     AchievementTracker tracker = new AchievementTracker();
     assertEquals(0, tracker.update(4, 0, 0, 0));
@@ -18,7 +19,7 @@ class AchievementTrackerTest {
   }
 
   @Test
-  //Collecting all five extra items awards 10 points
+  // Collecting all five extra items awards 10 points
   void fiveExtraItemsAwardTenOnce() {
     AchievementTracker tracker = new AchievementTracker();
     assertEquals(0, tracker.update(0, 4, 0, 0));
@@ -27,7 +28,7 @@ class AchievementTrackerTest {
   }
 
   @Test
-  //Dispersing 51 geese awards 70 points
+  // Dispersing 51 geese awards 70 points
   void gooseBonusStartsAtFiftyOne() {
     AchievementTracker tracker = new AchievementTracker();
     assertEquals(0, tracker.update(0, 0, 0, 50));
@@ -36,7 +37,7 @@ class AchievementTrackerTest {
   }
 
   @Test
-  //Swinging the baguette 36 times deducts 20 points
+  // Swinging the baguette 36 times deducts 20 points
   void swingPenaltyStartsAtThirtySix() {
     AchievementTracker tracker = new AchievementTracker();
     assertEquals(0, tracker.update(0, 0, 35, 0));
@@ -45,7 +46,7 @@ class AchievementTrackerTest {
   }
 
   @Test
-  //Escaping before 120 seconds awards 200 points
+  // Escaping before 120 seconds awards 200 points
   void fastWinMustBeBeforeTwoMinutes() {
     assertEquals(200, new AchievementTracker().finish(true, 119.99f));
     assertEquals(0, new AchievementTracker().finish(true, 120f));
@@ -89,7 +90,7 @@ class AchievementTrackerTest {
   }
 
   @Test
-  //Starting a new achievement tracker resets previous achievements
+  // Starting a new achievement tracker resets previous achievements
   void newRoundHasNoPreviousAwards() {
     AchievementTracker first = new AchievementTracker();
     assertEquals(10, first.update(0, 5, 0, 0));
