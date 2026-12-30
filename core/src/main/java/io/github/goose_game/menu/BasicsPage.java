@@ -26,7 +26,7 @@ import io.github.goose_game.utils.DefaultSkin;
 public class BasicsPage extends ScreenAdapter {
 
   private final GameStateManager stateManager;
-  private final Stage stage = new Stage(new ExtendViewport(640, 480 ));
+  private final Stage stage = new Stage(new ExtendViewport(640, 480));
   private final Skin skin;
 
   /**
@@ -43,43 +43,33 @@ public class BasicsPage extends ScreenAdapter {
     Label title = new Label("Basics", new Label.LabelStyle(skin.getFont("title"), Color.WHITE));
     title.setFontScale(1.0f);
 
-  // Instructions
-Label[] basicsText = {
-    new Label(
-        "Objective: Reach 500 points and escape through the bus stop "
-            + "located in one of the four corners of the map. "
-            + "You have five minutes to escape before time runs out.",
-        skin),
-
-    new Label(
-        "Movement: Use WASD or the arrow keys to move around campus.",
-        skin),
-
-    new Label(
-        "Health: Avoid attacking geese. If your health reaches zero "
-            + "you lose the game. Collect hearts to restore health.",
-        skin),
-
-    new Label(
-        "Inventory: Press the number keys 1-9 or 0 to select an item. "
-            + "Left-click to use the selected item. "
-            + "Use your mouse to aim the baguette and seeds.",
-        skin),
-
-    new Label(
-        "Scoring: Earn one point for every second you survive. "
-            + "Disperse geese and complete events to gain additional points.",
-        skin),
-
-    new Label(
-        "Achievements: Complete challenges to earn bonus points. "
-            + "Some actions may also result in point deductions.",
-        skin),
-
-    new Label(
-        "Pause: Press ESC to pause or resume the game.",
-        skin)
-};
+    // Instructions
+    Label[] basicsText = {
+      new Label(
+          "Objective: Reach 500 points and escape through the bus stop "
+              + "located in one of the four corners of the map. "
+              + "You have five minutes to escape before time runs out.",
+          skin),
+      new Label("Movement: Use WASD or the arrow keys to move around campus.", skin),
+      new Label(
+          "Health: Avoid attacking geese. If your health reaches zero "
+              + "you lose the game. Collect hearts to restore health.",
+          skin),
+      new Label(
+          "Inventory: Press the number keys 1-9 or 0 to select an item. "
+              + "Left-click to use the selected item. "
+              + "Use your mouse to aim the baguette and seeds.",
+          skin),
+      new Label(
+          "Scoring: Earn one point for every second you survive. "
+              + "Disperse geese and complete events to gain additional points.",
+          skin),
+      new Label(
+          "Achievements: Complete challenges to earn bonus points. "
+              + "Some actions may also result in point deductions.",
+          skin),
+      new Label("Pause: Press ESC to pause or resume the game.", skin)
+    };
 
     // Back button
     TextButton back = new TextButton("Back", skin);
@@ -99,10 +89,10 @@ Label[] basicsText = {
     table.add(title).padBottom(5).row();
 
     for (Label label : basicsText) {
-    label.setWrap(true);
-    label.setAlignment(Align.left);
-    table.add(label).width(620).padBottom(6).left().row();
-}
+      label.setWrap(true);
+      label.setAlignment(Align.left);
+      table.add(label).width(620).padBottom(6).left().row();
+    }
 
     table.add(back).width(240).height(60).padTop(20).padBottom(16).row();
 

@@ -120,10 +120,9 @@ public class GameScreen extends ScreenAdapter {
   private int displayedSeconds = -1;
   private Inventory playerInventory = new Inventory();
   private boolean keyStandVisited = false;
-  private final AchievementTracker achievements =
-    new AchievementTracker();
+  private final AchievementTracker achievements = new AchievementTracker();
   private final Label achievementLabel;
-private float achievementTime = 0f;
+  private float achievementTime = 0f;
 
   // Debug
   private boolean showEntityBounds;
@@ -189,18 +188,15 @@ private float achievementTime = 0f;
     hudStage.addActor(scoreBoostTable);
 
     // Achievement notification
-achievementLabel = new Label(
-    "",
-    new Label.LabelStyle(skin.getFont("default"), Color.GOLD)
-);
+    achievementLabel = new Label("", new Label.LabelStyle(skin.getFont("default"), Color.GOLD));
 
-Table achievementTable = new Table();
-achievementTable.setFillParent(true);
-achievementTable.top();
+    Table achievementTable = new Table();
+    achievementTable.setFillParent(true);
+    achievementTable.top();
 
-achievementTable.add(achievementLabel).padTop(145);
+    achievementTable.add(achievementLabel).padTop(145);
 
-hudStage.addActor(achievementTable);
+    hudStage.addActor(achievementTable);
 
     Table scoreTable = new Table();
     scoreTable.setFillParent(true);
@@ -776,14 +772,14 @@ hudStage.addActor(achievementTable);
               && player.position.y >= escapePosition.y - halfSize
               && player.position.y < escapePosition.y + halfSize;
 
-   // Check for achievements before checking win/loss conditions
-updateAchievements(delta);
+      // Check for achievements before checking win/loss conditions
+      updateAchievements(delta);
 
-checkLossCondition(player.getHealth(), stateManager, this, remainingTime);
+      checkLossCondition(player.getHealth(), stateManager, this, remainingTime);
 
-if (player.getHealth() > 0 && remainingTime > 0) {
-    checkWinConditions(atEscapeTile, stateManager, this, score);
-}
+      if (player.getHealth() > 0 && remainingTime > 0) {
+        checkWinConditions(atEscapeTile, stateManager, this, score);
+      }
 
       // If neither win or lose, the camera is updated
       camera.position.lerp(new Vector3(player.position.x, player.position.y, 0), 0.02f);
@@ -904,54 +900,47 @@ if (player.getHealth() > 0 && remainingTime > 0) {
   }
 
   // Checks for newly completed achievements during gameplay
-private void updateAchievements(float delta) {
+  private void updateAchievements(float delta) {
 
     int collected = 0;
 
     var items = playerInventory.getPlayerInventory();
 
     for (int slot = 5; slot < items.length; slot++) {
-        if (items[slot].wasCollected()) {
-            collected++;
-        }
+      if (items[slot].wasCollected()) {
+        collected++;
+      }
     }
-    Weapon weapon =
-        (Weapon) root.get_child("player").get_child("weapon_test");
+    Weapon weapon = (Weapon) root.get_child("player").get_child("weapon_test");
 
-    int change = achievements.update(
-        eventsEncountered,
-        collected,
-        weapon.getSwingCount(),
-        enemyManager.getGeeseDispered()
-    );
+    int change =
+        achievements.update(
+            eventsEncountered, collected, weapon.getSwingCount(), enemyManager.getGeeseDispered());
 
     if (change != 0) {
-        score = Math.max(0, score + change);
-        updateScoreLabel();
+      score = Math.max(0, score + change);
+      updateScoreLabel();
     }
 
     achievementTime -= delta;
 
     if (achievementTime <= 0) {
 
-        String message = achievements.nextMessage();
+      String message = achievements.nextMessage();
 
-        if (message != null) {
-            achievementLabel.setText("Achievement: " + message);
-            achievementTime = 2.5f;
-        } else {
-            achievementLabel.setText("");
-        }
+      if (message != null) {
+        achievementLabel.setText("Achievement: " + message);
+        achievementTime = 2.5f;
+      } else {
+        achievementLabel.setText("");
+      }
     }
-}
+  }
 
-// Applies time-based achievements and returns all earned achievements
-public String[] checkForAchievements(boolean hasGameWon) {
+  // Applies time-based achievements and returns all earned achievements
+  public String[] checkForAchievements(boolean hasGameWon) {
 
-    int adjustment = achievements.finish(
-        hasGameWon,
-        GAME_DURATION_SECONDS - remainingTime
-    );
+    int adjustment = achievements.finish(hasGameWon, GAME_DURATION_SECONDS - remainingTime);
 
     score = Math.max(0, score + adjustment);
 
@@ -960,7 +949,7 @@ public String[] checkForAchievements(boolean hasGameWon) {
     achievementLabel.setText("");
 
     return achievements.messages();
-}
+  }
 
   public float testScore(float delta) {
     updateScore(delta);
@@ -975,26 +964,17 @@ public String[] checkForAchievements(boolean hasGameWon) {
     return enemyManager;
   }
 
-public float testAchievements(int events, int items,
-    float remainingTime, boolean hasGameWon) {
+  public float testAchievements(int events, int items, float remainingTime, boolean hasGameWon) {
 
     AchievementTracker tracker = new AchievementTracker();
 
-    Weapon weapon =
-        (Weapon) root.get_child("player").get_child("weapon_test");
+    Weapon weapon = (Weapon) root.get_child("player").get_child("weapon_test");
 
-    int points = tracker.update(
-        events,
-        items,
-        weapon.getSwingCount(),
-        enemyManager.getGeeseDispered()
-    );
+    int points =
+        tracker.update(events, items, weapon.getSwingCount(), enemyManager.getGeeseDispered());
 
-    points += tracker.finish(
-        hasGameWon,
-        GAME_DURATION_SECONDS - remainingTime
-    );
+    points += tracker.finish(hasGameWon, GAME_DURATION_SECONDS - remainingTime);
 
     return points;
-}
+  }
 }

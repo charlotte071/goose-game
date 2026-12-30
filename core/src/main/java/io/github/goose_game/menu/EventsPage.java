@@ -83,11 +83,11 @@ public class EventsPage extends ScreenAdapter {
     table.setFillParent(true);
     table.add(title).padBottom(5).row();
 
-  for (Label label : eventsText) {
-    label.setWrap(true);
-    label.setAlignment(Align.left);
-    table.add(label).width(620).padBottom(12).left().row();
-}
+    for (Label label : eventsText) {
+      label.setWrap(true);
+      label.setAlignment(Align.left);
+      table.add(label).width(620).padBottom(12).left().row();
+    }
 
     table.add(back).width(240).height(60).padTop(20).padBottom(16).row();
 

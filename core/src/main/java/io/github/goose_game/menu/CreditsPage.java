@@ -55,7 +55,7 @@ public class CreditsPage extends ScreenAdapter {
               + " Modified: the image is scaled and cropped at runtime to fit the player's window"
               + " size.",
           skin),
-          new Label("All sound effects by ElevenLabs", skin)
+      new Label("All sound effects by ElevenLabs", skin)
     };
 
     // Back button
