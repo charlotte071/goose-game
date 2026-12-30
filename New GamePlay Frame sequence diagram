@@ -1,0 +1,64 @@
+@startuml
+
+title Gameplay Frame (UML sequence diagram)
+
+participant libGDX
+participant GameScreen
+participant "root : Node" as Root
+participant Player
+participant EnemyManager
+participant Enemy
+participant GameStateManager
+
+libGDX -> GameScreen: render(delta)
+
+GameScreen -> GameScreen: update(delta)
+GameScreen -> GameScreen: updateInventoryBar
+GameScreen -> GameScreen: updateSelectedSlot
+GameScreen -> GameScreen: updateScore
+GameScreen -> GameScreen: updateScoreLabel
+GameScreen -> GameScreen: updateScoreBoostLabel
+GameScreen -> GameScreen: updateScorePopups
+GameScreen -> GameScreen: updateTimer
+GameScreen -> GameScreen: updateEvents
+GameScreen -> GameScreen: updateInventoryBar
+GameScreen -> GameScreen: updateAttackMessage
+GameScreen -> GameScreen: updateTimerLabel
+GameScreen -> GameScreen: updateSwingLabel
+GameScreen -> GameScreen: updateEventsLabel
+
+
+alt player reaches end tile and score > 500
+    GameScreen -> GameStateManager: victory(this)
+
+else player still alive
+
+    GameScreen -> Root: update(delta)
+    Root -> Player: update(delta)
+
+    Player -> Player: poll WASD + mouse, collide with TileMap, trigger/modify any active items
+
+    Player -> Enemy: (left click) use current item
+
+    Root -> EnemyManager: update(delta)
+
+    EnemyManager -> EnemyManager: Check for pickups
+
+    EnemyManager -> Enemy: chase player / seek seeds
+
+    Enemy -> GameScreen: onEnemyDispersed(enemy)
+
+    GameScreen -> GameScreen: award score + popup
+
+    alt player health <= 0
+        GameScreen -> GameStateManager: lose(this)
+    end
+
+    GameScreen -> GameScreen: camera.lerp to player
+
+end
+
+GameScreen -> Root: draw(batch)
+GameScreen -> GameScreen: draw HUD + health bar
+
+@enduml
