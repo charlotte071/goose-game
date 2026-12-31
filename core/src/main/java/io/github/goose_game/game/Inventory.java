@@ -34,7 +34,7 @@ public class Inventory {
     playerInventory[5] = new FreezeItem("freeze", "item_images/FreezeRay.png", false, false);
     playerInventory[6] = new BoatItem("boat", "item_images/Boat.png", false, false);
     playerInventory[7] = new KeycardItem("keycard", "item_images/KeyCard.png", false, false);
-    playerInventory[8] = new CoffeeItem("coffee", "item_images/coffee.png", false, false);
+    playerInventory[8] = new CoffeeItem("coffee", "item_images/Coffee.png", false, false);
 
     playerInventory[9] = new ItemKeyItem("key", "item_images/Key.png", false, false);
   }
