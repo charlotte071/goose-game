@@ -736,7 +736,17 @@ public class GameScreen extends ScreenAdapter {
       // Win condition: If the player has reached the escape score, and are at the bus
       // stop, they have escaped and won the game
       /* Only update nodes while game is active */
+      FoghornItem foghorn = (FoghornItem) playerInventory.getPlayerInventory()[2];
+      int usesBefore = foghorn.getActivationLeft();
+
       root.update(delta);
+
+      // Award 25 points each time the foghorn is successfully used
+      if (foghorn.getActivationLeft() < usesBefore) {
+        score += 25;
+        scorePopups.add(new ScorePopup("+25", player.position.x, player.position.y + 16f));
+        updateScoreLabel();
+      }
       if (player.getKickedOutTimer() > 0) {
 
         lectureLabel.setText("You've been kicked out of the building!");
