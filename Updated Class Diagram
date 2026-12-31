@@ -88,14 +88,27 @@ class TeleportItem {
   +use(player)
 }
 
-class GameScreen{
+class GameScreen {
   -remainingTime: float
   -map: TileMap
+  -achievements: AchievementTracker
   +render(delta)
-  updateInvenotryBar()
+  -updateInventoryBar()
   -update(delta)
   +checkForAchievements(hasGameWon): String[]
   -onEnemyDispersed(enemy)
+}
+
+class AchievementTracker {
+  -earned: EnumSet<Award>
+  -pending: ArrayDeque<String>
+  -history: ArrayList<String>
+  -finished: boolean
+  -award(award): int
+  +update(events, items, swings, geese): int
+  +finish(won, secondsPlayed): int
+  +nextMessage(): String
+  +messages(): String[]
 }
 
 class "EnemyManager \n(extends Node)" {
@@ -122,7 +135,7 @@ class "Enemy \n(extends Node)" {
 class "Player \n(extends Node)" {
   -health: float
   +update(delta)
-  +damage(damge: float)
+  +damage(damage: float)
   +heal(): boolean
   +getMaxHealth(): float
   +hasLeftTile(tile, x, y): boolean
@@ -221,14 +234,20 @@ class VictoryPage {
    -leaderboard: String[]
    -stateManager: GameStateManager
    -gameWon: GameScreen
+   -readFile(file)
+   -writeFile(file)
+   -addScore(name, score, position)
 }
 
-class GameLostPage{
+class GameLostPage {
    -stage: Stage
    -skin: Skin
    -leaderboard: String[]
    -stateManager: GameStateManager
    -lostGame: GameScreen
+   -readFile(file)
+   -writeFile(file)
+   -addScore(name, score, position)
 }
 
 class LeaderboardPage{
@@ -278,6 +297,7 @@ GameGenerationPage --|> ScreenAdapter
 GameStateManager --> GameGenerationPage: creates
 GameStateManager --> WorkerThread: starts
 GameScreen *-- TileMap
+GameScreen *-- AchievementTracker
 GameScreen *-- "EnemyManager \n(extends Node)"
 "EnemyManager \n(extends Node)" *-- "Enemy \n(extends Node)"
 "Enemy \n(extends Node)" ..> "EnemyManager \n(extends Node)": queries and notifies
@@ -290,24 +310,24 @@ MapGenerator ..> TileMap: Creates
 "SeedWeapon \n(extends Node)" --* "Player \n(extends Node)"
 "Player \n(extends Node)" ..> "Pickup \n(extends Node)": Collects
 "EnemyManager \n(extends Node)" --> "Pickup \n(extends Node)": creates
-"Pickup \n(extends Node)" o-- SeedPickup
-"Pickup \n(extends Node)" o-- HeartPickup
-"Pickup \n(extends Node)" o-- ItemKeyPickup
-"Pickup \n(extends Node)" o-- BoatItemPickup
-"Pickup \n(extends Node)" o-- KeyCardPickup
-"Pickup \n(extends Node)" o-- FreezePickup
-"Pickup \n(extends Node)" o-- CoffeePickup
+"Pickup \n(extends Node)" <|-- SeedPickup
+"Pickup \n(extends Node)" <|-- HeartPickup
+"Pickup \n(extends Node)" <|-- ItemKeyPickup
+"Pickup \n(extends Node)" <|-- BoatItemPickup
+"Pickup \n(extends Node)" <|-- KeyCardPickup
+"Pickup \n(extends Node)" <|-- FreezePickup
+"Pickup \n(extends Node)" <|-- CoffeePickup
 "SeedWeapon \n(extends Node)" ..> "SeedProjectile \n(extends Node)": throws
-Item o-- BoatItem
-Item o-- BreadItem
-Item o-- SeedsItem
-Item o-- CoffeeItem
-Item o-- FoghornItem
-Item o-- ForceFieldItem
-Item o-- FreezeItem
-Item o-- ItemKeyItem
-Item o-- KeyCardItem
-Item o-- TeleportItem
+Item <|-- BoatItem
+Item <|-- BreadItem
+Item <|-- SeedsItem
+Item <|-- CoffeeItem
+Item <|-- FoghornItem
+Item <|-- ForceFieldItem
+Item <|-- FreezeItem
+Item <|-- ItemKeyItem
+Item <|-- KeyCardItem
+Item <|-- TeleportItem
 "Player \n(extends Node)" *-- Inventory
 Inventory *-- Item
 "SeedWeapon \n(extends Node)" ..> "Effect \n(extends Node)": needs a
