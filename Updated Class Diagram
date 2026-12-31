@@ -231,9 +231,45 @@ class GameLostPage{
    -lostGame: GameScreen
 }
 
+class LeaderboardPage{
+   -stage: Stage
+   -skin: Skin
+   -leaderboard: String[11]
+   -stateManager: GameStateManager
+}
+
+class HowToPlayPage{
+   -stage: Stage
+   -skin: Skin
+   -stateManager: GameStateManager
+}
+
+class BasicsPage{
+   -stage: Stage
+   -skin: Skin
+   -stateManager: GameStateManager
+}
+
+class ItemsPage{
+   -stage: Stage
+   -skin: Skin
+   -stateManager: GameStateManager
+}
+
+class EventsPage{
+   -stage: Stage
+   -skin: Skin
+   -stateManager: GameStateManager
+}
+
 Main *-- GameStateManager
 Main --> VictoryPage: Creates
 Main --> GameLostPage: Creates
+Main --> LeaderboardPage: Creates
+Main --> HowToPlayPage: Creates
+HowToPlayPage --> BasicsPage: Creates
+HowToPlayPage --> ItemsPage: Creates
+HowToPlayPage --> EventsPage: Creates
 GameScreen ..> GameStateManager: calls pause, victory, lose
 GameStateManager ..> gameStateGraph: validates with
 GameStateManager --> GameScreen: switches to
