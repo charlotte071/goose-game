@@ -1,6 +1,9 @@
 @startuml
 
 skinparam classAttributeIconSize 0
+!pragma layout smetana
+
+skinparam classAttributeIconSize 0
 
 
 Class Node {
