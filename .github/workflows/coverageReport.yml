@@ -31,11 +31,13 @@ jobs:
       - name: Stage Pages site
         run: |
           mkdir -p _site/jacocoReport
+          mkdir -p _site/testingResult
           cp Website/website.html _site/index.html
           cp Website/Style.css _site/Style.css
           cp Website/Script.js _site/script.js
           cp -R charts interim_designs _site/
           cp -R testing/coverage/. _site/jacocoReport/
+          cp -R testing/automated/. _site/testingResults/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
