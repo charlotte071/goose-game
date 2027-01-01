@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy coverage report to github pages
 
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}jacocoReport/
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
