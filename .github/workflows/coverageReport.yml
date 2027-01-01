@@ -32,12 +32,14 @@ jobs:
         run: |
           mkdir -p _site/jacocoReport
           mkdir -p _site/testingResults
+          mkdir -p _site/manualTests
           cp Website/website.html _site/index.html
           cp Website/Style.css _site/Style.css
           cp Website/Script.js _site/script.js
           cp -R charts interim_designs _site/
           cp -R testing/coverage/. _site/jacocoReport/
           cp -R testing/automated/. _site/testingResults/
+          cp testing/manual/ManualTests.txt _site/manualTests/ManualTests.txt
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
