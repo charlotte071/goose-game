@@ -31,7 +31,7 @@ jobs:
       - name: Stage Pages site
         run: |
           mkdir -p _site/jacocoReport
-          mkdir -p _site/testingResult
+          mkdir -p _site/testingResults
           cp Website/website.html _site/index.html
           cp Website/Style.css _site/Style.css
           cp Website/Script.js _site/script.js
